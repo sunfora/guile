@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2006,2011,2018
+/* Copyright 1995-2001,2006,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -103,21 +103,21 @@ SCM_DEFINE (scm_read_delimited_x, "%read-delimited!", 3, 3, 0,
 
 
 /*
- * %read-line 
+ * %read-line
  * truncates any terminating newline from its input, and returns
  * a cons of the string read and its terminating character.  Doing
  * so makes it easy to implement the hairy `read-line' options
  * efficiently in Scheme.
  */
 
-SCM_DEFINE (scm_read_line, "%read-line", 0, 1, 0, 
+SCM_DEFINE (scm_read_line, "%read-line", 0, 1, 0,
             (SCM port),
-	    "Read a newline-terminated line from @var{port}, allocating storage as\n"
-	    "necessary.  The newline terminator (if any) is removed from the string,\n"
-	    "and a pair consisting of the line and its delimiter is returned.  The\n"
-	    "delimiter may be either a newline or the @var{eof-object}; if\n"
-	    "@code{%read-line} is called at the end of file, it returns the pair\n"
-	    "@code{(#<eof> . #<eof>)}.")
+            "Read a newline-terminated line from @var{port}, allocating storage as\n"
+            "necessary.  The newline terminator (if any) is removed from the string,\n"
+            "and a pair consisting of the line and its delimiter is returned.  The\n"
+            "delimiter may be either a newline or the @var{eof-object}; if\n"
+            "@code{%read-line} is called at the end of file, it returns the pair\n"
+            "@code{(#<eof> . #<eof>)}.")
 #define FUNC_NAME s_scm_read_line
 {
 /* Threshold under which the only allocation performed is that of the
@@ -127,6 +127,7 @@ SCM_DEFINE (scm_read_line, "%read-line", 0, 1, 0,
   SCM line, strings, result;
   scm_t_wchar buf[LINE_BUFFER_SIZE], delim;
   size_t index;
+  int cr = 0;
 
   if (SCM_UNBNDP (port))
     port = scm_current_input_port ();
@@ -140,45 +141,83 @@ SCM_DEFINE (scm_read_line, "%read-line", 0, 1, 0,
   do
     {
       if (SCM_UNLIKELY (index >= LINE_BUFFER_SIZE))
-	{
-	  /* The line is getting longer than BUF so store its current
-	     contents in STRINGS.  */
-	  strings = scm_cons (scm_from_utf32_stringn (buf, index),
-			      scm_is_false (strings) ? SCM_EOL : strings);
-	  index = 0;
-	}
+        {
+          /* Check if the last character is CR - if so, don't include it yet. */
+          size_t flush_len = (cr ? index - 1 : index);
+          if (flush_len > 0)
+            {
+              strings = scm_cons (scm_from_utf32_stringn (buf, flush_len),
+                                  scm_is_false (strings) ? SCM_EOL : strings);
+            }
+          if (cr)
+            {
+              /* Move the CR to the start of the buffer. */
+              buf[0] = '\r';
+              index = 1;
+            }
+          else
+            {
+              index = 0;
+            }
+        }
       else
-	{
-	  buf[index] = scm_getc (port);
-	  switch (buf[index])
-	    {
-	    case EOF:
-	    case '\n':
-	      delim = buf[index];
-	      break;
+        {
+          buf[index] = scm_getc (port);
+          switch (buf[index])
+            {
+            case '\n':
+              if (cr && index > 0)
+                {
+                  /* Previous char was \r, we have CRLF. */
+                  delim = buf[index];
+                  index--;  /* Don't include the \r. */
+                }
+              else
+                {
+                  delim = buf[index];
+                }
+              break;
 
-	    default:
-	      index++;
-	    }
-	}
+            case EOF:
+              cr = 0;
+              delim = buf[index];
+              break;
+
+            case '\r':
+              cr = 1;
+              index ++;
+              break;
+
+            default:
+              cr = 0;
+              index++;
+            }
+        }
     }
   while (delim == 0);
 
   if (SCM_LIKELY (scm_is_false (strings)))
-    /* The fast path.  */
-    line = scm_from_utf32_stringn (buf, index);
+    {
+      /* This is the fast path. */
+      line = scm_from_utf32_stringn (buf, index);
+    }
   else
     {
-      /* Aggregate the intermediary results.  */
-      strings = scm_cons (scm_from_utf32_stringn (buf, index), strings);
+      /* Aggregate the intermediary results. */
+      if (index > 0)
+        strings = scm_cons (scm_from_utf32_stringn (buf, index), strings);
       line = scm_string_concatenate (scm_reverse (strings));
     }
 
   if (delim == EOF && scm_i_string_length (line) == 0)
     result = scm_cons (SCM_EOF_VAL, SCM_EOF_VAL);
   else
-    result = scm_cons (line,
-		       delim == EOF ? SCM_EOF_VAL : SCM_MAKE_CHAR (delim));
+    {
+      if (cr && delim == '\n')
+        result = scm_cons (line, scm_from_latin1_string("\r\n"));
+      else
+        result = scm_cons (line, delim == EOF ? SCM_EOF_VAL : SCM_MAKE_CHAR (delim));
+    }
 
   return result;
 #undef LINE_BUFFER_SIZE

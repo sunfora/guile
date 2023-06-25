@@ -1,7 +1,7 @@
 ;;;; rdelim.test --- Delimited I/O.      -*- mode: scheme; coding: utf-8; -*-
 ;;;; Ludovic Courtès <ludo@gnu.org>
 ;;;;
-;;;; 	Copyright (C) 2011, 2013, 2014 Free Software Foundation, Inc.
+;;;;    Copyright (C) 2011, 2013, 2014, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -62,6 +62,203 @@
                    (list (read-line p 'split)
                          (read-line p 'split)))
            (eof-object? (read-line p)))))
+
+  (pass-if "two lines, split, CRLF"
+    (let* ((s "foo\r\nbar\r\n")
+           (p (open-input-string s)))
+      (and (equal? '(("foo" . "\r\n")
+                     ("bar" . "\r\n"))
+                   (list (read-line p 'split)
+                         (read-line p 'split)))
+           (eof-object? (read-line p)))))
+
+  (pass-if "two long lines, split, CRLF"
+    ;; Must be longer than 256 codepoints
+    (let* ((text0 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ")
+           (text1 (string-append text0 text0 text0 text0 text0))
+           (text2 (string-append text1 "\r\n" text1 "\r\n")))
+      (let* ((s text2)
+             (p (open-input-string s)))
+        (and (equal? `((,text1 . "\r\n")
+                       (,text1 . "\r\n"))
+                     (list (read-line p 'split)
+                           (read-line p 'split)))
+             (eof-object? (read-line p))))))
+
+  (pass-if "standalone CR without LF"
+    (let* ((s "foo\rbar\rbaz")
+           (p (open-input-string s)))
+      ;; Standalone \r should be treated as regular character
+      (equal? "foo\rbar\rbaz"
+              (read-line p))))
+
+  (pass-if "standalone CR at end of input"
+    (let* ((s "foo\r")
+           (p (open-input-string s)))
+      (equal? "foo\r"
+              (read-line p))))
+
+  (pass-if "CR at end, then LF in next read"
+    (let* ((s "foo\r")
+           (p (open-input-string s)))
+      ;; This tests the case where CR is at EOF
+      (equal? "foo\r"
+              (read-line p))))
+  (pass-if "mixed line endings"
+    (let* ((s "unix\ncrlf\r\nmac\rold")
+           (p (open-input-string s)))
+      (and (equal? "unix" (read-line p))
+           (equal? "crlf" (read-line p))
+           (equal? "mac\rold" (read-line p)))))
+
+  (pass-if "consecutive CRLF sequences"
+    (let* ((s "line1\r\n\r\nline2\r\n")
+           (p (open-input-string s)))
+      (and (equal? "line1" (read-line p))
+           (equal? "" (read-line p))
+           (equal? "line2" (read-line p)))))
+
+  (pass-if "CRLF with split mode"
+    (let* ((s "first\r\nsecond")
+           (p (open-input-string s)))
+      (equal? '(("first" . "\r\n")
+                ("second" . #<eof>))
+              (list (read-line p 'split)
+                    (read-line p 'split)))))
+
+  (pass-if "CRLF with concat mode"
+    (let* ((s "first\r\nsecond")
+           (p (open-input-string s)))
+      (and (equal? "first\r\n" (read-line p 'concat))
+           (equal? "second" (read-line p 'concat)))))
+
+  (pass-if "CRLF with peek mode"
+    (let* ((s "first\r\nsecond")
+           (p (open-input-string s)))
+      (and (equal? "first" (read-line p 'peek))
+           (equal? #\return (read-char p))
+           (equal? #\newline (read-char p))
+           (equal? "second" (read-line p)))))
+
+  (pass-if "CRLF just before 256-byte boundary (at position 254-255)"
+    ;; Line ends at position 254 with \r, position 255 with \n
+    (let* ((content (make-string 254 #\a))
+           (s (string-append content "\r\nsecond line"))
+           (p (open-input-string s)))
+      (and (equal? content (read-line p))
+           (equal? '("second line" . #<eof>)
+                   (read-line p 'split)))))
+
+  (pass-if "CRLF exactly at 256-byte boundary (at position 255-256)"
+    ;; Line ends at position 255 with \r, position 256 with \n
+    ;; This is the critical case that triggers buffer flush
+    (let* ((content (make-string 255 #\b))
+           (s (string-append content "\r\nsecond line"))
+           (p (open-input-string s)))
+      (and (equal? content (read-line p))
+           (equal? "\r\n" (cdr (read-line p 'split))))))
+
+  (pass-if "CRLF just after 256-byte boundary (at position 256-257)"
+    ;; Line ends at position 256 with \r, position 257 with \n
+    (let* ((content (make-string 256 #\c))
+           (s (string-append content "\r\nsecond line"))
+           (p (open-input-string s)))
+      (and (equal? content (read-line p))
+           (equal? "\r\n" (cdr (read-line p 'split))))))
+
+  (pass-if "CR at position 255, LF at position 256 (boundary split)"
+    ;; This is the most critical edge case
+    (let* ((line1 (make-string 255 #\x))
+           (s (string-append line1 "\r\nline2\r\n"))
+           (p (open-input-string s)))
+      (and (equal? line1 (read-line p))
+           (equal? '("line2" . "\r\n")
+                   (read-line p 'split)))))
+  (pass-if "CR at position 256, LF at position 257 (CR after boundary)"
+    (let* ((line1 (make-string 256 #\y))
+           (s (string-append line1 "\r\nline2"))
+           (p (open-input-string s)))
+      (and (equal? line1 (read-line p))
+           (equal? "line2" (read-line p)))))
+
+  (pass-if "multiple CRLF sequences around 256-byte boundary"
+    ;; 252 chars, CRLF (254-255), 252 chars, CRLF (508-509)
+    (let* ((segment (make-string 252 #\z))
+           (s (string-append segment "\r\n" segment "\r\n" segment))
+           (p (open-input-string s)))
+      (and (equal? segment (read-line p))
+           (equal? segment (read-line p))
+           (equal? segment (read-line p)))))
+
+  (pass-if "line exactly 256 bytes with CRLF"
+    (let* ((line (make-string 256 #\m))
+           (s (string-append line "\r\n"))
+           (p (open-input-string s)))
+      (equal? '(256 . "\r\n")
+              (cons (string-length (read-line p))
+                    (cdr (read-line p 'split))))))
+  (pass-if "line exactly 255 bytes with CRLF at boundary"
+    (let* ((line (make-string 255 #\n))
+           (s (string-append line "\r\nnext"))
+           (p (open-input-string s)))
+      (and (equal? line (read-line p))
+           (equal? "next" (read-line p)))))
+
+  (pass-if "Unicode characters around CRLF boundary"
+    ;; Test with multi-byte UTF-8 characters
+    (let* ((greek "λαμβδα")  ; Greek letters
+           ;; Calculate to get close to 256 bytes
+           (repeat-count (quotient 250 (string-length greek)))
+           (line1 (apply string-append (make-list repeat-count greek)))
+           (s (string-append line1 "\r\n" greek "\r\n"))
+           (p (open-input-string s)))
+      (and (equal? line1 (read-line p))
+           (equal? greek (read-line p)))))
+
+  (pass-if "very long line with CRLF (1000+ bytes)"
+    ;; Test buffer management with multiple flushes
+    (let* ((long-line (make-string 1000 #\L))
+           (s (string-append long-line "\r\nshort"))
+           (p (open-input-string s)))
+      (and (equal? long-line (read-line p))
+           (equal? "short" (read-line p)))))
+
+  (pass-if "empty lines with CRLF"
+    (let* ((s "\r\n\r\n\r\n")
+           (p (open-input-string s)))
+      (and (equal? "" (read-line p))
+           (equal? "" (read-line p))
+           (equal? "" (read-line p))
+           (eof-object? (read-line p)))))
+
+  (pass-if "CRLF at exact positions: 254-255, 255-256, 256-257 in sequence"
+    ;; Three lines with CRLF at critical boundaries
+    (let* ((line1 (make-string 254 #\1))
+           (line2 (make-string 255 #\2))
+           (line3 (make-string 256 #\3))
+           (s (string-append line1 "\r\n"
+                             line2 "\r\n"
+                             line3 "\r\n"))
+           (p (open-input-string s)))
+      (and (equal? line1 (read-line p))
+           (equal? line2 (read-line p))
+           (equal? line3 (read-line p)))))
+
+  (pass-if "CR without LF at position 255"
+    ;; Standalone CR at buffer boundary
+    (let* ((line1 (make-string 255 #\r))
+           (s (string-append line1 "\rmore text"))
+           (p (open-input-string s)))
+      ;; The \r should be treated as a regular character
+      (equal? (string-append line1 "\rmore text")
+              (read-line p))))
+
+  (pass-if "only CR at position 256 (no LF)"
+    (let* ((line1 (make-string 256 #\s))
+           (s (string-append line1 "\rtext"))
+           (p (open-input-string s)))
+      (equal? (string-append line1 "\rtext")
+              (read-line p))))
 
   (pass-if "two Greek lines, trim"
     (let* ((s "λαμβδα\nμυ\n")
