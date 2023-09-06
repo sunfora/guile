@@ -196,6 +196,19 @@ to ensure name uniqueness.
 
 * New interfaces and functionality
 
+** The %load-hook procedure is now applied with an extra 'depth' argument
+
+This is a *backward incompatible* change that affects current
+user-defined load hooks.  New hooks should be defined using a signature
+like:
+
+(define* (my-hook file #:key (depth 0) #:allow-other-keys) ...)
+
+The newly introduced DEPTH argument is used to show the depth level of
+the module being load in the output when setting %load-verbosely to
+#t, which makes it easier to inspect which module caused others to be
+loaded.
+
 ** R6RS custom textual ports
 
 Guile finally supports this venerable R6RS interface; see "Custom Ports"
