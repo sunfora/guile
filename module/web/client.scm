@@ -36,6 +36,7 @@
   #:use-module (ice-9 binary-ports)
   #:use-module (ice-9 copy-tree)
   #:use-module (ice-9 iconv)
+  #:use-module (ice-9 suspendable-ports)
   #:use-module (web request)
   #:use-module (web response)
   #:use-module (web uri)
@@ -225,8 +226,18 @@ host name without trailing dot."
 
   (load-gnutls)
 
-  (let ((session  (make-session connection-end/client))
-        (ca-certs (x509-certificate-directory)))
+  (let ((session
+         (apply
+          make-session
+          connection-end/client
+          (if (zero? (logand O_NONBLOCK (fcntl port F_GETFL)))
+              '()
+              ;; If the port is non-blocking, tell GnuTLS
+              (list connection-flag/nonblock))))
+        (ca-certs (x509-certificate-directory))
+        (have-record-get-direction?
+         (module-defined? (resolve-interface '(gnutls))
+                          'record-get-direction))) ; Guile-GnuTLS >= 4.0.0
     ;; Some servers such as 'cloud.github.com' require the client to support
     ;; the 'SERVER NAME' extension.  However, 'set-session-server-name!' is
     ;; not available in older GnuTLS releases.  See
@@ -261,7 +272,18 @@ host name without trailing dot."
         (lambda ()
           (handshake session))
         (lambda (key err proc . rest)
-          (cond ((eq? err error/warning-alert-received)
+          (cond ((and
+                  (or (eq? err error/again)
+                      (eq? err error/interrupted))
+                  have-record-get-direction?)
+                 (if (= 0 (record-get-direction session))
+                     ((current-read-waiter) port)
+                     ((current-write-waiter) port))
+
+                 ;; These errors are expected and just signal that
+                 ;; GnuTLS was interrupted, so don't count the retry
+                 (loop retries))
+                ((eq? err error/warning-alert-received)
                  ;; Like Wget, do no stop upon non-fatal alerts such as
                  ;; 'alert-description/unrecognized-name'.
                  (format (current-error-port)
