@@ -26,6 +26,11 @@ characters introduced in Unicode 17.0.0.
 
 Same as peek but outputs to the current-error-port.
 
+** New (srfi srfi-235) module
+
+This module implements "combinators" as specified in
+<https://srfi.schemers.org/srfi-235/srfi-235.html>.
+
 * Bug fixes
 
 ** Fix fast path in signed bytevector two's-complement handling
