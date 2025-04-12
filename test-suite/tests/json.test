@@ -1,0 +1,155 @@
+;;;; json.test --- test JSON reader/writer     -*- scheme -*-
+;;;;
+;;;; Copyright (C) 2025 Free Software Foundation, Inc.
+;;;;
+;;;; This library is free software; you can redistribute it and/or
+;;;; modify it under the terms of the GNU Lesser General Public
+;;;; License as published by the Free Software Foundation; either
+;;;; version 3 of the License, or (at your option) any later version.
+;;;;
+;;;; This library is distributed in the hope that it will be useful,
+;;;; but WITHOUT ANY WARRANTY; without even the implied warranty of
+;;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+;;;; Lesser General Public License for more details.
+;;;;
+;;;; You should have received a copy of the GNU Lesser General Public
+;;;; License along with this library; if not, If not, see
+;;;; <https://www.gnu.org/licenses/>.
+
+(define-module (test-suite test-json)
+  #:use-module (test-suite lib)
+  #:use-module (web json))
+
+;;;
+;;; Reader
+;;;
+
+(define (read-json-string str)
+  (call-with-input-string str read-json))
+
+(define (json-read=? str x)
+  (= x (read-json-string str)))
+
+(define (json-read-eq? str x)
+  (eq? x (read-json-string str)))
+
+(define (json-read-equal? str x)
+  (equal? x (read-json-string str)))
+
+(define (json-read-string=? str x)
+  (string=? x (read-json-string str)))
+
+(with-test-prefix "read-json"
+  ;; Keywords.
+  (pass-if (json-read-eq? "true" #t))
+  (pass-if (json-read-eq? "false" #f))
+  (pass-if (json-read-eq? "null" 'null))
+  ;; Numbers.
+  (pass-if (json-read=? "0" 0))
+  (pass-if (json-read=? "-0" 0))
+  (pass-if (json-read=? "0.0" 0.0))
+  (pass-if (json-read=? "-0.0" -0.0))
+  (pass-if (json-read=? "0.1" 0.1))
+  (pass-if (json-read=? "1.234" 1.234))
+  (pass-if (json-read=? "1" 1))
+  (pass-if (json-read=? "-1" -1))
+  (pass-if (json-read=? "1.1" 1.1))
+  (pass-if (json-read=? "1e2" 1e2))
+  (pass-if (json-read=? "0e3" 0))
+  (pass-if (json-read=? "1.1e2" 1.1e2))
+  (pass-if (json-read=? "1.1e-2" 1.1e-2))
+  (pass-if (json-read=? "1.1e+2" 1.1e2))
+  ;; Extraneous zeroes in fraction.
+  (pass-if (json-read=? "1.000" 1))
+  (pass-if (json-read=? "1.5000" 1.5))
+  ;; Extraneous zeroes in exponent.
+  (pass-if (json-read=? "1.1e000" 1.1))
+  (pass-if (json-read=? "1.1e-02" 1.1e-2))
+  (pass-if (json-read=? "1.1e+02" 1.1e2))
+  ;; Strings.
+  (pass-if (json-read-string=? "\"foo\"" "foo"))
+  ;; Escape codes.
+  (pass-if (json-read-string=? "\"\\\"\"" "\""))
+  (pass-if (json-read-string=? "\"\\\\\"" "\\"))
+  (pass-if (json-read-string=? "\"\\/\"" "/"))
+  (pass-if (json-read-string=? "\"\\b\"" "\b"))
+  (pass-if (json-read-string=? "\"\\f\"" "\f"))
+  (pass-if (json-read-string=? "\"\\n\"" "\n"))
+  (pass-if (json-read-string=? "\"\\r\"" "\r"))
+  (pass-if (json-read-string=? "\"\\t\"" "\t"))
+  ;; Unicode in hexadecimal format.
+  (pass-if (json-read-string=? "\"\\u12ab\"" "\u12ab"))
+  ;; Objects.
+  (pass-if (json-read-equal? "{}" '()))
+  (pass-if (json-read-equal? "{ \"foo\": \"bar\", \"baz\": \"frob\"}"
+                             '(("foo" . "bar") ("baz" . "frob"))))
+  ;; Nested objects.
+  (pass-if (json-read-equal? "{\"foo\":{\"bar\":\"baz\"}}"
+                             '(("foo" . (("bar" . "baz"))))))
+  ;; Arrays.
+  (pass-if (json-read-equal? "[]" #()))
+  (pass-if (json-read-equal? "[1, 2, \"foo\"]"
+                             #(1 2 "foo")))
+  ;; Nested arrays.
+  (pass-if (json-read-equal? "[1, 2, [\"foo\", \"bar\"]]"
+                             #(1 2 #("foo" "bar"))))
+  ;; Arrays and objects nested within each other.
+  (pass-if (json-read-equal? "{\"foo\":[{\"bar\":true},{\"baz\":[1,2,3]}]}"
+                             '(("foo" . #((("bar" . #t))
+                                          (("baz" . #(1 2 3))))))))
+  ;; Leading whitespace.
+  (pass-if (json-read-eq? "\t\r\n true" #t)))
+
+;;;
+;;; Writer
+;;;
+
+(define (write-json-string exp)
+  (call-with-output-string
+   (lambda (port)
+     (write-json exp port))))
+
+(define (json-write-string=? exp str)
+  (string=? str (write-json-string exp)))
+
+(with-test-prefix "write-json"
+  ;; Keywords.
+  (pass-if (json-write-string=? #t "true"))
+  (pass-if (json-write-string=? #f "false"))
+  (pass-if (json-write-string=? 'null "null"))
+  ;; Numbers.
+  (pass-if (json-write-string=? 0 "0"))
+  (pass-if (json-write-string=? 0.0 "0.0"))
+  (pass-if (json-write-string=? 0.1 "0.1"))
+  (pass-if (json-write-string=? 1 "1"))
+  (pass-if (json-write-string=? -1 "-1"))
+  (pass-if (json-write-string=? 1.1 "1.1"))
+  ;; Strings.
+  (pass-if (json-write-string=? "foo" "\"foo\""))
+  ;; Escape codes.
+  (pass-if (json-write-string=? "\"" "\"\\\"\""))
+  (pass-if (json-write-string=? "\\" "\"\\\\\""))
+  (pass-if (json-write-string=? "/" "\"\\/\""))
+  (pass-if (json-write-string=? "\b" "\"\\b\""))
+  (pass-if (json-write-string=? "\f" "\"\\f\""))
+  (pass-if (json-write-string=? "\n" "\"\\n\""))
+  (pass-if (json-write-string=? "\r" "\"\\r\""))
+  (pass-if (json-write-string=? "\t" "\"\\t\""))
+  ;; Objects.
+  (pass-if (json-write-string=? '() "{}"))
+  (pass-if (json-write-string=? '(("foo" . "bar") ("baz" . "frob"))
+                                "{\"foo\":\"bar\",\"baz\":\"frob\"}"))
+  ;; Nested objects.
+  (pass-if (json-write-string=? '(("foo" . (("bar" . "baz"))))
+                                "{\"foo\":{\"bar\":\"baz\"}}"))
+  ;; Arrays.
+  (pass-if (json-write-string=? #() "[]"))
+  (pass-if (json-write-string=? #(1 2 "foo")
+                                "[1,2,\"foo\"]"))
+  ;; Nested arrays.
+  (pass-if (json-write-string=? #(1 2 #("foo" "bar"))
+                                "[1,2,[\"foo\",\"bar\"]]"))
+  ;; Arrays and objects nested in each other.
+  (pass-if (json-write-string=? '(("foo" . #((("bar" . #t))
+                                             (("baz" . #(1 2))))))
+                                "{\"foo\":[{\"bar\":true},{\"baz\":[1,2]}]}")))

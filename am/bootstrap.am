@@ -426,7 +426,8 @@ SOURCES =					\
   web/response.scm				\
   web/server.scm				\
   web/server/http.scm				\
-  web/uri.scm
+  web/uri.scm					\
+  web/json.scm
 
 ELISP_SOURCES =					\
   language/elisp/boot.el
