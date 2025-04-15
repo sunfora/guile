@@ -3,7 +3,7 @@ dnl   Process this file with autoconf to produce configure.
 dnl
 
 define(GUILE_CONFIGURE_COPYRIGHT,[[
-Copyright 1998-2023 Free Software Foundation, Inc.
+Copyright 1998-2023, 2025 Free Software Foundation, Inc.
 
 This file is part of Guile.
 
@@ -28,7 +28,7 @@ AC_INIT([GNU Guile],
         m4_esyscmd([build-aux/git-version-gen --match v3.0.\* .tarball-version]),
         [bug-guile@gnu.org])
 AC_CONFIG_AUX_DIR([build-aux])
-AC_CONFIG_MACRO_DIR([m4])
+AC_CONFIG_MACRO_DIRS([m4 libguile/whippet])
 AC_CONFIG_SRCDIR(GUILE-VERSION)
 
 AC_CANONICAL_TARGET
@@ -1119,6 +1119,10 @@ main (int argc, char **argv)
 	       [SCM_I_GSC_STACK_GROWS_UP=1],
 	       [],
 	       [AC_MSG_WARN(Guessing that stack grows down -- see scmconfig.h)])
+
+# Whippet GC library
+WHIPPET_PKG_COLLECTOR(bdw)
+WHIPPET_PKG
 
 #--------------------------------------------------------------------
 #
