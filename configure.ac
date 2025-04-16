@@ -34,7 +34,7 @@ AC_CONFIG_SRCDIR(GUILE-VERSION)
 AC_CANONICAL_TARGET
 
 AM_INIT_AUTOMAKE([1.12 gnu no-define -Wall -Wno-override \
-  color-tests dist-lzip dist-xz])
+  color-tests dist-lzip dist-xz subdir-objects])
 m4_ifdef([AM_SILENT_RULES], [AM_SILENT_RULES([yes])], [AC_SUBST([AM_DEFAULT_VERBOSITY],1)])
 
 AC_COPYRIGHT(GUILE_CONFIGURE_COPYRIGHT)

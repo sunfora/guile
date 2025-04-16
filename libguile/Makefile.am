@@ -1,6 +1,6 @@
 ## Process this file with Automake to create Makefile.in
 ##
-##   Copyright (C) 1998-2004, 2006-2014, 2016-2024
+##   Copyright (C) 1998-2004, 2006-2014, 2016-2025
 ##     Free Software Foundation, Inc.
 ##
 ##   This file is part of GUILE.
@@ -20,8 +20,13 @@
 ##   write to the Free Software Foundation, Inc., 51 Franklin Street,
 ##   Fifth Floor, Boston, MA 02110-1301 USA
 
+noinst_LTLIBRARIES =
+
 include $(top_srcdir)/am/snarf
-include $(srcdir)/lightening/lightening.am
+include lightening/lightening.am
+include whippet/embed.am
+
+WHIPPET_EMBEDDER_CPPFLAGS = -include $(srcdir)/whippet-embedder.h
 
 AUTOMAKE_OPTIONS = gnu
 
@@ -39,6 +44,7 @@ DEFAULT_INCLUDES =
 AM_CPPFLAGS = -DBUILDING_LIBGUILE=1 -I$(top_srcdir) -I$(top_builddir) \
 	      -I$(top_srcdir)/lib -I$(top_builddir)/lib -iquote$(builddir) \
 	      $(LIBFFI_CFLAGS)
+#AM_CPPFLAGS += $(WHIPPET_CPPFLAGS) $(WHIPPET_CFLAGS) $(WHIPPET_TO_EMBEDDER_CPPFLAGS)
 
 if ENABLE_JIT
 AM_CPPFLAGS += -I$(top_srcdir)/libguile/lightening
@@ -537,7 +543,8 @@ noinst_HEADERS = custom-ports.h					\
 		 private-options.h 				\
 		 ports-internal.h 				\
 		 syntax.h 					\
-		 weak-list.h
+		 weak-list.h					\
+		 whippet-embedder.h
 
 # vm instructions
 noinst_HEADERS += vm-engine.c
