@@ -26,7 +26,7 @@ include $(top_srcdir)/am/snarf
 include lightening/lightening.am
 include whippet/embed.am
 
-WHIPPET_EMBEDDER_CPPFLAGS = -include $(srcdir)/whippet-embedder.h
+WHIPPET_EMBEDDER_H = $(srcdir)/whippet-embedder.h
 
 AUTOMAKE_OPTIONS = gnu
 
@@ -44,7 +44,7 @@ DEFAULT_INCLUDES =
 AM_CPPFLAGS = -DBUILDING_LIBGUILE=1 -I$(top_srcdir) -I$(top_builddir) \
 	      -I$(top_srcdir)/lib -I$(top_builddir)/lib -iquote$(builddir) \
 	      $(LIBFFI_CFLAGS)
-#AM_CPPFLAGS += $(WHIPPET_CPPFLAGS) $(WHIPPET_CFLAGS) $(WHIPPET_TO_EMBEDDER_CPPFLAGS)
+AM_CPPFLAGS += $(WHIPPET_CPPFLAGS)
 
 if ENABLE_JIT
 AM_CPPFLAGS += -I$(top_srcdir)/libguile/lightening
@@ -539,6 +539,7 @@ noinst_HEADERS = custom-ports.h					\
                  quicksort.i.c                                  \
                  atomics-internal.h				\
                  cache-internal.h				\
+                 gc-internal.h					\
                  posix-w32.h					\
 		 private-options.h 				\
 		 ports-internal.h 				\
@@ -549,7 +550,7 @@ noinst_HEADERS = custom-ports.h					\
 # vm instructions
 noinst_HEADERS += vm-engine.c
 
-libguile_@GUILE_EFFECTIVE_VERSION@_la_DEPENDENCIES = @LIBLOBJS@
+libguile_@GUILE_EFFECTIVE_VERSION@_la_DEPENDENCIES = @LIBLOBJS@ libwhippet.la
 
 libguile_@GUILE_EFFECTIVE_VERSION@_la_LIBADD =		\
   @LIBLOBJS@ $(gnulib_library) $(LTLIBGMP) $(LTLIBLTDL) libwhippet.la

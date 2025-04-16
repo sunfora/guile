@@ -1,4 +1,4 @@
-/* Copyright 1995-2003,2006,2008-2014,2016-2018,2020,2024
+/* Copyright 1995-2003,2006,2008-2014,2016-2018,2020,2024-2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -59,6 +59,8 @@
 #endif
 
 #include "gc.h"
+#include "gc-internal.h"
+
 
 /* For GC_set_start_callback.  */
 #include <gc/gc_mark.h>
