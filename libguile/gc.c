@@ -657,7 +657,7 @@ scm_storage_prehistory (void)
 #endif
 
   struct gc_mutator *mut;
-  if (!gc_init (options, NULL, &the_gc_heap, &mut,
+  if (!gc_init (options, gc_empty_stack_addr (), &the_gc_heap, &mut,
                 SCM_GC_EVENT_LISTENER, &the_gc_event_listener))
     {
       fprintf (stderr, "Failed to initialize GC\n");
