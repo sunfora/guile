@@ -1,7 +1,7 @@
 #ifndef SCM_GC_H
 #define SCM_GC_H
 
-/* Copyright 1995-1996,1998-2004,2006-2014,2018
+/* Copyright 1995-1996,1998-2004,2006-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -283,7 +283,6 @@ SCM_API void scm_gc_unregister_root (SCM *p);
 SCM_API void scm_gc_register_roots (SCM *b, unsigned long n);
 SCM_API void scm_gc_unregister_roots (SCM *b, unsigned long n);
 SCM_INTERNAL void scm_gc_after_nonlocal_exit (void);
-SCM_INTERNAL void scm_storage_prehistory (void);
 SCM_INTERNAL void scm_init_gc_protect_object (void);
 SCM_INTERNAL void scm_init_gc (void);
 

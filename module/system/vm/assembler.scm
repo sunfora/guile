@@ -1,6 +1,6 @@
 ;;; Guile bytecode assembler
 
-;;; Copyright (C) 2001, 2009-2023 Free Software Foundation, Inc.
+;;; Copyright (C) 2001, 2009-2023, 2025, 2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software; you can redistribute it and/or
 ;;; modify it under the terms of the GNU Lesser General Public
@@ -132,6 +132,7 @@
             emit-program?
             emit-vm-continuation?
             emit-bytevector?
+            emit-thread?
             emit-weak-set?
             emit-weak-table?
             emit-array?

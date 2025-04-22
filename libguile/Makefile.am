@@ -544,6 +544,7 @@ noinst_HEADERS = custom-ports.h					\
 		 private-options.h 				\
 		 ports-internal.h 				\
 		 syntax.h 					\
+		 trace.h 					\
 		 weak-list.h					\
 		 whippet-embedder.h
 

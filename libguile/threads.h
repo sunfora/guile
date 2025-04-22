@@ -1,7 +1,7 @@
 #ifndef SCM_THREADS_H
 #define SCM_THREADS_H
 
-/* Copyright 1996-1998,2000-2004,2006-2009,2011-2014,2018-2019
+/* Copyright 1996-1998,2000-2004,2006-2009,2011-2014,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -53,13 +53,15 @@
 
 
 /* smob tags for the thread datatypes */
-SCM_API scm_t_bits scm_tc16_thread;
 SCM_API scm_t_bits scm_tc16_mutex;
 SCM_API scm_t_bits scm_tc16_condvar;
 
 struct scm_thread_wake_data;
+struct gc_mutator;
 
 struct scm_thread {
+  scm_t_bits tag;
+
   struct scm_thread *next_thread;
 
   /* VM state for this thread.  */
@@ -72,11 +74,13 @@ struct scm_thread {
   unsigned int block_asyncs;    /* Non-zero means that asyncs should
                                    not be run. */
 
+  /* Every thread is a mutator for the GC.  */
+  struct gc_mutator *mutator;
+
   /* Thread-local freelists; see gc-inline.h.  */
   void *freelists[SCM_INLINE_GC_FREELIST_COUNT];
   void *pointerless_freelists[SCM_INLINE_GC_FREELIST_COUNT];
 
-  SCM handle;
   scm_i_pthread_t pthread;
 
   SCM result;
@@ -127,11 +131,17 @@ struct scm_thread {
   struct scm_jit_state *jit_state;
 };
 
-#define SCM_I_IS_THREAD(x)    SCM_SMOB_PREDICATE (scm_tc16_thread, x)
-#define SCM_I_THREAD_DATA(x)  ((scm_thread *) SCM_SMOB_DATA (x))
+static inline SCM
+scm_thread_handle (struct scm_thread *thread)
+{
+  return SCM_PACK_POINTER (thread);
+}
+
+#define SCM_I_IS_THREAD(obj)  SCM_HAS_TYP7 ((obj), scm_tc7_thread)
+#define SCM_I_THREAD_DATA(x)  ((scm_thread *) SCM_UNPACK_POINTER (x))
 
 #define SCM_VALIDATE_THREAD(pos, a) \
-  scm_assert_smob_type (scm_tc16_thread, (a))
+  SCM_ASSERT_TYPE (SCM_I_IS_THREAD (a), (a), (pos), FUNC_NAME, "thread")
 #define SCM_VALIDATE_MUTEX(pos, a) \
   scm_assert_smob_type (scm_tc16_mutex, (a))
 #define SCM_VALIDATE_CONDVAR(pos, a) \
@@ -143,11 +153,12 @@ SCM_API SCM scm_spawn_thread (scm_t_catch_body body, void *body_data,
 SCM_API void *scm_without_guile (void *(*func)(void *), void *data);
 SCM_API void *scm_with_guile (void *(*func)(void *), void *data);
 
-SCM_INTERNAL void scm_threads_prehistory (void *);
 SCM_INTERNAL void scm_init_threads (void);
 SCM_INTERNAL void scm_init_threads_default_dynamic_state (void);
 
 SCM_INTERNAL void scm_i_dynwind_pthread_mutex_lock_block_asyncs (scm_i_pthread_mutex_t *mutex);
+
+SCM_INTERNAL int scm_i_print_thread (SCM t, SCM port, scm_print_state *pstate);
 
 SCM_API SCM scm_call_with_new_thread (SCM thunk, SCM handler);
 SCM_API SCM scm_yield (void);

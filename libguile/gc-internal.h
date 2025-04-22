@@ -21,7 +21,15 @@
 
 
 
+#include "libguile/scmconfig.h"
 #include <gc-api.h>
+
+SCM_INTERNAL struct gc_heap* the_gc_heap;
+
+SCM_INTERNAL void scm_i_init_guile (struct gc_stack_addr base);
+SCM_INTERNAL struct gc_mutator* scm_storage_prehistory (struct gc_stack_addr);
+SCM_INTERNAL void scm_threads_prehistory (struct gc_mutator *,
+                                          struct gc_stack_addr);
 
 
 

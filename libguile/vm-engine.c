@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2015,2017-2021,2023
+/* Copyright 2001,2009-2015,2017-2021,2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -1802,7 +1802,7 @@ VM_NAME (scm_thread *thread)
       uint32_t dst;
 
       UNPACK_24 (op, dst);
-      SP_SET (dst, thread->handle);
+      SP_SET (dst, scm_thread_handle (thread));
 
       NEXT (1);
     }

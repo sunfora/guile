@@ -164,7 +164,7 @@ queue_finalizer_async (void)
      GC_invoke_finalizers call there after the thread spins up.  */
   if (!t) return;
 
-  scm_system_async_mark_for_thread (run_finalizers_subr, t->handle);
+  scm_system_async_mark_for_thread (run_finalizers_subr, scm_thread_handle (t));
 }
 
 

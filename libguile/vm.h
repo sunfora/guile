@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2015,2017-2018
+/* Copyright 2001,2009-2015,2017-2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -88,10 +88,6 @@ SCM_API void scm_c_set_vm_engine_x (int engine);
 SCM_API void scm_c_set_default_vm_engine_x (int engine);
 
 SCM_INTERNAL void scm_i_vm_prepare_stack (struct scm_vm *vp);
-struct GC_ms_entry;
-SCM_INTERNAL struct GC_ms_entry * scm_i_vm_mark_stack (struct scm_vm *,
-                                                       struct GC_ms_entry *,
-                                                       struct GC_ms_entry *);
 SCM_INTERNAL void scm_i_vm_free_stack (struct scm_vm *vp);
 
 #define SCM_F_VM_CONT_PARTIAL 0x1

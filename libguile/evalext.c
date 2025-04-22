@@ -1,4 +1,4 @@
-/* Copyright 1998-2003,2006,2008-2013,2015,2018
+/* Copyright 1998-2003,2006,2008-2013,2015,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -95,6 +95,7 @@ SCM_DEFINE (scm_self_evaluating_p, "self-evaluating?", 1, 0, 0,
 	case scm_tc7_bytevector:
 	case scm_tc7_array:
 	case scm_tc7_bitvector:
+	case scm_tc7_thread:
 	case scm_tcs_struct:
 	  return SCM_BOOL_T;
 	default:

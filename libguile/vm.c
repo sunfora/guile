@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2015,2017-2020,2022-2023
+/* Copyright 2001,2009-2015,2017-2020,2022-2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -67,6 +67,7 @@
 #include "smob.h"
 #include "stackchk.h"
 #include "symbols.h"
+#include "trace.h"
 #include "values.h"
 #include "vectors.h"
 #include "version.h"
@@ -708,10 +709,12 @@ enum slot_desc
     SLOT_DESC_UNUSED = 3
   };
 
-/* Mark the active VM stack region.  */
-struct GC_ms_entry *
-scm_i_vm_mark_stack (struct scm_vm *vp, struct GC_ms_entry *mark_stack_ptr,
-                     struct GC_ms_entry *mark_stack_limit)
+void
+scm_trace_vm (struct scm_vm *vp,
+              void (*trace_edge) (struct gc_edge edge,
+                                  struct gc_heap *heap,
+                                  void *trace_data),
+              struct gc_heap *heap, void *trace_data)
 {
   union scm_vm_stack_element *sp, *fp;
   /* The first frame will be marked conservatively (without a slot map).
@@ -720,8 +723,6 @@ scm_i_vm_mark_stack (struct scm_vm *vp, struct GC_ms_entry *mark_stack_ptr,
      providing slot maps for all points in a program would take a
      prohibitive amount of space.  */
   const uint8_t *slot_map = NULL;
-  void *upper = (void *) GC_greatest_plausible_heap_addr;
-  void *lower = (void *) GC_least_plausible_heap_addr;
   struct slot_map_cache cache;
 
   memset (&cache, 0, sizeof (cache));
@@ -745,12 +746,8 @@ scm_i_vm_mark_stack (struct scm_vm *vp, struct GC_ms_entry *mark_stack_ptr,
               break;
             case SLOT_DESC_UNUSED:
             case SLOT_DESC_LIVE_GC:
-              if (SCM_NIMP (sp->as_scm) &&
-                  sp->as_ptr >= lower && sp->as_ptr <= upper)
-                mark_stack_ptr = GC_mark_and_push (sp->as_ptr,
-                                                   mark_stack_ptr,
-                                                   mark_stack_limit,
-                                                   NULL);
+              if (SCM_NIMP (sp->as_scm))
+                trace_edge (gc_edge (sp), heap, trace_data);
               break;
             case SLOT_DESC_DEAD:
               /* This value may become dead as a result of GC,
@@ -768,8 +765,6 @@ scm_i_vm_mark_stack (struct scm_vm *vp, struct GC_ms_entry *mark_stack_ptr,
     }
 
   return_unused_stack_to_os (vp);
-
-  return mark_stack_ptr;
 }
 
 /* Free the VM stack, as this thread is exiting.  */
@@ -1401,7 +1396,7 @@ scm_i_vm_emergency_abort (SCM *tag_and_argv, size_t n)
   fp = vp->stack_top - fp_offset;
   sp = vp->stack_top - sp_offset;
 
-  /* Restore FP first so that a concurrent 'scm_i_vm_mark_stack' does
+  /* Restore FP first so that a concurrent 'scm_trace_vm' does
      not overwrite the 'abort' arguments assigned below (see
      <https://bugs.gnu.org/28211>).  */
   vp->fp = fp;
@@ -1476,7 +1471,7 @@ abort_to_prompt (scm_thread *thread, uint8_t *saved_mra)
   /* Continuation gets nargs+1 values: the one more is for the cont.  */
   sp = sp - nargs - 1;
 
-  /* Restore FP first so that a concurrent 'scm_i_vm_mark_stack' does
+  /* Restore FP first so that a concurrent 'scm_trace_vm' does
      not overwrite the 'abort' arguments assigned below (see
      <https://bugs.gnu.org/28211>).  */
   vp->fp = fp;

@@ -1,4 +1,4 @@
-/* Copyright 1995-2004,2006,2008-2019
+/* Copyright 1995-2004,2006,2008-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -759,6 +759,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	  break;
 	case scm_tc7_bitvector:
 	  scm_i_print_bitvector (exp, port, pstate);
+	  break;
+	case scm_tc7_thread:
+	  scm_i_print_thread (exp, port, pstate);
 	  break;
 	case scm_tc7_wvect:
 	  ENTER_NESTED_DATA (pstate, exp, circref);

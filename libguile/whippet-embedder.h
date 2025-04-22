@@ -29,12 +29,18 @@
 
 
 
-#include "scm.h"
+#include "libguile/scm.h"
+#include "libguile/trace.h"
 #include "gc-config.h"
 #include "gc-embedder-api.h"
 
 
 
+
+struct scm_thread;
+struct gc_mutator_roots {
+  struct scm_thread *thread;
+};
 
 #define GC_EMBEDDER_EPHEMERON_HEADER uintptr_t tag;
 #define GC_EMBEDDER_FINALIZER_HEADER uintptr_t tag;
@@ -84,12 +90,15 @@ static inline void gc_trace_object (struct gc_ref ref,
 #endif
 }
 
+
 static inline void gc_trace_mutator_roots (struct gc_mutator_roots *roots,
-                                           void (*trace_edge)(struct gc_edge edge,
-                                                              struct gc_heap *heap,
-                                                              void *trace_data),
+                                           void (*trace_edge) (struct gc_edge edge,
+                                                               struct gc_heap *heap,
+                                                               void *trace_data),
                                            struct gc_heap *heap,
                                            void *trace_data) {
+  trace_edge (gc_edge (&roots->thread), heap, trace_data);
+  scm_trace_thread_mutator_roots (roots->thread, trace_edge, heap, trace_data);
 }
 
 static inline void gc_trace_heap_roots (struct gc_heap_roots *roots,

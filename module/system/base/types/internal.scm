@@ -1,5 +1,5 @@
 ;;; Details on internal value representation.
-;;; Copyright (C) 2014, 2015, 2017, 2018, 2020, 2021 Free Software Foundation, Inc.
+;;; Copyright (C) 2014, 2015, 2017, 2018, 2020, 2021, 2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software; you can redistribute it and/or modify it
 ;;; under the terms of the GNU Lesser General Public License as published by
@@ -51,6 +51,7 @@
             %tc7-program
             %tc7-vm-continuation
             %tc7-bytevector
+            %tc7-thread
             %tc7-weak-set
             %tc7-weak-table
             %tc7-array
@@ -147,7 +148,7 @@
   (program          program?               #b1111111       #b1000101)
   (vm-continuation  vm-continuation?       #b1111111       #b1000111)
   (bytevector       bytevector?            #b1111111       #b1001101)
-  ;;(unused         unused                 #b1111111       #b1001111)
+  (thread           thread?                #b1111111       #b1001111)
   (weak-set         weak-set?              #b1111111       #b1010101)
   (weak-table       weak-table?            #b1111111       #b1010111)
   (array            array?                 #b1111111       #b1011101)

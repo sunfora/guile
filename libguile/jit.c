@@ -1,4 +1,4 @@
-/* Copyright 2018-2021, 2023-2024
+/* Copyright 2018-2021, 2023-2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -229,7 +229,6 @@ static const uint32_t frame_overhead_slots = 3;
   static const uint32_t thread_offset_##f =                             \
     offsetof (struct scm_thread, f)
 
-DEFINE_THREAD_OFFSET (handle);
 DEFINE_THREAD_OFFSET (pending_asyncs);
 DEFINE_THREAD_OFFSET (block_asyncs);
 
@@ -3500,8 +3499,8 @@ compile_load_s64_slow (scm_jit_state *j, uint32_t dst, int64_t a)
 static void
 compile_current_thread (scm_jit_state *j, uint32_t dst)
 {
-  emit_ldxi (j, T0, THREAD, thread_offset_handle);
-  emit_sp_set_scm (j, dst, T0);
+  /* Inline scm_thread_handle. */
+  emit_sp_set_scm (j, dst, THREAD);
 }
 static void
 compile_current_thread_slow (scm_jit_state *j, uint32_t dst)

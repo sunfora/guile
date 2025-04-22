@@ -1,4 +1,4 @@
-/* Copyright 1995-2004,2006,2009-2014,2016-2021,2023
+/* Copyright 1995-2004,2006,2009-2014,2016-2021,2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -78,6 +78,7 @@
 #include "fports.h"
 #include "frames.h"
 #include "gc.h"
+#include "gc-internal.h"
 #include "generalized-vectors.h"
 #include "gettext.h"
 #include "goops.h"
@@ -352,13 +353,13 @@ cleanup_for_exit ()
 }
 
 void
-scm_i_init_guile (void *base)
+scm_i_init_guile (struct gc_stack_addr base)
 {
   if (scm_initialized_p)
     return;
 
-  scm_storage_prehistory ();
-  scm_threads_prehistory (base);  /* requires storage_prehistory */
+  struct gc_mutator *mut = scm_storage_prehistory (base);
+  scm_threads_prehistory (mut, base);  /* requires storage_prehistory */
   scm_weak_table_prehistory ();        /* requires storage_prehistory */
 #ifdef GUILE_DEBUG_MALLOC
   scm_debug_malloc_prehistory ();

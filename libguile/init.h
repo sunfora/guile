@@ -1,7 +1,7 @@
 #ifndef SCM_INIT_H
 #define SCM_INIT_H
 
-/* Copyright 1995-1997,2000,2006,2008,2011,2018
+/* Copyright 1995-1997,2000,2006,2008,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -35,8 +35,6 @@ SCM_API void scm_boot_guile (int argc, char **argv,
 						int argc,
 						char **argv),
 			     void *closure);
-
-SCM_INTERNAL void scm_i_init_guile (void *base);
 
 SCM_API void scm_load_startup_files (void);
 

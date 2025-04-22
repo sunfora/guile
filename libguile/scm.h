@@ -493,7 +493,7 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc7_program		0x45
 #define scm_tc7_vm_cont		0x47
 #define scm_tc7_bytevector	0x4d
-#define scm_tc7_unused_4f	0x4f
+#define scm_tc7_thread		0x4f
 #define scm_tc7_weak_set	0x55
 #define scm_tc7_weak_table	0x57
 #define scm_tc7_array		0x5d

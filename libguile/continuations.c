@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998,2000-2001,2004,2006,2008-2014,2017-2018
+/* Copyright 1995-1996,1998,2000-2001,2004,2006,2008-2014,2017-2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -359,7 +359,8 @@ scm_i_with_continuation_barrier (scm_t_catch_body body,
    */
   old_controot = thread->continuation_root;
   old_contbase = thread->continuation_base;
-  thread->continuation_root = scm_cons (thread->handle, old_controot);
+  thread->continuation_root = scm_cons (scm_thread_handle (thread),
+                                        old_controot);
   thread->continuation_base = &stack_item;
 
   /* Call FUNC inside a catch all.  This is now guaranteed to return

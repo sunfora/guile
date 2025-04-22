@@ -1,4 +1,4 @@
-/* Copyright 1998-2004,2008-2015,2017-2018
+/* Copyright 1998-2004,2008-2015,2017-2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -132,6 +132,7 @@ static SCM class_vm_cont;
 static SCM class_bytevector;
 static SCM class_uvec;
 static SCM class_array;
+static SCM class_thread;
 static SCM class_bitvector;
 
 static SCM vtable_class_map = SCM_BOOL_F;
@@ -256,6 +257,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
           return class_array;
 	case scm_tc7_bitvector:
           return class_bitvector;
+	case scm_tc7_thread:
+          return class_thread;
 	case scm_tc7_string:
 	  return class_string;
         case scm_tc7_number:
@@ -935,6 +938,7 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_bytevector = scm_variable_ref (scm_c_lookup ("<bytevector>"));
   class_uvec = scm_variable_ref (scm_c_lookup ("<uvec>"));
   class_array = scm_variable_ref (scm_c_lookup ("<array>"));
+  class_thread = scm_variable_ref (scm_c_lookup ("<thread>"));
   class_bitvector = scm_variable_ref (scm_c_lookup ("<bitvector>"));
   class_number = scm_variable_ref (scm_c_lookup ("<number>"));
   class_complex = scm_variable_ref (scm_c_lookup ("<complex>"));

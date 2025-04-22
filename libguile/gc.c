@@ -79,7 +79,7 @@ struct scm_gc_event_listener_mutator {
   void *stats;
 };
 
-static struct gc_heap *the_gc_heap;
+struct gc_heap *the_gc_heap;
 static struct scm_gc_event_listener the_gc_event_listener;
 
 
@@ -638,8 +638,8 @@ scm_gc_unregister_roots (SCM *b, unsigned long n)
 
 
 
-void
-scm_storage_prehistory (void)
+struct gc_mutator *
+scm_storage_prehistory (struct gc_stack_addr base)
 {
   struct gc_options *options = gc_allocate_options ();
   gc_options_set_int(options, GC_OPTION_HEAP_SIZE_POLICY, GC_HEAP_SIZE_GROWABLE);
@@ -657,7 +657,7 @@ scm_storage_prehistory (void)
 #endif
 
   struct gc_mutator *mut;
-  if (!gc_init (options, gc_empty_stack_addr (), &the_gc_heap, &mut,
+  if (!gc_init (options, base, &the_gc_heap, &mut,
                 SCM_GC_EVENT_LISTENER, &the_gc_event_listener))
     {
       fprintf (stderr, "Failed to initialize GC\n");
@@ -673,6 +673,8 @@ scm_storage_prehistory (void)
   scm_c_hook_init (&scm_before_sweep_c_hook, 0, SCM_C_HOOK_NORMAL);
   scm_c_hook_init (&scm_after_sweep_c_hook, 0, SCM_C_HOOK_NORMAL);
   scm_c_hook_init (&scm_after_gc_c_hook, 0, SCM_C_HOOK_NORMAL);
+
+  return mut;
 }
 
 void
