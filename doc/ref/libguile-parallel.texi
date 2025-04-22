@@ -1,7 +1,7 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
 @c Copyright (C)  1996, 1997, 2000, 2001, 2002, 2003, 2004, 2005, 2010, 2011,
-@c   2013-2014, 2021 Free Software Foundation, Inc.
+@c   2013-2014, 2021, 2025 Free Software Foundation, Inc.
 @c See the file guile.texi for copying conditions.
 
 @node Parallel Installations
@@ -27,7 +27,7 @@ need to know which version of Guile to ask for, when they build against
 Guile.  Guile solves this problem by installing a file to be read by the
 @code{pkg-config} utility, a tool to query installed packages by name.
 Guile encodes the version into its pkg-config name, so that users can
-ask for @code{guile-2.2} or @code{guile-3.0}, as appropriate.
+ask for @code{guile-3.0} or @code{guile-4.0}, as appropriate.
 
 For effective version @value{EFFECTIVE-VERSION}, for example, you would
 invoke @code{pkg-config --cflags --libs guile-@value{EFFECTIVE-VERSION}}

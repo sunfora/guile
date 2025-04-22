@@ -1,7 +1,7 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
 @c Copyright (C)  1996, 1997, 2000, 2001, 2002, 2003, 2004, 2005, 2006,
-@c   2008, 2009, 2010, 2011, 2012, 2013
+@c   2008, 2009, 2010, 2011, 2012, 2013, 2025
 @c   Free Software Foundation, Inc.
 @c See the file guile.texi for copying conditions.
 
@@ -60,12 +60,12 @@ The @code{effective-version} function returns the version name that
 should remain unchanged during a stable series.  Currently that means
 that it omits the micro version.  The effective version should be used
 for items like the versioned share directory name
-i.e.@: @file{/usr/share/guile/3.0/}
+i.e.@: @file{/usr/share/guile/4.0/}
 
 @lisp
-(version) @result{} "3.0.0"
-(effective-version) @result{} "3.0"
-(major-version) @result{} "3"
+(version) @result{} "4.0.0"
+(effective-version) @result{} "4.0"
+(major-version) @result{} "4"
 (minor-version) @result{} "0"
 (micro-version) @result{} "0"
 @end lisp
@@ -87,7 +87,7 @@ party package) are installed.  On Unix-like systems this is usually
 @file{/usr/share/guile/@var{GUILE_EFFECTIVE_VERSION}};
 
 @noindent
-for example @file{/usr/local/share/guile/3.0}.
+for example @file{/usr/local/share/guile/4.0}.
 @end deffn
 
 @deffn {Scheme Procedure} %site-dir

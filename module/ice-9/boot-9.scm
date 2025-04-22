@@ -1,6 +1,6 @@
 ;;; -*- mode: scheme; coding: utf-8; -*-
 
-;;;; Copyright (C) 1995-2014, 2016-2024  Free Software Foundation, Inc.
+;;;; Copyright (C) 1995-2014, 2016-2025  Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -4488,6 +4488,8 @@ when none is available, reading FILE-NAME with READER."
     guile-2.2
     guile-3
     guile-3.0
+    guile-4
+    guile-4.0
     r5rs
     r6rs
     r7rs

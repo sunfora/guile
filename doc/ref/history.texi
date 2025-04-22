@@ -1,6 +1,6 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
-@c Copyright (C)  2008, 2010, 2011, 2013, 2018, 2020
+@c Copyright (C)  2008, 2010, 2011, 2013, 2018, 2020, 2025
 @c   Free Software Foundation, Inc.
 @c See the file guile.texi for copying conditions.
 
@@ -230,6 +230,9 @@ inlining of top-level bindings, better closure optimization, and better
 unboxing of integer and floating-point values.  R7RS support was added,
 and R6RS support improved.  The exception facility (throw and catch) was
 rewritten in terms of SRFI-34 exception handlers.
+
+@item 4.0 -- 2025?
+Not yet released.  New garbage collector.
 @end table
 
 @node Status

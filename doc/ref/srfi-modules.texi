@@ -1,6 +1,6 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
-@c Copyright (C) 1996-1997, 2000-2004, 2006-2014, 2017-2020, 2023
+@c Copyright (C) 1996-1997, 2000-2004, 2006-2014, 2017-2020, 2023, 2025
 @c   Free Software Foundation, Inc.
 @c Copyright (C) 2005-2006 Per Bothner
 @c See the file guile.texi for copying conditions.
@@ -157,6 +157,8 @@ guile-2   ;; starting from Guile 2.x
 guile-2.2 ;; starting from Guile 2.2
 guile-3   ;; starting from Guile 3.x
 guile-3.0 ;; starting from Guile 3.0
+guile-4   ;; starting from Guile 4.x
+guile-4.0 ;; starting from Guile 4.0
 r5rs
 r6rs
 r7rs
