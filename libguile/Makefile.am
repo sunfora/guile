@@ -539,6 +539,7 @@ noinst_HEADERS = custom-ports.h					\
                  quicksort.i.c                                  \
                  atomics-internal.h				\
                  cache-internal.h				\
+                 gc-inline.h					\
                  gc-internal.h					\
                  posix-w32.h					\
 		 private-options.h 				\
@@ -640,7 +641,6 @@ modinclude_HEADERS =				\
 	fports.h				\
 	frames.h				\
 	gc.h					\
-	gc-inline.h				\
 	gettext.h				\
 	generalized-vectors.h			\
 	goops.h					\

@@ -77,10 +77,6 @@ struct scm_thread {
   /* Every thread is a mutator for the GC.  */
   struct gc_mutator *mutator;
 
-  /* Thread-local freelists; see gc-inline.h.  */
-  void *freelists[SCM_INLINE_GC_FREELIST_COUNT];
-  void *pointerless_freelists[SCM_INLINE_GC_FREELIST_COUNT];
-
   scm_i_pthread_t pthread;
 
   SCM result;

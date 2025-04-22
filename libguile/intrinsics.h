@@ -1,4 +1,4 @@
-/* Copyright 2018-2021, 2023
+/* Copyright 2018-2021, 2023, 2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -173,7 +173,6 @@ typedef void (*scm_t_scm_uimm_scm_intrinsic) (SCM, uint8_t, SCM);
   M(thread_u8_scm_sp_vra_mra, push_prompt, "push-prompt", PUSH_PROMPT)     \
   M(thread_scm, unpack_values_object, "unpack-values-object", UNPACK_VALUES_OBJECT) \
   M(vcode, handle_interrupt_code, "%handle-interrupt-code", HANDLE_INTERRUPT_CODE) \
-  M(scm_from_thread_sz, allocate_words_with_freelist, "allocate-words/freelist", ALLOCATE_WORDS_WITH_FREELIST) \
   M(scm_from_scm, abs, "abs", ABS) \
   M(scm_from_scm, sqrt, "sqrt", SQRT) \
   M(f64_from_f64, fabs, "fabs", FABS) \
@@ -197,7 +196,6 @@ typedef void (*scm_t_scm_uimm_scm_intrinsic) (SCM, uint8_t, SCM);
   M(f64_from_f64, fatan, "fatan", FATAN) \
   M(f64_from_f64_f64, fatan2, "fatan2", FATAN2) \
   M(scm_from_thread_sz, allocate_pointerless_words, "allocate-pointerless-words", ALLOCATE_POINTERLESS_WORDS) \
-  M(scm_from_thread_sz, allocate_pointerless_words_with_freelist, "allocate-pointerless-words/freelist", ALLOCATE_POINTERLESS_WORDS_WITH_FREELIST) \
   M(scm_from_scm, inexact, "inexact", INEXACT) \
   M(f64_from_s64, s64_to_f64, "s64->f64", S64_TO_F64) \
   M(scm_from_scm, car, "$car", CAR) \

@@ -132,15 +132,6 @@ scm_trace_thread_mutator_roots (struct scm_thread *thread,
 {
   scm_trace_vm (&thread->vm, trace_edge, heap, trace_data);
 
-  /* FIXME: Remove these in favor of Whippet inline allocation.  */
-  for (size_t i = 0; i < SCM_INLINE_GC_FREELIST_COUNT; i++)
-    trace_edge (gc_edge (&thread->freelists[i]), heap, trace_data);
-  for (size_t i = 0; i < SCM_INLINE_GC_FREELIST_COUNT; i++)
-    for (void **loc = &thread->pointerless_freelists[i];
-         *loc;
-         loc = (void **) *loc)
-      trace_edge (gc_edge (loc), heap, trace_data);
-
   /* FIXME: Call instead via gc_trace_object.  */
   scm_trace_thread (thread, trace_edge, heap, trace_data);
 }
@@ -521,8 +512,6 @@ on_thread_exit (void *v)
 
   /* Although this thread has exited, the thread object might still be
      alive.  Release unused memory.  */
-  for (size_t n = 0; n < SCM_INLINE_GC_FREELIST_COUNT; n++)
-    t->freelists[n] = t->pointerless_freelists[n] = NULL;
   t->dynamic_state = NULL;
   t->dynstack.base = NULL;
   t->dynstack.top = NULL;

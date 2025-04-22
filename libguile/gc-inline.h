@@ -1,7 +1,7 @@
 #ifndef SCM_GC_INLINE_H
 #define SCM_GC_INLINE_H
 
-/* Copyright 1995-1996,1998-2004,2006-2014,2018-2019
+/* Copyright 1995-1996,1998-2004,2006-2014,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -40,75 +40,22 @@
 
 
 #include "libguile/gc.h"
-#include "libguile/bdw-gc.h"
+#include "libguile/gc-internal.h"
 #include "libguile/threads.h"
 
-#include <gc/gc_inline.h> /* GC_generic_malloc_many */
-
 
-
-static inline size_t
-scm_inline_gc_bytes_to_freelist_index (size_t bytes)
-{
-  return (bytes - 1U) / SCM_INLINE_GC_GRANULE_BYTES;
-}
-
-static inline size_t
-scm_inline_gc_freelist_object_size (size_t idx)
-{
-  return (idx + 1U) * SCM_INLINE_GC_GRANULE_BYTES;
-}
-
-/* The values of these must match the internal POINTERLESS and NORMAL
-   definitions in libgc, for which unfortunately there are no external
-   definitions.  Alack.  */
-typedef enum scm_inline_gc_kind
-  {
-    SCM_INLINE_GC_KIND_POINTERLESS,
-    SCM_INLINE_GC_KIND_NORMAL
-  } scm_inline_gc_kind;
-
-static inline void *
-scm_inline_gc_alloc (void **freelist, size_t idx, scm_inline_gc_kind kind)
-{
-  void *head = *freelist;
-
-  if (SCM_UNLIKELY (!head))
-    {
-      size_t bytes = scm_inline_gc_freelist_object_size (idx);
-      GC_generic_malloc_many (bytes, kind, freelist);
-      head = *freelist;
-      if (SCM_UNLIKELY (!head))
-        return (*GC_get_oom_fn ()) (bytes);
-    }
-
-  *freelist = *(void **)(head);
-
-  return head;
-}
 
 static inline void *
 scm_inline_gc_malloc_pointerless (scm_thread *thread, size_t bytes)
 {
-  size_t idx = scm_inline_gc_bytes_to_freelist_index (bytes);
-
-  if (SCM_UNLIKELY (idx >= SCM_INLINE_GC_FREELIST_COUNT))
-    return GC_malloc_atomic (bytes);
-
-  return scm_inline_gc_alloc
-    (&thread->pointerless_freelists[idx], idx, SCM_INLINE_GC_KIND_POINTERLESS);
+  return gc_allocate (thread->mutator, bytes,
+                      GC_ALLOCATION_UNTAGGED_POINTERLESS);
 }
 
 static inline void *
 scm_inline_gc_malloc (scm_thread *thread, size_t bytes)
 {
-  size_t idx = scm_inline_gc_bytes_to_freelist_index (bytes);
-
-  if (SCM_UNLIKELY (idx >= SCM_INLINE_GC_FREELIST_COUNT))
-    return GC_malloc (bytes);
-
-  return scm_inline_gc_alloc
-    (&thread->freelists[idx], idx, SCM_INLINE_GC_KIND_NORMAL);
+  return gc_allocate (thread->mutator, bytes, GC_ALLOCATION_TAGGED);
 }
 
 static inline void *
