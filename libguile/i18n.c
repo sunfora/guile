@@ -1,4 +1,4 @@
-/* Copyright 2006-2014,2017-2019
+/* Copyright 2006-2014,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -721,9 +721,6 @@ SCM_DEFINE (scm_make_locale, "make-locale", 2, 1, 0,
   return locale;
 
  fail:
-#ifndef USE_GNU_LOCALE_API
-  scm_gc_free (c_locale, sizeof (* c_locale), "locale");
-#endif
   free (c_locale_name);
   scm_locale_error (FUNC_NAME, err);
 
