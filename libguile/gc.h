@@ -130,7 +130,6 @@ SCM_API void *scm_gc_malloc (size_t size, const char *what)
   SCM_MALLOC;
 SCM_API void *scm_gc_realloc (void *mem, size_t old_size, 
 			      size_t new_size, const char *what);
-SCM_API void scm_gc_free (void *mem, size_t size, const char *what);
 SCM_API char *scm_gc_strdup (const char *str, const char *what)
   SCM_MALLOC;
 SCM_API char *scm_gc_strndup (const char *str, size_t n, const char *what)

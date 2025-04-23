@@ -1,4 +1,4 @@
-/* Copyright 1995-2004,2006,2008-2014,2018
+/* Copyright 1995-2004,2006,2008-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -96,12 +96,6 @@ static void*
 do_gc_realloc (void *from, size_t size, const char *what)
 {
   return GC_REALLOC (from, size ? size : sizeof (void *));
-}
-
-static void
-do_gc_free (void *ptr)
-{
-  GC_FREE (ptr);
 }
 
 
@@ -227,12 +221,6 @@ void *
 scm_gc_realloc (void *mem, size_t old_size, size_t new_size, const char *what)
 {
   return do_gc_realloc (mem, new_size, what);
-}
-
-void
-scm_gc_free (void *mem, size_t size, const char *what)
-{
-  do_gc_free (mem);
 }
 
 char *
