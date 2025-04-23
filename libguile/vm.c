@@ -1604,7 +1604,7 @@ scm_call_n (SCM proc, SCM *argv, size_t nargs)
     if (SCM_UNLIKELY (resume))
       {
         uint8_t *mcode = vp->mra_after_abort;
-        scm_gc_after_nonlocal_exit ();
+        scm_gc_after_nonlocal_exit (thread);
         /* Non-local return.  */
         if (vp->abort_hook_enabled)
           invoke_abort_hook (thread);

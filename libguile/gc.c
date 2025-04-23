@@ -296,7 +296,7 @@ static int needs_gc_after_nonlocal_exit = 0;
 
 /* Arrange to throw an exception on failed allocations.  */
 static void*
-scm_oom_fn (size_t nbytes)
+scm_oom_fn (struct gc_heap *heap, size_t nbytes)
 {
   needs_gc_after_nonlocal_exit = 1;
   scm_report_out_of_memory ();
@@ -313,12 +313,12 @@ scm_gc_warn_proc (char *fmt, GC_word arg)
 }
 
 void
-scm_gc_after_nonlocal_exit (void)
+scm_gc_after_nonlocal_exit (struct scm_thread *thread)
 {
   if (needs_gc_after_nonlocal_exit)
     {
       needs_gc_after_nonlocal_exit = 0;
-      GC_gcollect_and_unmap ();
+      gc_collect (thread->mutator, GC_COLLECTION_COMPACTING);
     }
 }
 
@@ -732,7 +732,7 @@ scm_init_gc ()
                                                     after_gc_async_thunk),
                                   SCM_BOOL_F);
 
-  GC_set_oom_fn (scm_oom_fn);
+  gc_heap_set_allocation_failure_handler (the_gc_heap, scm_oom_fn);
   GC_set_warn_proc (scm_gc_warn_proc);
 
 #include "gc.x"

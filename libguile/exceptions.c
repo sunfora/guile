@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2001,2003-2004,2006,2008,2009-2014,2017-2019,2023
+/* Copyright 1995-1998,2000-2001,2003-2004,2006,2008,2009-2014,2017-2019,2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -152,7 +152,7 @@ scm_c_with_exception_handler (SCM type, scm_t_exception_handler handler,
       SCM args;
 
       t->vm.registers = prev_registers;
-      scm_gc_after_nonlocal_exit ();
+      scm_gc_after_nonlocal_exit (t);
 
       /* FIXME: We know where the args will be on the stack; we could
          avoid consing them.  */
