@@ -2,8 +2,7 @@
 #define SCM_SRFI_14_H
 
 /* srfi-14.c --- SRFI-14 procedures for Guile
-xxg
-   Copyright 2001,2004,2006,2008,2011,2018
+   Copyright 2001,2004,2006,2008,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
