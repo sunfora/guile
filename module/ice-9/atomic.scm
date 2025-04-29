@@ -1,6 +1,6 @@
 ;; Atomic operations
 
-;;;; Copyright (C) 2016 Free Software Foundation, Inc.
+;;;; Copyright (C) 2016, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -18,8 +18,6 @@
 ;;;;
 
 (define-module (ice-9 atomic)
-  #:use-module ((language tree-il primitives)
-                :select (add-interesting-primitive!))
   #:export (make-atomic-box
             atomic-box?
             atomic-box-ref
@@ -29,10 +27,4 @@
 
 (eval-when (expand load eval)
   (load-extension (string-append "libguile-" (effective-version))
-                  "scm_init_atomic")
-  (add-interesting-primitive! 'make-atomic-box)
-  (add-interesting-primitive! 'atomic-box?)
-  (add-interesting-primitive! 'atomic-box-ref)
-  (add-interesting-primitive! 'atomic-box-set!)
-  (add-interesting-primitive! 'atomic-box-swap!)
-  (add-interesting-primitive! 'atomic-box-compare-and-swap!))
+                  "scm_init_atomic"))
