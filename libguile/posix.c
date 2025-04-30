@@ -82,10 +82,6 @@
 #include "verify.h"
 #include "version.h"
 
-#if (SCM_ENABLE_DEPRECATED == 1)
-#include "deprecation.h"
-#endif
-
 #include "posix.h"
 
 #if HAVE_SYS_WAIT_H
@@ -1777,37 +1773,6 @@ SCM_DEFINE (scm_environ, "environ", 0, 1, 0,
     }
 }
 #undef FUNC_NAME
-
-#if (SCM_ENABLE_DEPRECATED == 1)
-#ifdef ENABLE_TMPNAM
-#ifdef L_tmpnam
-
-SCM_DEFINE (scm_tmpnam, "tmpnam", 0, 0, 0,
-            (),
-	    "Return a name in the file system that does not match any\n"
-	    "existing file.  However there is no guarantee that another\n"
-	    "process will not create the file after @code{tmpnam} is called.\n"
-	    "Care should be taken if opening the file, e.g., use the\n"
-	    "@code{O_EXCL} open flag or use @code{mkstemp} instead.")
-#define FUNC_NAME s_scm_tmpnam
-{
-  char name[L_tmpnam];
-  char *rv;
-
-  scm_c_issue_deprecation_warning
-      ("Use of tmpnam is deprecated.  Use mkstemp instead.");
-
-  SCM_SYSCALL (rv = tmpnam (name));
-  if (rv == NULL)
-    /* not SCM_SYSERROR since errno probably not set.  */
-    SCM_MISC_ERROR ("tmpnam failed", SCM_EOL);
-  return scm_from_locale_string (name);
-}
-#undef FUNC_NAME
-
-#endif
-#endif
-#endif
 
 SCM_DEFINE (scm_tmpfile, "tmpfile", 0, 0, 0,
             (void),

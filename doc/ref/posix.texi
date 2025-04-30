@@ -1,7 +1,7 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
 @c Copyright (C)  1996, 1997, 2000, 2001, 2002, 2003, 2004, 2006, 2007,
-@c   2008, 2009, 2010, 2011, 2012, 2013, 2014, 2017, 2021 Free Software Foundation, Inc.
+@c   2008, 2009, 2010, 2011, 2012, 2013, 2014, 2017, 2021, 2025 Free Software Foundation, Inc.
 @c Copyright (C)  2021 Maxime Devos <maximedevos@telenet.be>
 @c See the file guile.texi for copying conditions.
 
@@ -1068,24 +1068,6 @@ E.g.,
 @end lisp
 
 The return value is unspecified.
-@end deffn
-
-@deffn {Scheme Procedure} tmpnam
-@deffnx {C Function} scm_tmpnam ()
-@cindex temporary file
-Return an auto-generated name of a temporary file, a file which
-doesn't already exist.  The name includes a path, it's usually in
-@file{/tmp} but that's system dependent.
-
-Care must be taken when using @code{tmpnam}.  In between choosing the
-name and creating the file another program might use that name, or an
-attacker might even make it a symlink pointing at something important
-and causing you to overwrite that.
-
-The safe way is to create the file using @code{open} with
-@code{O_EXCL} to avoid any overwriting.  A loop can try again with
-another name if the file exists (error @code{EEXIST}).
-@code{mkstemp} below does that.
 @end deffn
 
 @deffn {Scheme Procedure} mkstemp tmpl [mode]

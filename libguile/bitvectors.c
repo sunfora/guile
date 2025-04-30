@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2006,2009-2014,2018,2020
+/* Copyright 1995-1998,2000-2006,2009-2014,2018,2020,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -432,36 +432,17 @@ SCM_DEFINE (scm_bitvector_to_list, "bitvector->list", 1, 0, 0,
 {
   SCM res = SCM_EOL;
 
-  if (IS_BITVECTOR (vec))
+  VALIDATE_BITVECTOR (1, vec);
+
+  const uint32_t *bits = BITVECTOR_BITS (vec);
+  size_t len = BITVECTOR_LENGTH (vec);
+  size_t word_len = (len + 31) / 32;
+
+  for (size_t i = 0; i < word_len; i++, len -= 32)
     {
-      const uint32_t *bits = BITVECTOR_BITS (vec);
-      size_t len = BITVECTOR_LENGTH (vec);
-      size_t word_len = (len + 31) / 32;
-
-      for (size_t i = 0; i < word_len; i++, len -= 32)
-	{
-	  uint32_t mask = 1;
-	  for (size_t j = 0; j < 32 && j < len; j++, mask <<= 1)
-	    res = scm_cons ((bits[i] & mask)? SCM_BOOL_T : SCM_BOOL_F, res);
-	}
-    }
-  else
-    {
-      scm_t_array_handle handle;
-      size_t off, len;
-      ssize_t inc;
-
-      scm_bitvector_elements (vec, &handle, &off, &len, &inc);
-
-      scm_c_issue_deprecation_warning
-        ("Using bitvector->list on arrays is deprecated.  "
-         "Use array->list instead.");
-
-      for (size_t i = 0; i < len; i++)
-	res = scm_cons (scm_array_handle_ref (&handle, i*inc), res);
-
-      scm_array_handle_release (&handle);
-  
+      uint32_t mask = 1;
+      for (size_t j = 0; j < 32 && j < len; j++, mask <<= 1)
+        res = scm_cons ((bits[i] & mask)? SCM_BOOL_T : SCM_BOOL_F, res);
     }
 
   return scm_reverse_x (res, SCM_EOL);

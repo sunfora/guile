@@ -181,12 +181,6 @@ scm_is_valid_vtable_layout (SCM layout)
           case 'w':
           case 'h':
             break;
-          case 'r':
-            scm_c_issue_deprecation_warning
-              ("Read-only struct fields are deprecated.  Implement access "
-               "control at a higher level instead, as structs no longer "
-               "enforce field permissions.");
-            break;
           default:
             return 0;
           }
