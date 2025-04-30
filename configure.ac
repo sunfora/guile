@@ -218,13 +218,6 @@ AC_ARG_ENABLE(error-on-warning,
      *) AC_MSG_ERROR(bad value ${enableval} for --enable-error-on-warning) ;;
    esac])
 
-AC_ARG_ENABLE(debug-malloc,
-  [  --enable-debug-malloc   include malloc debugging code],
-  if test "$enable_debug_malloc" = y || test "$enable_debug_malloc" = yes; then
-    AC_DEFINE([GUILE_DEBUG_MALLOC], 1,
-      [Define this if you want to debug scm_must_malloc/realloc/free calls.])
-  fi)
-
 # Check if JIT is available.
 GUILE_ENABLE_JIT
 

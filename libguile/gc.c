@@ -54,10 +54,6 @@
 #include "symbols.h"
 #include "vectors.h"
 
-#ifdef GUILE_DEBUG_MALLOC
-#include "debug-malloc.h"
-#endif
-
 #include "gc.h"
 #include "gc-internal.h"
 #include "gc-basic-stats.h"

@@ -54,9 +54,6 @@
 #include "control.h"
 #include "custom-ports.h"
 #include "debug.h"
-#ifdef GUILE_DEBUG_MALLOC
-#include "debug-malloc.h"
-#endif
 #include "deprecated.h"
 #include "deprecation.h"
 #include "dynl.h"
@@ -361,9 +358,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   struct gc_mutator *mut = scm_storage_prehistory (base);
   scm_threads_prehistory (mut, base);  /* requires storage_prehistory */
   scm_weak_table_prehistory ();        /* requires storage_prehistory */
-#ifdef GUILE_DEBUG_MALLOC
-  scm_debug_malloc_prehistory ();
-#endif
   scm_symbols_prehistory ();      /* requires weak_table_prehistory */
   scm_modules_prehistory ();
   scm_init_array_handle ();
@@ -393,9 +387,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_async ();              /* requires smob_prehistory */
   scm_init_boolean ();
   scm_init_chars ();
-#ifdef GUILE_DEBUG_MALLOC
-  scm_init_debug_malloc ();
-#endif
   scm_init_dynwind ();            /* requires smob_prehistory */
   scm_init_eq ();
   scm_init_error ();

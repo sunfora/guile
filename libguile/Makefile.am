@@ -478,7 +478,6 @@ EXTRA_libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES = \
     syscalls.h					\
     dynl.c regex-posix.c			\
     posix.c net_db.c socket.c			\
-    debug-malloc.c				\
     posix-w32.c					\
     locale-categories.h			\
     mini-gmp.h
@@ -617,7 +616,6 @@ modinclude_HEADERS =				\
 	chooks.h				\
 	control.h				\
 	continuations.h				\
-	debug-malloc.h				\
 	debug.h					\
 	deprecated.h				\
 	deprecation.h				\

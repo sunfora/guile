@@ -1,6 +1,6 @@
 @c -*-texinfo-*-
 @c This is part of the GNU Guile Reference Manual.
-@c Copyright (C)  1996, 1997, 2000-2004, 2009, 2010, 2012-2016
+@c Copyright (C)  1996, 1997, 2000-2004, 2009, 2010, 2012-2016, 2025
 @c   Free Software Foundation, Inc.
 @c See the file guile.texi for copying conditions.
 
@@ -244,17 +244,6 @@ SCM_F_WIND_EXPLICITLY)}.  That is, the memory block at @var{mem} will be
 freed (using @code{free} from the C library) when the current dynwind is
 left.
 @end deftypefn
-
-@deffn {Scheme Procedure} malloc-stats
-Return an alist ((@var{what} . @var{n}) ...) describing number
-of malloced objects.
-@var{what} is the second argument to @code{scm_gc_malloc},
-@var{n} is the number of objects of that type currently
-allocated.
-
-This function is only available if the @code{GUILE_DEBUG_MALLOC}
-preprocessor macro was defined when Guile was compiled.
-@end deffn
 
 
 @node Weak References

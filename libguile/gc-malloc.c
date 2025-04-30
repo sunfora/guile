@@ -141,22 +141,12 @@ void
 scm_gc_register_collectable_memory (void *mem, size_t size, const char *what)
 {
   scm_gc_register_allocation (size);
-
-#ifdef GUILE_DEBUG_MALLOC
-  if (mem)
-    scm_malloc_register (mem, what);
-#endif
 }
 
 
 void
 scm_gc_unregister_collectable_memory (void *mem, size_t size, const char *what)
 {
-  /* Nothing to do.  */
-#ifdef GUILE_DEBUG_MALLOC
-  if (mem)
-    scm_malloc_unregister (mem);
-#endif
 }
 
 /* Allocate SIZE bytes of memory whose contents should not be scanned
