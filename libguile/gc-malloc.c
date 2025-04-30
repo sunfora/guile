@@ -173,13 +173,6 @@ scm_gc_calloc (size_t size, const char *what)
   return scm_gc_malloc (size, what);
 }
 
-void *
-scm_gc_realloc (void *mem, size_t old_size, size_t new_size, const char *what)
-{
-  /* FIXME: Remove me.  */
-  return GC_REALLOC (mem, new_size ? new_size : sizeof (void *));
-}
-
 char *
 scm_gc_strndup (const char *str, size_t n, const char *what)
 {
