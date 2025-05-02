@@ -165,6 +165,12 @@ smob_finalizer_trampoline (void *ptr, void *data)
   scm_i_finalize_smob (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
 }
 
+static void
+port_finalizer_trampoline (void *ptr, void *data)
+{
+  scm_i_finalize_port (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
+}
+
 SCM
 scm_i_add_struct_finalizer (struct scm_thread *thread, SCM obj)
 {
@@ -182,6 +188,16 @@ scm_i_add_smob_finalizer (struct scm_thread *thread, SCM obj)
     abort ();
 
   scm_i_set_finalizer (SCM2PTR (obj), smob_finalizer_trampoline, NULL);
+  return SCM_UNSPECIFIED;
+}
+
+SCM
+scm_i_add_port_finalizer (struct scm_thread *thread, SCM obj)
+{
+  if (!SCM_PORTP (obj))
+    abort ();
+
+  scm_i_set_finalizer (SCM2PTR (obj), port_finalizer_trampoline, NULL);
   return SCM_UNSPECIFIED;
 }
 

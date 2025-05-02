@@ -1,7 +1,7 @@
 #ifndef SCM_PORTS_H
 #define SCM_PORTS_H
 
-/* Copyright 1995-2001,2003-2004,2006,2008-2014,2018
+/* Copyright 1995-2001,2003-2004,2006,2008-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -164,6 +164,7 @@ SCM_API SCM scm_c_make_port_with_encoding (scm_t_port_type *ptob,
                                            scm_t_bits stream);
 SCM_API SCM scm_c_make_port (scm_t_port_type *ptob, unsigned long mode_bits,
                              scm_t_bits stream);
+SCM_INTERNAL void scm_i_finalize_port (struct scm_thread *thread, SCM obj);
 
 /* Predicates.  */
 SCM_API SCM scm_port_p (SCM x);

@@ -39,6 +39,8 @@ SCM_INTERNAL SCM scm_i_add_struct_finalizer (struct scm_thread *thread,
                                              SCM obj);
 SCM_INTERNAL SCM scm_i_add_smob_finalizer (struct scm_thread *thread,
                                            SCM obj);
+SCM_INTERNAL SCM scm_i_add_port_finalizer (struct scm_thread *thread,
+                                           SCM obj);
 
 SCM_INTERNAL void scm_i_finalizer_pre_fork (void);
 

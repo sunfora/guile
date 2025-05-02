@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2003-2004,2006-2019,2021,2024
+/* Copyright 1995-2001,2003-2004,2006-2019,2021,2024,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -713,27 +713,16 @@ SCM scm_i_port_weak_set;
 /* Port finalization.  */
 
 static SCM close_port (SCM, int);
-
-static SCM
-do_close (void *data)
+void
+scm_i_finalize_port (struct scm_thread *thread, SCM port)
 {
-  return close_port (SCM_PACK_POINTER (data), 0);
-}
-
-/* Finalize the object (a port) pointed to by PTR.  */
-static void
-finalize_port (void *ptr, void *data)
-{
-  SCM port = SCM_PACK_POINTER (ptr);
-
   if (!SCM_PORTP (port))
     abort ();
 
   if (SCM_OPENP (port))
     {
       SCM_SET_PORT_FINALIZING (port);
-      scm_internal_catch (SCM_BOOL_T, do_close, ptr,
-                          scm_handle_by_message_noexit, NULL);
+      close_port (port, 0);
       scm_gc_ports_collected++;
     }
 }
@@ -808,7 +797,7 @@ scm_c_make_port_with_encoding (scm_t_port_type *ptob, unsigned long mode_bits,
 
   if (SCM_PORT_TYPE (ret)->flags & SCM_PORT_TYPE_NEEDS_CLOSE_ON_GC)
     {
-      scm_i_set_finalizer (SCM2PTR (ret), finalize_port, NULL);
+      scm_i_add_port_finalizer (SCM_I_CURRENT_THREAD, ret);
       scm_weak_set_add_x (scm_i_port_weak_set, ret);
     }
 
@@ -1161,7 +1150,7 @@ prepare_iconv_descriptors (SCM port, SCM precise_encoding)
   pt->output_cd = output_cd;
 
   /* Make sure this port has a finalizer.  */
-  scm_i_set_finalizer (SCM2PTR (port), finalize_port, NULL);
+  scm_i_add_port_finalizer (SCM_I_CURRENT_THREAD, port);
 
   return;
 
