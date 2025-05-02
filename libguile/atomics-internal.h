@@ -1,7 +1,7 @@
 #ifndef SCM_ATOMICS_INTERNAL_H
 #define SCM_ATOMICS_INTERNAL_H
 
-/* Copyright 2016,2018-2019
+/* Copyright 2016,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -56,6 +56,12 @@ scm_atomic_ref_pointer (void **loc)
 {
   atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
   return (void *) atomic_load (a_loc);
+}
+static inline void
+scm_atomic_set_bits (scm_t_bits *loc, scm_t_bits val)
+{
+  atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
+  atomic_store (a_loc, val);
 }
 static inline void
 scm_atomic_set_scm (SCM *loc, SCM val)
@@ -134,6 +140,14 @@ scm_atomic_ref_pointer (void **loc)
   ret = *loc;
   scm_i_pthread_mutex_unlock (&atomics_lock);
   return ret;
+}
+
+static inline void
+scm_atomic_set_bits (scm_t_bits *loc, scm_t_bits val)
+{
+  scm_i_pthread_mutex_lock (&atomics_lock);
+  *loc = val;
+  scm_i_pthread_mutex_unlock (&atomics_lock);
 }
 
 static inline void

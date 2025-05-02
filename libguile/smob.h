@@ -1,7 +1,7 @@
 #ifndef SCM_SMOB_H
 #define SCM_SMOB_H
 
-/* Copyright 1995-1996,1998-2001,2004,2006,2009-2012,2015,2018
+/* Copyright 1995-1996,1998-2001,2004,2006,2009-2012,2015,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -255,6 +255,8 @@ SCM_API void scm_assert_smob_type (scm_t_bits tag, SCM val);
 /* Function for creating smobs */
 
 SCM_API SCM scm_make_smob (scm_t_bits tc);
+
+SCM_INTERNAL void scm_i_finalize_smob (struct scm_thread *thread, SCM obj);
 
 SCM_API void scm_smob_prehistory (void);
 
