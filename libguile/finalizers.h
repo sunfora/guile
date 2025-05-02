@@ -26,15 +26,6 @@
 
 
 
-typedef void (*scm_t_finalizer_proc) (void *obj, void *data);
-
-SCM_INTERNAL void scm_i_set_finalizer (void *obj, scm_t_finalizer_proc,
-                                       void *data);
-SCM_INTERNAL void scm_i_add_finalizer (void *obj, scm_t_finalizer_proc,
-                                       void *data);
-SCM_INTERNAL void scm_i_add_resuscitator (void *obj, scm_t_finalizer_proc,
-                                          void *data);
-
 SCM_INTERNAL SCM scm_i_add_struct_finalizer (struct scm_thread *thread,
                                              SCM obj);
 SCM_INTERNAL SCM scm_i_add_smob_finalizer (struct scm_thread *thread,
@@ -43,6 +34,10 @@ SCM_INTERNAL SCM scm_i_add_port_finalizer (struct scm_thread *thread,
                                            SCM obj);
 SCM_INTERNAL SCM scm_i_add_pointer_finalizer (struct scm_thread *thread,
                                               SCM obj, SCM free);
+SCM_INTERNAL SCM scm_i_add_finalizer (struct scm_thread *thread, SCM obj,
+                                      SCM proc);
+SCM_INTERNAL SCM scm_i_add_guardian_finalizer (struct scm_thread *thread,
+                                               SCM obj, SCM proc);
 
 SCM_INTERNAL void scm_i_finalizer_pre_fork (void);
 
