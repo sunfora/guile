@@ -37,11 +37,6 @@ SCM_INTERNAL void scm_i_add_resuscitator (void *obj, scm_t_finalizer_proc,
 
 SCM_INTERNAL void scm_i_finalizer_pre_fork (void);
 
-/* CALLBACK will be called after each garbage collection.  It will be
-   called from a finalizer, which may be from an async or from another
-   thread. */
-SCM_INTERNAL void scm_i_register_async_gc_callback (void (*callback) (void));
-
 /* Return true if THREAD is the finalizer thread.  */
 SCM_INTERNAL int scm_i_is_finalizer_thread (struct scm_thread *thread);
 
