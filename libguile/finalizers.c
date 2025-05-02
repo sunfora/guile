@@ -36,6 +36,7 @@
 #include "bdw-gc.h"
 #include "eval.h"
 #include "extensions.h"
+#include "foreign.h"
 #include "gc.h"
 #include "gsubr.h"
 #include "init.h"
@@ -171,6 +172,13 @@ port_finalizer_trampoline (void *ptr, void *data)
   scm_i_finalize_port (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
 }
 
+static void
+pointer_finalizer_trampoline (void *ptr, void *data)
+{
+  scm_i_finalize_pointer (SCM_I_CURRENT_THREAD, PTR2SCM (ptr),
+                          PTR2SCM (data));
+}
+
 SCM
 scm_i_add_struct_finalizer (struct scm_thread *thread, SCM obj)
 {
@@ -198,6 +206,19 @@ scm_i_add_port_finalizer (struct scm_thread *thread, SCM obj)
     abort ();
 
   scm_i_set_finalizer (SCM2PTR (obj), port_finalizer_trampoline, NULL);
+  return SCM_UNSPECIFIED;
+}
+
+SCM
+scm_i_add_pointer_finalizer (struct scm_thread *thread, SCM obj, SCM free)
+{
+  if (!SCM_POINTER_P (obj))
+    abort ();
+  if (!SCM_POINTER_P (free))
+    abort ();
+
+  scm_i_set_finalizer (SCM2PTR (obj), pointer_finalizer_trampoline,
+                       SCM2PTR(free));
   return SCM_UNSPECIFIED;
 }
 

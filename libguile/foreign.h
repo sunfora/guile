@@ -1,7 +1,7 @@
 #ifndef SCM_FOREIGN_H
 #define SCM_FOREIGN_H
 
-/* Copyright 2010-2013,2016,2018,2024
+/* Copyright 2010-2013,2016,2018,2024,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -78,6 +78,8 @@ SCM_INTERNAL SCM scm_pointer_p (SCM obj);
 SCM_INTERNAL SCM scm_make_pointer (SCM address, SCM finalizer);
 SCM_INTERNAL void scm_i_pointer_print (SCM pointer, SCM port,
                                        scm_print_state *pstate);
+SCM_INTERNAL void scm_i_finalize_pointer (struct scm_thread *thread,
+                                          SCM pointer, SCM free);
 
 SCM_INTERNAL SCM scm_dereference_pointer (SCM pointer);
 SCM_INTERNAL SCM scm_string_to_pointer (SCM string, SCM encoding);

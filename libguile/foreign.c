@@ -1,4 +1,4 @@
-/* Copyright 2010-2016,2018,2024
+/* Copyright 2010-2016,2018,2024,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -120,11 +120,11 @@ register_weak_reference (SCM from, SCM to)
   scm_weak_table_putq_x (pointer_weak_refs, from, to);
 }
 
-static void
-pointer_finalizer_trampoline (void *ptr, void *data)
+void
+scm_i_finalize_pointer (struct scm_thread *thread, SCM ptr, SCM data)
 {
-  scm_t_pointer_finalizer finalizer = data;
-  finalizer (SCM_POINTER_VALUE (SCM_PACK_POINTER (ptr)));
+  scm_t_pointer_finalizer finalizer = SCM_POINTER_VALUE (data);
+  finalizer (SCM_POINTER_VALUE (ptr));
 }
 
 SCM_DEFINE (scm_pointer_p, "pointer?", 1, 0, 0,
@@ -182,8 +182,9 @@ scm_from_pointer (void *ptr, scm_t_pointer_finalizer finalizer)
       ret = scm_cell (scm_tc7_pointer, (scm_t_bits) ptr);
 
       if (finalizer)
-        scm_i_set_finalizer (SCM2PTR (ret), pointer_finalizer_trampoline,
-                             finalizer);
+        scm_i_add_pointer_finalizer (SCM_I_CURRENT_THREAD, ret,
+                                     scm_cell (scm_tc7_pointer,
+                                               (scm_t_bits) finalizer));
     }
 
   return ret;
@@ -336,8 +337,7 @@ SCM_DEFINE (scm_set_pointer_finalizer_x, "set-pointer-finalizer!", 2, 0, 0,
   SCM_VALIDATE_POINTER (1, pointer);
   SCM_VALIDATE_POINTER (2, finalizer);
 
-  scm_i_add_finalizer (SCM2PTR (pointer), pointer_finalizer_trampoline,
-                       SCM_POINTER_VALUE (finalizer));
+  scm_i_add_pointer_finalizer (SCM_I_CURRENT_THREAD, pointer, finalizer);
 
   return SCM_UNSPECIFIED;
 }
