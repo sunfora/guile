@@ -319,12 +319,6 @@ scm_i_finalize_struct (struct scm_thread *thread, SCM obj)
     finalize (obj);
 }
 
-static void
-struct_finalizer_trampoline (void *ptr, void *data)
-{
-  scm_i_finalize_struct (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
-}
-
 /* A struct is a sequence of words preceded by a pointer to the struct's
    vtable.  The vtable reference is tagged with the struct tc3.  */
 static SCM
@@ -337,7 +331,7 @@ scm_i_alloc_struct (scm_t_bits vtable_bits, int n_words)
   /* vtable_bits can be 0 when making a vtable vtable */
   if (vtable_bits && SCM_VTABLE_INSTANCE_FINALIZER (SCM_PACK (vtable_bits)))
     /* Register a finalizer for the newly created instance.  */
-    scm_i_set_finalizer (SCM2PTR (ret), struct_finalizer_trampoline, NULL);
+    scm_i_add_struct_finalizer (SCM_I_CURRENT_THREAD, ret);
 
   return ret;
 }

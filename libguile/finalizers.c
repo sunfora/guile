@@ -40,6 +40,8 @@
 #include "gsubr.h"
 #include "init.h"
 #include "numbers.h"
+#include "struct.h"
+#include "smob.h"
 #include "threads.h"
 #include "version.h"
 
@@ -148,6 +150,38 @@ scm_i_add_finalizer (void *obj, scm_t_finalizer_proc proc, void *data)
                                   &chained_data->prev,
                                   &chained_data->prev_data);
   shuffle_resuscitators_to_front (chained_data);
+}
+
+static void
+struct_finalizer_trampoline (void *ptr, void *data)
+{
+  scm_i_finalize_struct (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
+}
+
+static void
+smob_finalizer_trampoline (void *ptr, void *data)
+{
+  scm_i_finalize_smob (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
+}
+
+SCM
+scm_i_add_struct_finalizer (struct scm_thread *thread, SCM obj)
+{
+  if (!SCM_STRUCTP (obj))
+    abort ();
+
+  scm_i_set_finalizer (SCM2PTR (obj), struct_finalizer_trampoline, NULL);
+  return SCM_UNSPECIFIED;
+}
+
+SCM
+scm_i_add_smob_finalizer (struct scm_thread *thread, SCM obj)
+{
+  if (!SCM_HAS_TYP7 (obj, scm_tc7_smob))
+    abort ();
+
+  scm_i_set_finalizer (SCM2PTR (obj), smob_finalizer_trampoline, NULL);
+  return SCM_UNSPECIFIED;
 }
 
 static void

@@ -35,6 +35,11 @@ SCM_INTERNAL void scm_i_add_finalizer (void *obj, scm_t_finalizer_proc,
 SCM_INTERNAL void scm_i_add_resuscitator (void *obj, scm_t_finalizer_proc,
                                           void *data);
 
+SCM_INTERNAL SCM scm_i_add_struct_finalizer (struct scm_thread *thread,
+                                             SCM obj);
+SCM_INTERNAL SCM scm_i_add_smob_finalizer (struct scm_thread *thread,
+                                           SCM obj);
+
 SCM_INTERNAL void scm_i_finalizer_pre_fork (void);
 
 /* Return true if THREAD is the finalizer thread.  */
