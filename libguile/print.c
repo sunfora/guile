@@ -39,6 +39,7 @@
 #include "continuations.h"
 #include "control.h"
 #include "eval.h"
+#include "finalizers.h"
 #include "fluids.h"
 #include "foreign.h"
 #include "frames.h"
@@ -759,6 +760,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	  break;
 	case scm_tc7_bitvector:
 	  scm_i_print_bitvector (exp, port, pstate);
+	  break;
+	case scm_tc7_finalizer:
+	  scm_i_print_finalizer (exp, port, pstate);
 	  break;
 	case scm_tc7_thread:
 	  scm_i_print_thread (exp, port, pstate);

@@ -153,7 +153,7 @@
   (weak-table       weak-table?            #b1111111       #b1010111)
   (array            array?                 #b1111111       #b1011101)
   (bitvector        bitvector?             #b1111111       #b1011111)
-  ;;(unused         unused                 #b1111111       #b1100101)
+  (finalizer        finalizer?             #b1111111       #b1100101)
   ;;(unused         unused                 #b1111111       #b1100111)
   ;;(unused         unused                 #b1111111       #b1101101)
   ;;(unused         unused                 #b1111111       #b1101111)

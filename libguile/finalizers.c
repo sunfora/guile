@@ -40,6 +40,7 @@
 #include "gsubr.h"
 #include "init.h"
 #include "numbers.h"
+#include "ports.h"
 #include "struct.h"
 #include "smob.h"
 #include "threads.h"
@@ -457,6 +458,15 @@ scm_set_automatic_finalization_enabled (int enabled_p)
   automatic_finalization_p = enabled_p;
 
   return was_enabled_p;
+}
+
+int
+scm_i_print_finalizer (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
+{
+  scm_puts ("#<finalizer ", port);
+  scm_uintprint (SCM_UNPACK (exp), 16, port);
+  scm_puts (")>", port);
+  return 1;
 }
 
 int
