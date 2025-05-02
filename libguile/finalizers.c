@@ -32,12 +32,16 @@
 #include <unistd.h>
 
 #include "async.h"
+#include "atomics-internal.h"
 #include "bdw-gc.h"
+#include "eval.h"
+#include "extensions.h"
 #include "gc.h"
 #include "gsubr.h"
 #include "init.h"
+#include "numbers.h"
 #include "threads.h"
-#include "atomics-internal.h"
+#include "version.h"
 
 #include "finalizers.h"
 
@@ -52,6 +56,13 @@ static SCM run_finalizers_subr;
 
 
 
+
+enum finalizer_priority
+  {
+    FINALIZER_PRIORITY_GUARDIAN,
+    FINALIZER_PRIORITY_DEFAULT
+  };
+
 
 void
 scm_i_set_finalizer (void *obj, scm_t_finalizer_proc proc, void *data)
@@ -139,6 +150,29 @@ scm_i_add_finalizer (void *obj, scm_t_finalizer_proc proc, void *data)
   shuffle_resuscitators_to_front (chained_data);
 }
 
+static void
+invoke_finalizer (void *obj, void *data)
+{
+  scm_call_1 (PTR2SCM (data), PTR2SCM (obj));
+}
+
+SCM_DEFINE_STATIC(scm_sys_add_finalizer, "%add-finalizer!", 3, 0, 0,
+                  (SCM obj, SCM proc, SCM priority),
+                  "Add a finalizer @var{proc} to object @var{obj}, with "
+                  "priority @var{priority}.  Return the finalizer object.")
+#define FUNC_NAME s_scm_sys_add_finalizer
+{
+  SCM_MAKE_VALIDATE (1, obj, HEAP_OBJECT_P);
+  SCM_VALIDATE_PROC (2, proc);
+  size_t c_priority = scm_to_unsigned_integer (priority,
+                                               FINALIZER_PRIORITY_GUARDIAN,
+                                               FINALIZER_PRIORITY_DEFAULT);
+
+  (void) c_priority;
+  scm_i_add_finalizer (SCM2PTR (obj), invoke_finalizer, SCM2PTR (proc));
+  return SCM_UNSPECIFIED;
+}
+#undef FUNC_NAME
 
 
 
@@ -447,6 +481,17 @@ scm_run_finalizers (void)
 
 
 
+static void scm_init_finalizers_module (void);
+
+void
+scm_register_finalizers (void)
+{
+  scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
+                            "scm_init_finalizers_module",
+                            (scm_t_extension_init_func)scm_init_finalizers_module,
+                            NULL);
+}
+
 void
 scm_init_finalizers (void)
 {
@@ -457,6 +502,14 @@ scm_init_finalizers (void)
 
   if (automatic_finalization_p)
     GC_set_finalizer_notifier (queue_finalizer_async);
+}
+
+static void
+scm_init_finalizers_module (void)
+{
+#ifndef SCM_MAGIC_SNARFER
+#include "finalizers.x"
+#endif
 }
 
 void

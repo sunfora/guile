@@ -370,8 +370,8 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_register_atomic ();
   scm_register_custom_ports ();
   scm_register_fdes_finalizers ();
+  scm_register_finalizers ();
   scm_register_foreign ();
-  scm_register_foreign_object ();
   scm_register_srfi_60 ();
   scm_register_poll ();
 

@@ -1,4 +1,4 @@
-##  	Copyright (C) 2009-2024 Free Software Foundation, Inc.
+##  	Copyright (C) 2009-2025 Free Software Foundation, Inc.
 ##
 ##   This file is part of GNU Guile.
 ##
@@ -366,6 +366,7 @@ SOURCES =					\
   system/base/types/internal.scm		\
   system/base/ck.scm				\
 						\
+  system/finalizers.scm				\
   system/foreign.scm				\
   system/foreign-library.scm			\
   system/foreign-object.scm			\

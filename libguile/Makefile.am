@@ -281,6 +281,7 @@ DOT_X_FILES =					\
 	fdes-finalizers.x			\
 	feature.x				\
 	filesys.x				\
+	finalizers.x				\
 	fluids.x				\
 	foreign.x				\
 	fports.x				\

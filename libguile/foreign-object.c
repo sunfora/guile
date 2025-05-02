@@ -1,4 +1,4 @@
-/* Copyright 2014,2017-2018
+/* Copyright 2014,2017-2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -25,10 +25,8 @@
 #endif
 
 #include "eval.h"
-#include "extensions.h"
 #include "finalizers.h"
 #include "goops.h"
-#include "gsubr.h"
 #include "list.h"
 #include "modules.h"
 #include "numbers.h"
@@ -195,38 +193,4 @@ scm_foreign_object_set_x (SCM obj, size_t n, void *val)
 {
   scm_t_bits bits = (scm_t_bits) val;
   scm_foreign_object_unsigned_set_x (obj, n, bits);
-}
-  
-static void
-invoke_finalizer (void *obj, void *data)
-{
-  scm_call_1 (PTR2SCM (data), PTR2SCM (obj));
-}
-
-static SCM
-sys_add_finalizer_x (SCM obj, SCM finalizer)
-#define FUNC_NAME "%add-finalizer!"
-{
-  SCM_VALIDATE_PROC (SCM_ARG2, finalizer);
-
-  scm_i_add_finalizer (SCM2PTR (obj), invoke_finalizer, SCM2PTR (finalizer));
-
-  return SCM_UNSPECIFIED;
-}
-#undef FUNC_NAME
-
-static void
-scm_init_foreign_object (void)
-{
-  scm_c_define_gsubr ("%add-finalizer!", 2, 0, 0,
-                      (scm_t_subr) sys_add_finalizer_x);
-}
-
-void
-scm_register_foreign_object (void)
-{
-  scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
-                            "scm_init_foreign_object",
-                            (scm_t_extension_init_func)scm_init_foreign_object,
-                            NULL);
 }

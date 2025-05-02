@@ -1,6 +1,6 @@
 ;;; Wrapping foreign objects in Scheme
 
-;;; Copyright (C) 2014, 2015, 2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2014, 2015, 2024, 2025 Free Software Foundation, Inc.
 ;;; 
 ;;; This library is free software; you can redistribute it and/or
 ;;; modify it under the terms of the GNU Lesser General Public
@@ -24,12 +24,9 @@
 
 (define-module (system foreign-object)
   #:use-module (oop goops)
+  #:use-module (system finalizers)
   #:export     (make-foreign-object-type
                 define-foreign-object-type))
-
-(eval-when (eval load expand)
-  (load-extension (string-append "libguile-" (effective-version))
-                  "scm_init_foreign_object"))
 
 (define-class <foreign-class> (<class>))
 
@@ -42,7 +39,7 @@
   (let ((instance (next-method))
         (finalizer (finalizer class)))
     (when finalizer
-      (%add-finalizer! instance finalizer))
+      (add-finalizer! instance finalizer))
     instance))
 
 (define* (make-foreign-object-type name slots #:key finalizer

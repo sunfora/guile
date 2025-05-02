@@ -1,7 +1,7 @@
 #ifndef SCM_FOREIGN_OBJECT_H
 #define SCM_FOREIGN_OBJECT_H
 
-/* Copyright 2014,2018
+/* Copyright 2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -55,8 +55,6 @@ SCM_API void scm_foreign_object_unsigned_set_x (SCM obj, size_t n,
 SCM_API scm_t_signed_bits scm_foreign_object_signed_ref (SCM obj, size_t n);
 SCM_API void scm_foreign_object_signed_set_x (SCM obj, size_t n,
                                               scm_t_signed_bits val);
-
-SCM_INTERNAL void scm_register_foreign_object (void);
 
 
 #endif  /* SCM_FOREIGN_OBJECT_H */
