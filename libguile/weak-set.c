@@ -1,4 +1,4 @@
-/* Copyright 2011-2013,2018
+/* Copyright 2011-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -689,42 +689,12 @@ scm_i_weak_set_print (SCM exp, SCM port, scm_print_state *pstate)
   scm_puts (">", port);
 }
 
-static void
-do_vacuum_weak_set (SCM set)
-{
-  scm_t_weak_set *s;
-
-  s = SCM_WEAK_SET (set);
-
-  /* We should always be able to grab this lock, because we are run from
-     a finalizer, which runs in another thread (or an async, which is
-     mostly equivalent).  */
-  scm_i_pthread_mutex_lock (&s->lock);
-  vacuum_weak_set (s);
-  scm_i_pthread_mutex_unlock (&s->lock);
-}
-
-static scm_i_pthread_mutex_t all_weak_sets_lock = SCM_I_PTHREAD_MUTEX_INITIALIZER;
-static SCM all_weak_sets = SCM_EOL;
-
-static void
-vacuum_all_weak_sets (void)
-{
-  scm_i_pthread_mutex_lock (&all_weak_sets_lock);
-  scm_i_visit_weak_list (&all_weak_sets, do_vacuum_weak_set);
-  scm_i_pthread_mutex_unlock (&all_weak_sets_lock);
-}
-
 SCM
 scm_c_make_weak_set (unsigned long k)
 {
   SCM ret;
 
   ret = make_weak_set (k);
-
-  scm_i_pthread_mutex_lock (&all_weak_sets_lock);
-  all_weak_sets = scm_i_weak_cons (ret, all_weak_sets);
-  scm_i_pthread_mutex_unlock (&all_weak_sets_lock);
 
   return ret;
 }
@@ -902,6 +872,4 @@ void
 scm_init_weak_set ()
 {
 #include "weak-set.x"
-
-  scm_i_register_async_gc_callback (vacuum_all_weak_sets);
 }
