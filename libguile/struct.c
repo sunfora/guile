@@ -310,14 +310,19 @@ SCM_DEFINE (scm_struct_vtable_p, "struct-vtable?", 1, 0, 0,
 
 
 /* Finalization: invoke the finalizer of the struct pointed to by PTR.  */
-static void
-struct_finalizer_trampoline (void *ptr, void *unused_data)
+void
+scm_i_finalize_struct (struct scm_thread *thread, SCM obj)
 {
-  SCM obj = PTR2SCM (ptr);
   scm_t_struct_finalize finalize = SCM_STRUCT_FINALIZER (obj);
 
   if (finalize)
     finalize (obj);
+}
+
+static void
+struct_finalizer_trampoline (void *ptr, void *data)
+{
+  scm_i_finalize_struct (SCM_I_CURRENT_THREAD, PTR2SCM (ptr));
 }
 
 /* A struct is a sequence of words preceded by a pointer to the struct's
