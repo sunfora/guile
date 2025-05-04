@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998,2000-2001,2003,2006,2008-2014,2018
+/* Copyright 1995-1996,1998,2000-2001,2003,2006,2008-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bdw-gc.h"
 #include "boolean.h"
 #include "extensions.h"
 #include "gsubr.h"

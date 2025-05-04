@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2015,2017-2018,2021
+/* Copyright 2001,2009-2015,2017-2018,2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -37,6 +37,7 @@
 #include <sys/mman.h>
 #endif
 
+#include "bdw-gc.h"
 #include "boolean.h"
 #include "bytevectors.h"
 #include "elf.h"

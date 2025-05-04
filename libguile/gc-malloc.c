@@ -78,8 +78,8 @@ scm_realloc (void *mem, size_t size)
   if (ptr || size == 0)
     return ptr;
 
-  /* Time is hard: trigger a full, ``stop-the-world'' GC, and try again.  */
-  GC_gcollect_and_unmap ();
+  /* Time is hard; attempt to reclaim memory before trying again.  */
+  gc_collect (SCM_I_CURRENT_THREAD->mutator, GC_COLLECTION_COMPACTING);
 
   ptr = do_realloc (mem, size);
   if (ptr)

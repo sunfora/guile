@@ -1,4 +1,4 @@
-/* Copyright 1995-2002, 2004, 2006-2009, 2011, 2013-2014, 2017-2018, 2023-2024
+/* Copyright 1995-2002, 2004, 2006-2009, 2011, 2013-2014, 2017-2018, 2023-2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -43,6 +43,7 @@
 #include <full-write.h>
 
 #include "async.h"
+#include "bdw-gc.h"
 #include "boolean.h"
 #include "dynwind.h"
 #include "eval.h"
