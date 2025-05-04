@@ -65,6 +65,7 @@
   (define (transfer! in out)
     (match in
       (() (values))
+      ((x) x)
       ((x . in*)
        (let* ((out* (cons x out))
               (out** (atomic-box-compare-and-swap! outbox out out*)))
@@ -83,8 +84,7 @@
          (match (atomic-box-swap! inbox '())
            (() #f)
            (in
-            (transfer! in '())
-            (pop!)))))))
+            (transfer! in '())))))))
   (values push! pop!))
 
 (define (make-guardian)
