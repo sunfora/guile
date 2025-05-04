@@ -15,13 +15,13 @@
 ;;; <http://www.gnu.org/licenses/>.
 
 ;;; Commentary:
-;;; 
+;;;
 ;;; This is an implementation of guardians as described in:
 ;;;
 ;;;  R. Kent Dybvig, Carl Bruggeman, and David Eby.  "Guardians in a
 ;;;  Generation-Based Garbage Collector."  PLDI 1993.
 ;;;  https://dl.acm.org/doi/abs/10.1145/173262.155110
-;;; 
+;;;
 ;;; Our implementation is terms of Whippet's multi-priority finalizers:
 ;;; https://wingolog.org/archives/2024/07/22/finalizers-guardians-phantom-references-et-cetera
 ;;;
@@ -33,7 +33,6 @@
 
 
 (define-module (ice-9 guardians)
-  #:use-module (srfi srfi-9)
   #:use-module (system finalizers)
   #:use-module (ice-9 atomic)
   #:use-module (ice-9 match)
