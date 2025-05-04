@@ -1,7 +1,7 @@
 #ifndef SCM_PAIRS_H
 #define SCM_PAIRS_H
 
-/* Copyright 1995-1996,2000-2001,2004,2006,2008-2010,2012,2018
+/* Copyright 1995-1996,2000-2001,2004,2006,2008-2010,2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -199,29 +199,7 @@ scm_cdr (SCM x)
 }
 #endif
 
-#ifdef BUILDING_LIBGUILE
-#ifndef HAVE_GC_IS_HEAP_PTR
-static int
-GC_is_heap_ptr (void *ptr)
-{
-  return GC_base (ptr) != NULL;
-}
-#endif
-
-static inline int
-scm_is_mutable_pair (SCM x)
-{
-  /* Guile embeds literal pairs into compiled object files.  It's not
-     valid Scheme to mutate literal values.  Two practical reasons to
-     enforce this restriction are to allow literals to share share
-     structure (pairs) with other literals in the compilation unit, and
-     to allow literals containing immediates to be allocated in the
-     read-only, shareable section of the file.  Attempting to mutate a
-     pair in the read-only section would cause a segmentation fault, so
-     to avoid that, we really do need to enforce the restriction.  */
-  return scm_is_pair (x) && GC_is_heap_ptr (SCM2PTR (x));
-}
-#endif /* BUILDING_LIBGUILE */
+SCM_INTERNAL int scm_is_mutable_pair (SCM x);
 
 SCM_API SCM scm_cons2 (SCM w, SCM x, SCM y);
 SCM_API SCM scm_pair_p (SCM x);

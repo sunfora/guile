@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,2000-2001,2004-2006,2008-2013,2017-2019
+/* Copyright 1995-1996,2000-2001,2004-2006,2008-2013,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -26,6 +26,7 @@
 #include <verify.h>
 
 #include "boolean.h"
+#include "gc-internal.h"
 #include "gsubr.h"
 
 #include "pairs.h"
@@ -74,6 +75,24 @@ scm_cons2 (SCM w, SCM x, SCM y)
   return scm_cons (w, scm_cons (x, y));
 }
 
+static inline struct gc_ref scm_to_ref (SCM scm)
+{
+  return gc_ref (SCM_UNPACK (scm));
+}
+
+int
+scm_is_mutable_pair (SCM x)
+{
+  /* Guile embeds literal pairs into compiled object files.  It's not
+     valid Scheme to mutate literal values.  Two practical reasons to
+     enforce this restriction are to allow literals to share share
+     structure (pairs) with other literals in the compilation unit, and
+     to allow literals containing immediates to be allocated in the
+     read-only, shareable section of the file.  Attempting to mutate a
+     pair in the read-only section would cause a segmentation fault, so
+     to avoid that, we really do need to enforce the restriction.  */
+  return scm_is_pair (x) && gc_heap_contains (the_gc_heap, scm_to_ref (x));
+}
 
 SCM_DEFINE (scm_pair_p, "pair?", 1, 0, 0, 
             (SCM x),
