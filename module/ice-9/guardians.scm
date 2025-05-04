@@ -91,7 +91,7 @@
   (define-values (push! pop!) (make-atomic-fifo))
   (define (guard! obj)
     (when (heap-object? obj)
-      (add-finalizer! obj push!)))
+      (add-finalizer! obj push! %guardian-finalizer-priority)))
   (define guardian
     (case-lambda
      (()
