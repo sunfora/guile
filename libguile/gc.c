@@ -36,6 +36,7 @@
 #include "deprecation.h"
 #include "dynwind.h"
 #include "eval.h"
+#include "finalizers.h"
 #include "gen-scmconfig.h"
 #include "gsubr.h"
 #include "hashtab.h"
@@ -440,7 +441,7 @@ SCM_DEFINE (scm_gc, "gc", 0, 0, 0,
   scm_i_gc ("call");
   /* If you're calling scm_gc(), you probably want synchronous
      finalization.  */
-  GC_invoke_finalizers ();
+  scm_run_finalizers ();
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME

@@ -464,9 +464,6 @@ guilify_self_2 (SCM dynamic_state)
   t->dynstack.top = t->dynstack.base + SCM_DYNSTACK_HEADER_LEN;
 
   t->block_asyncs = 0;
-
-  /* See note in finalizers.c:queue_finalizer_async().  */
-  GC_invoke_finalizers ();
 }
 
 
