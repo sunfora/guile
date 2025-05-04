@@ -390,7 +390,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_dynwind ();            /* requires smob_prehistory */
   scm_init_eq ();
   scm_init_error ();
-  scm_init_finalizers ();
   scm_init_fluids ();
   scm_init_control ();            /* requires fluids */
   scm_init_feature ();
@@ -505,5 +504,5 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_threads_default_dynamic_state ();
 
   /* Finally, cause finalizers to run in a separate thread.  */
-  scm_init_finalizer_thread ();
+  scm_init_finalizers ();
 }

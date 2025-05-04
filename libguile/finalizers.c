@@ -267,6 +267,8 @@ run_finalizers_async_thunk (void)
  * scm_run_finalizers() at the next SCM_TICK in this thread.
  */
 static void
+queue_finalizer_async (struct gc_heap *heap, size_t count) SCM_UNUSED;
+static void
 queue_finalizer_async (struct gc_heap *heap, size_t count)
 {
   scm_thread *t = SCM_I_CURRENT_THREAD;
@@ -520,18 +522,6 @@ scm_register_finalizers (void)
                             NULL);
 }
 
-void
-scm_init_finalizers (void)
-{
-  /* When the async is to run, the cdr of the pair gets set to the
-     asyncs queue of the current thread.  */
-  run_finalizers_subr = scm_c_make_gsubr ("%run-finalizers", 0, 0, 0,
-                                          run_finalizers_async_thunk);
-
-  if (automatic_finalization_p)
-    gc_set_finalizer_callback (the_gc_heap, queue_finalizer_async);
-}
-
 static void
 scm_init_finalizers_module (void)
 {
@@ -541,10 +531,21 @@ scm_init_finalizers_module (void)
 }
 
 void
-scm_init_finalizer_thread (void)
+scm_init_finalizers (void)
 {
-#if SCM_USE_PTHREAD_THREADS
+  /* When the async is to run, the cdr of the pair gets set to the
+     asyncs queue of the current thread.  */
+  run_finalizers_subr = scm_c_make_gsubr ("%run-finalizers", 0, 0, 0,
+                                          run_finalizers_async_thunk);
+
   if (automatic_finalization_p)
-    gc_set_finalizer_callback (the_gc_heap, spawn_finalizer_thread);
+    {
+#if SCM_USE_PTHREAD_THREADS
+      gc_set_finalizer_callback (the_gc_heap, spawn_finalizer_thread);
+#else
+      gc_set_finalizer_callback (the_gc_heap, queue_finalizer_async);
 #endif
+    }
+
+  scm_run_finalizers ();
 }
