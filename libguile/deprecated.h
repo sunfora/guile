@@ -24,6 +24,7 @@
 
 #if (SCM_ENABLE_DEPRECATED == 1)
 
+SCM_DEPRECATED SCM scm_make_guardian (void);
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

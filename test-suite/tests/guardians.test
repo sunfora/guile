@@ -1,7 +1,7 @@
 ;;;; guardians.test --- test suite for Guile Guardians     -*- scheme -*-
 ;;;; Jim Blandy <jimb@red-bean.com> --- July 1999
 ;;;;
-;;;; 	Copyright (C) 1999, 2001, 2006, 2014 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 1999, 2001, 2006, 2014, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -37,6 +37,7 @@
 (define-module (test-guardians)
   :use-module (test-suite lib)
   :use-module (ice-9 documentation)
+  :use-module (ice-9 guardians)
   :use-module (ice-9 weak-vector))
 
 

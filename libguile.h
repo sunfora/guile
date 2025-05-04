@@ -1,7 +1,7 @@
 #ifndef SCM_LIBGUILE_H
 #define SCM_LIBGUILE_H
 
-/* Copyright 1995-1998,2000-2004,2006,2008-2014,2018,2020-2021
+/* Copyright 1995-1998,2000-2004,2006,2008-2014,2018,2020-2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -61,7 +61,6 @@ extern "C" {
 #include "libguile/generalized-vectors.h"
 #include "libguile/goops.h"
 #include "libguile/gsubr.h"
-#include "libguile/guardians.h"
 #include "libguile/hash.h"
 #include "libguile/hashtab.h"
 #include "libguile/hooks.h"

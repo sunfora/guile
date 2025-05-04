@@ -1,6 +1,6 @@
 ;;;; types.test --- Type tag decoding.      -*- mode: scheme; coding: utf-8; -*-
 ;;;;
-;;;; 	Copyright (C) 2014, 2015, 2018 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2014, 2015, 2018, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This file is part of GNU Guile.
 ;;;;
@@ -97,7 +97,6 @@
 
 (with-test-prefix "opaque objects"
   (test-inferior-objects
-   ((make-guardian) smob (? integer?))
    ((%make-void-port "w") port (? inferior-object?))
    ((open-input-string "hello") port (? inferior-object?))
    ((lambda () #t) program _)

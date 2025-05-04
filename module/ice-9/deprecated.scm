@@ -1,4 +1,4 @@
-;;;; Copyright (C) 2017, 2020 Free Software Foundation, Inc.
+;;;; Copyright (C) 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -16,9 +16,10 @@
 ;;;;
 
 (define-module (ice-9 deprecated)
-  #:use-module (ice-9 copy-tree)
-  #:export ((copy-tree* . copy-tree)))
+  #:use-module (ice-9 guardians)
+  #:export ((make-guardian* . make-guardian)))
 
+#;
 (define-syntax-rule (define-deprecated name message exp)
   (begin
     (define-syntax rule
@@ -28,14 +29,8 @@
          exp)))
     (export rule)))
 
-(define %allow-legacy-syntax-objects? (make-parameter #f))
-(define-deprecated allow-legacy-syntax-objects?
-  "allow-legacy-syntax-objects? is deprecated and has no effect.  Guile
-3.0 has no legacy syntax objects."
-  %allow-legacy-syntax-objects?)
-
-(define (copy-tree* x)
+(define (make-guardian*)
   (issue-deprecation-warning
-   "copy-tree in the default environment is deprecated.  Import it
-from (ice-9 copy-tree) instead.")
-  (copy-tree x))
+   "make-guardian in the default environment is deprecated.  Import it
+from (ice-9 guardians) instead.")
+  (make-guardian))

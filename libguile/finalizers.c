@@ -39,7 +39,6 @@
 #include "foreign.h"
 #include "gc-internal.h"
 #include "gsubr.h"
-#include "guardians.h"
 #include "init.h"
 #include "numbers.h"
 #include "ports.h"

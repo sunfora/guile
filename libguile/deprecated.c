@@ -23,6 +23,13 @@
 
 #define SCM_BUILDING_DEPRECATED_CODE
 
+#include "deprecation.h"
+#include "eval.h"
+#include "gsubr.h"
+#include "modules.h"
+#include "threads.h"
+#include "variable.h"
+
 #include "deprecated.h"
 
 #if (SCM_ENABLE_DEPRECATED == 1)
@@ -30,6 +37,26 @@
 
 
 /* Deprecated functions go here.  */
+static SCM make_guardian_var;
+
+static void
+init_make_guardian_var (void)
+{
+  make_guardian_var = scm_c_public_lookup ("ice-9 guardians", "make-guardian");
+}
+
+SCM
+scm_make_guardian (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_i_pthread_once (&once, init_make_guardian_var);
+
+  scm_c_issue_deprecation_warning
+    ("The scm_make_guardian C interface is deprecated.  Invoke the Scheme "
+     "make-guardian procedure from (ice-9 guardians) instead.");
+
+  return scm_call_0 (scm_variable_ref (make_guardian_var));
+}
 
 
 

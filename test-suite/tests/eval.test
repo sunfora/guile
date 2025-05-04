@@ -1,5 +1,5 @@
 ;;;; eval.test --- tests guile's evaluator     -*- scheme -*-
-;;;; Copyright (C) 2000-2001,2003-2015,2017,2019,2020
+;;;; Copyright (C) 2000-2001,2003-2015,2017,2019,2020,2025
 ;;;;   Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@
   :use-module ((system vm frame) :select (frame-call-representation))
   :use-module (ice-9 documentation)
   :use-module (ice-9 exceptions)
+  :use-module (ice-9 guardians)
   :use-module (ice-9 local-eval))
 
 

@@ -85,7 +85,7 @@
             <promise> <mutex> <condition-variable>
             <regexp> <hook> <random-state>
             <directory> <array> <character-set>
-            <dynamic-object> <guardian> <macro>
+            <dynamic-object> <macro>
 
             ;; Modules.
             <module>
@@ -3537,7 +3537,6 @@ var{initargs}."
 (define <directory> (find-subclass <top> '<directory>))
 (define <array> (find-subclass <top> '<array>))
 (define <character-set> (find-subclass <top> '<character-set>))
-(define <guardian> (find-subclass <applicable> '<guardian>))
 (define <macro> (find-subclass <top> '<macro>))
 
 ;; <dynamic-object> used to be a SMOB type, albeit not exported even to

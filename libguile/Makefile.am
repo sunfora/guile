@@ -173,7 +173,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	generalized-vectors.c			\
 	goops.c					\
 	gsubr.c					\
-	guardians.c				\
 	hash.c					\
 	hashtab.c				\
 	hooks.c					\
@@ -292,7 +291,6 @@ DOT_X_FILES =					\
 	generalized-vectors.x			\
 	goops.x					\
 	gsubr.x					\
-	guardians.x				\
 	hash.x					\
 	hashtab.x				\
 	hooks.x					\
@@ -397,7 +395,6 @@ DOT_DOC_FILES = 				\
 	generalized-vectors.doc			\
 	goops.doc				\
 	gsubr.doc				\
-	guardians.doc				\
 	hash.doc				\
 	hashtab.doc				\
 	hooks.doc				\
@@ -644,7 +641,6 @@ modinclude_HEADERS =				\
 	generalized-vectors.h			\
 	goops.h					\
 	gsubr.h					\
-	guardians.h				\
 	hash.h					\
 	hashtab.h				\
 	hooks.h					\
