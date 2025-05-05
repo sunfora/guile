@@ -230,7 +230,6 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
 	case scm_tc7_symbol:
 	  return class_symbol;
 	case scm_tc7_vector:
-	case scm_tc7_wvect:
 	  return class_vector;
 	case scm_tc7_pointer:
 	  return class_foreign;

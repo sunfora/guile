@@ -36,8 +36,6 @@
 #include "threads.h"
 #include "weak-set.h"
 
-#include "weak-list.h"
-
 
 /* Weak Sets
 

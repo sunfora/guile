@@ -36,7 +36,6 @@
             %tc7-vector
             %tc8-immutable-vector
             %tc8-mutable-vector
-            %tc7-weak-vector
             %tc7-string
             %tc7-heap-number
             %tc7-hash-table
@@ -132,7 +131,7 @@
   (vector           vector?                #b1111111       #b0001101)
   (immutable-vector immutable-vector?     #b11111111      #b10001101)
   (mutable-vector   mutable-vector?       #b11111111      #b00001101)
-  (weak-vector      weak-vector?           #b1111111       #b0001111)
+  ;;(unused         unused                 #b1111111       #b0001111)
   (string           string?                #b1111111       #b0010101)
   (heap-number      heap-number?           #b1111111       #b0010111)
   (hash-table       hash-table?            #b1111111       #b0011101)

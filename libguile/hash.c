@@ -1,4 +1,4 @@
-/* Copyright 1995-1997,2000-2001,2003-2004,2006,2008-2015,2017-2018,2020,2023
+/* Copyright 1995-1997,2000-2001,2003-2004,2006,2008-2015,2017-2018,2020,2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -317,7 +317,6 @@ scm_raw_ihash (SCM obj, size_t depth)
       return SCM_I_KEYWORD_HASH (obj);
     case scm_tc7_pointer:
       return scm_raw_ihashq ((uintptr_t) SCM_POINTER_VALUE (obj));
-    case scm_tc7_wvect:
     case scm_tc7_vector:
       {
 	size_t len = SCM_SIMPLE_VECTOR_LENGTH (obj);

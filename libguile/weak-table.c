@@ -37,7 +37,6 @@
 #include "ports.h"
 #include "procs.h"
 #include "threads.h"
-#include "weak-list.h"
 
 #include "weak-table.h"
 

@@ -77,7 +77,6 @@ SCM_DEFINE (scm_self_evaluating_p, "self-evaluating?", 1, 0, 0,
       switch (SCM_TYP7 (obj))
 	{
 	case scm_tc7_vector:
-	case scm_tc7_wvect:
 	case scm_tc7_pointer:
 	case scm_tc7_hashtable:
 	case scm_tc7_weak_set:

@@ -118,7 +118,6 @@
             emit-vector?
             emit-mutable-vector?
             emit-immutable-vector?
-            emit-weak-vector?
             emit-string?
             emit-heap-number?
             emit-hash-table?

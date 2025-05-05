@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2001,2003-2004,2006,2009-2011,2017-2018,2022
+/* Copyright 1995-1998,2000-2001,2003-2004,2006,2009-2011,2017-2018,2022,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -371,7 +371,6 @@ scm_equal_p (SCM x, SCM y)
     case scm_tc7_bitvector:
       return scm_i_bitvector_equal_p (x, y);
     case scm_tc7_vector:
-    case scm_tc7_wvect:
       return scm_i_vector_equal_p (x, y);
     case scm_tc7_syntax:
       if (scm_is_false (scm_equal_p (scm_syntax_wrap (x),
