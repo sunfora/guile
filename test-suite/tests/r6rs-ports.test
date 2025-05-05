@@ -1,6 +1,6 @@
 ;;;; r6rs-ports.test --- R6RS I/O port tests.   -*- coding: utf-8; -*-
 ;;;;
-;;;; Copyright (C) 2009-2012,2013-2015,2018-2021,2023,2024-2024 Free Software Foundation, Inc.
+;;;; Copyright (C) 2009-2012,2013-2015,2018-2021,2023,2024-2025 Free Software Foundation, Inc.
 ;;;; Ludovic Courtès
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -23,6 +23,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 soft-ports)
   #:use-module ((ice-9 binary-ports) #:select (get-bytevector-some!))
   #:use-module (rnrs io ports)
   #:use-module (rnrs io simple)
@@ -56,17 +57,16 @@
     (define (write-char chr)
       (set! write-index (+ 1 write-index))
       (maybe-fail write-index ENOSPC))
-    (make-soft-port
-     (vector write-char
-             (lambda (str)   ;; write-string
-               (for-each write-char (string->list str)))
-             (lambda () #t)  ;; flush-output
-             (lambda ()      ;; read-char
-               (set! read-index (+ read-index 1))
-               (maybe-fail read-index EIO)
-               #\space)
-             (lambda () #t)) ;; close-port
-     "rw")))
+    (define port
+      (make-soft-port
+       #:write-string (lambda (str)
+                        (for-each write-char (string->list str)))
+       #:read-string (lambda ()
+                       (set! read-index (+ read-index 1))
+                       (maybe-fail read-index EIO)
+                       " ")))
+    (setvbuf port 'none)
+    port))
 
 (define (call-with-bytevector-output-port/transcoded transcoder receiver)
   (call-with-bytevector-output-port
@@ -206,26 +206,13 @@
   (pass-if "get-bytevector-all"
     (let* ((str   "GNU Guile")
            (index 0)
-           (port  (make-soft-port
-                   (vector #f #f #f
-                           (lambda ()
-                             (if (>= index (string-length str))
-                                 (eof-object)
-                                 (let ((c (string-ref str index)))
-                                   (set! index (+ index 1))
-                                   c)))
-                           (lambda () #t)
-                           (let ((cont? #f))
-                             (lambda ()
-                               ;; Number of readily available octets: falls to
-                               ;; zero after 4 octets have been read and then
-                               ;; starts again.
-                               (let ((a (if cont?
-                                            (- (string-length str) index)
-                                            (- 4 (modulo index 5)))))
-                                 (if (= 0 a) (set! cont? #t))
-                                 a))))
-                   "r"))
+           (port  (make-soft-port #:read-string
+                                  (lambda ()
+                                    (if (< index (string-length str))
+                                        (let ((c (string-ref str index)))
+                                          (set! index (+ index 1))
+                                          (string c))
+                                        ""))))
            (bv    (get-bytevector-all port)))
       (and (bytevector? bv)
            (= index (string-length str))
@@ -242,19 +229,19 @@
                        (bytevector-u8-set! bv write-index
                                            (char->integer chr))
                        (set! write-index (+ 1 write-index)))))
-    (make-soft-port
-     (vector write-char
-             (lambda (str)   ;; write-string
-               (for-each write-char (string->list str)))
-             (lambda () #t)  ;; flush-output
-             (lambda ()      ;; read-char
-               (if (>= read-index (bytevector-length bv))
-                   (eof-object)
-                   (let ((c (bytevector-u8-ref bv read-index)))
-                     (set! read-index (+ read-index 1))
-                     (integer->char c))))
-             (lambda () #t)) ;; close-port
-     "rw")))
+    (define port
+      (make-soft-port
+       #:write-string
+       (lambda (str) (for-each write-char (string->list str)))
+       #:read-string
+       (lambda ()
+         (if (>= read-index (bytevector-length bv))
+             ""
+             (let ((c (bytevector-u8-ref bv read-index)))
+               (set! read-index (+ read-index 1))
+               (string (integer->char c)))))))
+    (setvbuf port 'none)
+    port))
 
 (with-test-prefix "8.2.11 Binary Output"
 

@@ -23,6 +23,7 @@
   #:use-module (test-suite guile-test)
   #:use-module (ice-9 popen)
   #:use-module (ice-9 rdelim)
+  #:use-module (ice-9 soft-ports)
   #:use-module (ice-9 threads)
   #:use-module (rnrs bytevectors)
   #:use-module ((ice-9 binary-ports) #:select (open-bytevector-input-port
@@ -1598,16 +1599,11 @@
   ;; Make a test port that will produce the given sequence.  Each
   ;; element of 'lst' may be either a character or #f (which means EOF).
   (define (test-soft-port . lst)
-    (make-soft-port
-     (vector (lambda (c) #f)            ; write char
-             (lambda (s) #f)            ; write string
-             (lambda () #f)             ; flush
-             (lambda ()                 ; read char
-               (let ((c (car lst)))
-                 (set! lst (cdr lst))
-                 c))
-             (lambda () #f))            ; close
-     "rw"))
+    (make-soft-port #:read-string
+                    (lambda ()
+                      (let ((c (car lst)))
+                        (set! lst (cdr lst))
+                        (if c (string c) "")))))
 
   (define (call-with-port p proc)
     (dynamic-wind
@@ -1811,13 +1807,8 @@
 
   (pass-if "Don't read from the port unless user asks to"
     (let* ((p (make-soft-port
-               (vector
-                (lambda (c) #f)           ; write char
-                (lambda (s) #f)           ; write string
-                (lambda () #f)            ; flush
-                (lambda () (throw 'fail)) ; read char
-                (lambda () #f))
-               "rw")))
+               #:write-string (lambda (str) #t)
+               #:read-string (lambda () (throw 'fail)))))
       (set-port-encoding! p "UTF-16")
       (display "abc" p)
       (set-port-encoding! p "UTF-32")

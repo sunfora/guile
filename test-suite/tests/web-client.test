@@ -1,6 +1,6 @@
 ;;;; web-client.test --- HTTP client       -*- mode: scheme; coding: utf-8; -*-
 ;;;;
-;;;; 	Copyright (C) 2013 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2013, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -23,6 +23,7 @@
   #:use-module (web response)
   #:use-module (ice-9 iconv)
   #:use-module (ice-9 binary-ports)
+  #:use-module (ice-9 soft-ports)
   #:use-module (test-suite lib))
 
 
@@ -470,7 +471,7 @@ Connection: close\r
           (unless writing?
             (error "Port closed for writing"))
           (put-u8 request-port (char->integer c)))
-        (define (put-string s)
+        (define (write-string s)
           (string-for-each put-char s)
           (set! writing? #f)
           (set! reading? #t)
@@ -485,23 +486,24 @@ Connection: close\r
               (equal? (or actual-body #vu8())
                       (string->bytevector expected-request-body
                                           request-body-encoding)))))
-        (define (get-char)
+        (define (read-string)
           (unless reading?
             (error "Port closed for reading"))
           (let ((c (read-char response-port)))
             (if (char? c)
-                c
+                (string c)
                 (let ((u8 (get-u8 response-body-port)))
                   (if (eof-object? u8)
-                      u8
-                      (integer->char u8))))))
+                      ""
+                      (string (integer->char u8)))))))
         (define (close)
           (when writing?
             (unless (eof-object? (get-u8 response-body-port))
               (error "Failed to consume all of body"))))
         (let ((soft-port (make-soft-port
-                          (vector put-char put-string #f get-char close)
-                          "rw")))
+                          #:write-string write-string
+                          #:read-string read-string
+                          #:close close)))
           ;; Arrange it so that the only time our put-char/put-string
           ;; functions are called is during force-output.
           (setvbuf soft-port 'block 10000)
