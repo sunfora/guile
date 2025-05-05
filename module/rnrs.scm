@@ -1,6 +1,6 @@
 ;;; rnrs.scm --- The R6RS composite library
 
-;;      Copyright (C) 2010, 2011, 2019 Free Software Foundation, Inc.
+;;      Copyright (C) 2010, 2011, 2019, 2025 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -235,14 +235,7 @@
 
 	  ;; (rnrs syntax-case)
 
-	  make-variable-transformer syntax
-          ;; Until the deprecated support for a unified modules and
-          ;; bindings namespace is removed, we need to manually resolve
-          ;; a conflict between two bindings: that of the (rnrs
-          ;; syntax-case) module, and the imported `syntax-case'
-          ;; binding. We do so here and below by renaming the macro
-          ;; import.
-          (rename (syntax-case-hack syntax-case))
+	  make-variable-transformer syntax syntax-case
           identifier?  bound-identifier=? free-identifier=?
           syntax->datum datum->syntax generate-temporaries with-syntax
           quasisyntax unsyntax unsyntax-splicing syntax-violation
@@ -283,7 +276,5 @@
 	  (rnrs records procedural (6))
 	  (rnrs records syntactic (6))
 	  (rnrs sorting (6))
-          ;; See note above on exporting syntax-case.
-	  (rename (rnrs syntax-case (6))
-                  (syntax-case syntax-case-hack))
+	  (rnrs syntax-case (6))
 	  (rnrs unicode (6))))

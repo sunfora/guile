@@ -1,6 +1,6 @@
 ;;; Multi-language support
 
-;; Copyright (C) 2001,2005,2008-2011,2013,2020 Free Software Foundation, Inc.
+;; Copyright (C) 2001,2005,2008-2011,2013,2020,2025 Free Software Foundation, Inc.
 
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -65,12 +65,6 @@
 	(module-ref m name)
 	(error "no such language" name))))
 
-(begin-deprecated
- (define-public (invalidate-compilation-cache!)
-   (issue-deprecation-warning
-    "invalidate-compilation-cache is deprecated; recompile your modules")
-   (values)))
-
 (define (compute-translation-order from to language-translators)
   (cond
    ((not (language? to))
@@ -97,13 +91,3 @@
   "Return the default compilation environment for source language LANG."
   ((language-make-default-environment
     (if (language? lang) lang (lookup-language lang)))))
-
-
-
-;;;
-;;; Current language
-;;;
-
-;; Deprecated; use current-language instead.
-(begin-deprecated
- (define-public *current-language* (parameter-fluid current-language)))

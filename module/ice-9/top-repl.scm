@@ -1,6 +1,6 @@
 ;;; -*- mode: scheme; coding: utf-8; -*-
 
-;;;; Copyright (C) 1995-2011,2013,2019 Free Software Foundation, Inc.
+;;;; Copyright (C) 1995-2011,2013,2019,2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -20,9 +20,7 @@
 (define-module (ice-9 top-repl)
   #:use-module (ice-9 top-repl)
   #:use-module ((system repl repl) #:select (start-repl))
-
-  ;; #:replace, as with deprecated code enabled these will be in the root env
-  #:replace (top-repl))
+  #:export (top-repl))
 
 (define call-with-sigint
   (if (not (provided? 'posix))

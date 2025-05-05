@@ -1,6 +1,6 @@
 ;;; Diagnostic warnings for Tree-IL
 
-;; Copyright (C) 2001,2008-2014,2016,2018-2023 Free Software Foundation, Inc.
+;; Copyright (C) 2001,2008-2014,2016,2018-2023,2025 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -1409,26 +1409,6 @@ resort, return #t when EXP refers to the global variable SPECIAL-NAME."
      #t)
 
    #t))
-
-(begin-deprecated
- (define-syntax unbound-variable-analysis
-   (identifier-syntax
-    (begin
-      (issue-deprecation-warning
-       "`unbound-variable-analysis' is deprecated.  "
-       "Use `make-use-before-definition-analysis' instead.")
-      (make-use-before-definition-analysis
-       #:enabled-warnings '(unbound-variable)))))
- (define-syntax macro-use-before-definition-analysis
-   (identifier-syntax
-    (begin
-      (issue-deprecation-warning
-       "`macro-use-before-definition-analysis' is deprecated.  "
-       "Use `make-use-before-definition-analysis' instead.")
-      (make-use-before-definition-analysis
-       #:enabled-warnings '(macro-use-before-definition)))))
- (export unbound-variable-analysis
-         macro-use-before-definition-analysis))
 
 (define-syntax-rule (define-analysis make-analysis
                       #:level level #:kind kind #:analysis analysis)

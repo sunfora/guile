@@ -154,7 +154,6 @@ SOURCES =					\
   ice-9/history.scm				\
   ice-9/i18n.scm				\
   ice-9/iconv.scm				\
-  ice-9/lineio.scm				\
   ice-9/list.scm				\
   ice-9/local-eval.scm				\
   ice-9/ls.scm					\
