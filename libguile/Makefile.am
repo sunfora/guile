@@ -151,6 +151,7 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	deprecation.c				\
 	dynstack.c				\
 	dynwind.c				\
+	ephemerons.c				\
 	eq.c					\
 	error.c					\
 	eval.c					\
@@ -270,6 +271,7 @@ DOT_X_FILES =					\
 	deprecation.x				\
 	dynl.x					\
 	dynwind.x				\
+	ephemerons.x				\
 	eq.x					\
 	error.x					\
 	eval.x					\
@@ -376,6 +378,7 @@ DOT_DOC_FILES = 				\
 	deprecation.doc				\
 	dynl.doc				\
 	dynwind.doc				\
+	ephemerons.doc				\
 	eq.doc					\
 	error.doc				\
 	eval.doc				\
@@ -531,6 +534,7 @@ uninstall-hook:
 ## working.
 noinst_HEADERS = custom-ports.h					\
                  elf.h						\
+                 ephemerons.h					\
                  integers.h					\
                  intrinsics.h					\
                  quicksort.i.c                                  \

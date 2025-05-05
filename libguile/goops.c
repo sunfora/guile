@@ -135,6 +135,7 @@ static SCM class_array;
 static SCM class_thread;
 static SCM class_bitvector;
 static SCM class_finalizer;
+static SCM class_ephemeron;
 
 static SCM vtable_class_map = SCM_BOOL_F;
 
@@ -260,6 +261,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
           return class_bitvector;
 	case scm_tc7_finalizer:
           return class_finalizer;
+	case scm_tc7_ephemeron:
+          return class_ephemeron;
 	case scm_tc7_thread:
           return class_thread;
 	case scm_tc7_string:

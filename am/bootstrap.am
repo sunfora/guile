@@ -138,6 +138,7 @@ SOURCES =					\
   ice-9/custom-ports.scm			\
   ice-9/deprecated.scm				\
   ice-9/documentation.scm			\
+  ice-9/ephemerons.scm				\
   ice-9/eval-string.scm				\
   ice-9/exceptions.scm				\
   ice-9/expect.scm				\

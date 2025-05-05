@@ -1,0 +1,51 @@
+;;; -*- scheme -*-
+;;; Copyright (C) 2025 Free Software Foundation, Inc.
+;;;
+;;; This library is free software: you can redistribute it and/or modify
+;;; it under the terms of the GNU Lesser General Public License as
+;;; published by the Free Software Foundation, either version 3 of the
+;;; License, or (at your option) any later version.
+;;;
+;;; This library is distributed in the hope that it will be useful, but
+;;; WITHOUT ANY WARRANTY; without even the implied warranty of
+;;; MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU
+;;; Lesser General Public License for more details.
+;;;
+;;; You should have received a copy of the GNU Lesser General Public
+;;; License along with this program.  If not, see
+;;; <http://www.gnu.org/licenses/>.
+
+(define-module (test-ephemerons)
+  #:use-module (test-suite lib)
+  #:use-module (ice-9 ephemerons))
+
+
+(with-test-prefix "ephemerons"
+
+  (pass-if (not (ephemeron? 42)))
+  (pass-if (not (ephemeron? (cons 42 42))))
+  (pass-if (ephemeron? (make-ephemeron (cons 42 42) 42)))
+
+  (with-test-prefix "ephemeron key not heap object"
+    (pass-if-exception "fixnum" exception:wrong-type-arg
+      (make-ephemeron 42 42))
+    (pass-if-exception "char" exception:wrong-type-arg
+      (make-ephemeron #\a 42))
+    (pass-if-exception "bool" exception:wrong-type-arg
+      (make-ephemeron #f 42))
+    (pass-if-exception "bool" exception:wrong-type-arg
+      (make-ephemeron #t 42)))
+
+  (let ((x (cons 42 69)))
+    (define e (make-ephemeron x 100))
+    (gc)
+    (gc)
+    (gc)
+    (pass-if (ephemeron? e))
+    (pass-if (eq? x (ephemeron-key e)))
+    (pass-if-equal 100 (ephemeron-value e))
+
+    (ephemeron-mark-dead! e)
+    (pass-if (ephemeron? e))
+    (pass-if-equal #f (ephemeron-key e))
+    (pass-if-equal #f (ephemeron-value e))))

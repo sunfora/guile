@@ -58,6 +58,7 @@
 #include "deprecation.h"
 #include "dynl.h"
 #include "dynwind.h"
+#include "ephemerons.h"
 #include "eq.h"
 #include "error.h"
 #include "eval.h"
@@ -368,6 +369,7 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_bootstrap_vm ();
   scm_register_atomic ();
   scm_register_custom_ports ();
+  scm_register_ephemerons ();
   scm_register_fdes_finalizers ();
   scm_register_finalizers ();
   scm_register_foreign ();

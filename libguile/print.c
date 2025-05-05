@@ -38,6 +38,7 @@
 #include "chars.h"
 #include "continuations.h"
 #include "control.h"
+#include "ephemerons.h"
 #include "eval.h"
 #include "finalizers.h"
 #include "fluids.h"
@@ -763,6 +764,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	  break;
 	case scm_tc7_finalizer:
 	  scm_i_print_finalizer (exp, port, pstate);
+	  break;
+	case scm_tc7_ephemeron:
+	  scm_i_print_ephemeron (exp, port, pstate);
 	  break;
 	case scm_tc7_thread:
 	  scm_i_print_thread (exp, port, pstate);

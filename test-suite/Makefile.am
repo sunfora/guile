@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in.
 ##
-## Copyright 2001-2020, 2023, 2024 Software Foundation, Inc.
+## Copyright 2001-2020, 2023, 2024, 2025 Software Foundation, Inc.
 ##
 ## This file is part of GUILE.
 ##
@@ -51,6 +51,7 @@ SCM_TESTS = tests/00-initial-env.test		\
 	    tests/encoding-iso88591.test	\
 	    tests/encoding-iso88597.test	\
 	    tests/encoding-utf8.test		\
+	    tests/ephemerons.test		\
 	    tests/error-handling.test		\
 	    tests/eval.test			\
 	    tests/eval-string.test		\

@@ -137,6 +137,7 @@
             emit-weak-table?
             emit-array?
             emit-bitvector?
+            emit-ephemeron?
             emit-finalizer?
             emit-port?
             emit-smob?

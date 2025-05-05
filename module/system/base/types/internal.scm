@@ -154,7 +154,7 @@
   (array            array?                 #b1111111       #b1011101)
   (bitvector        bitvector?             #b1111111       #b1011111)
   (finalizer        finalizer?             #b1111111       #b1100101)
-  ;;(unused         unused                 #b1111111       #b1100111)
+  (ephemeron        ephemeron?             #b1111111       #b1100111)
   ;;(unused         unused                 #b1111111       #b1101101)
   ;;(unused         unused                 #b1111111       #b1101111)
   ;;(unused         unused                 #b1111111       #b1110101)
