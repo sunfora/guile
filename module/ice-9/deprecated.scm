@@ -17,7 +17,8 @@
 
 (define-module (ice-9 deprecated)
   #:use-module (ice-9 guardians)
-  #:export ((make-guardian* . make-guardian)))
+  #:export ((make-guardian* . make-guardian)
+            module-observe-weak))
 
 #;
 (define-syntax-rule (define-deprecated name message exp)
@@ -34,3 +35,8 @@
    "make-guardian in the default environment is deprecated.  Import it
 from (ice-9 guardians) instead.")
   (make-guardian))
+
+(define* (module-observe-weak module observer-id #:optional (proc observer-id))
+  (issue-deprecation-warning
+   "module-observe-weak is deprecated.  Use module-observe instead.")
+  (module-observe module proc))

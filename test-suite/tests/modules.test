@@ -1,6 +1,6 @@
 ;;;; modules.test --- exercise some of guile's module stuff -*- scheme -*-
 
-;;;; Copyright (C) 2006, 2007, 2009-2011, 2014, 2019 Free Software Foundation, Inc.
+;;;; Copyright (C) 2006, 2007, 2009-2011, 2014, 2019, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -212,48 +212,15 @@
 
 (with-test-prefix "observers"
 
-  (pass-if "weak observer invoked"
+  (pass-if "observer invoked"
     (let* ((m (make-module))
            (invoked 0))
-      (module-observe-weak m (lambda (mod)
-                               (if (eq? mod m)
-                                   (set! invoked (+ invoked 1)))))
+      (module-observe m (lambda (mod)
+                          (if (eq? mod m)
+                              (set! invoked (+ invoked 1)))))
       (module-define! m 'something 2)
       (module-define! m 'something-else 1)
       (= invoked 2)))
-
-  (pass-if "all weak observers invoked"
-    ;; With the two-argument `module-observe-weak' available in previous
-    ;; versions, the observer would get unregistered as soon as the observing
-    ;; closure gets GC'd, making it impossible to use an anonymous lambda as
-    ;; the observing procedure.
-
-    (let* ((m (make-module))
-           (observer-count 500)
-           (observer-ids (let loop ((i observer-count)
-                                    (ids '()))
-                           (if (= i 0)
-                               ids
-                               (loop (- i 1) (cons (make-module) ids)))))
-           (observers-invoked (make-hash-table observer-count)))
-
-      ;; register weak observers
-      (for-each (lambda (id)
-                  (module-observe-weak m id
-                                       (lambda (m)
-                                         (hashq-set! observers-invoked
-                                                     id #t))))
-                observer-ids)
-
-      (gc)
-
-      ;; invoke them
-      (module-call-observers m)
-
-      ;; make sure all of them were invoked
-      (->bool (every (lambda (id)
-                       (hashq-ref observers-invoked id))
-                     observer-ids))))
 
   (pass-if "imported bindings updated"
     (let ((m (make-module))

@@ -2291,9 +2291,6 @@ name extensions listed in %load-extensions."
 ;;; - observers: a list of procedures that get called when the module is
 ;;;   modified.
 ;;;
-;;; - weak-observers: a weak-key hash table of procedures that get called
-;;;   when the module is modified.  See `module-observe-weak' for details.
-;;;
 ;;; In addition, the module may (must?) contain a binding for
 ;;; `%module-public-interface'.  This variable should be bound to a module
 ;;; representing the exported interface of a module.  See the
@@ -2486,7 +2483,6 @@ name extensions listed in %load-extensions."
      duplicates-handlers
      (import-obarray #:no-setter)
      observers
-     (weak-observers #:no-setter)
      version
      submodules
      submodule-binder
@@ -2514,7 +2510,7 @@ initial uses list, or binding procedure."
                       #f #f #f
                       (make-hash-table)
                       '()
-                      (make-weak-key-hash-table) #f
+                      #f
                       (make-hash-table) #f #f #f 0
                       (make-hash-table) #f))
 
@@ -2528,24 +2524,10 @@ initial uses list, or binding procedure."
   (set-module-observers! module (cons proc (module-observers module)))
   (cons module proc))
 
-(define* (module-observe-weak module observer-id #:optional (proc observer-id))
-  "Register PROC as an observer of MODULE under name OBSERVER-ID (which can
-be any Scheme object).  PROC is invoked and passed MODULE any time
-MODULE is modified.  PROC gets unregistered when OBSERVER-ID gets GC'd
-(thus, it is never unregistered if OBSERVER-ID is an immediate value,
-for instance).
-
-The two-argument version is kept for backward compatibility: when called
-with two arguments, the observer gets unregistered when closure PROC
-gets GC'd (making it impossible to use an anonymous lambda for PROC)."
-  (hashq-set! (module-weak-observers module) observer-id proc))
-
 (define (module-unobserve token)
   (let ((module (car token))
         (id (cdr token)))
-    (if (integer? id)
-        (hash-remove! (module-weak-observers module) id)
-        (set-module-observers! module (delq1! id (module-observers module)))))
+    (set-module-observers! module (delq1! id (module-observers module))))
   *unspecified*)
 
 ;; Hash table of module -> #t indicating modules that changed while
@@ -2577,12 +2559,7 @@ gets GC'd (making it impossible to use an anonymous lambda for PROC)."
                                   changed))))))))
 
 (define (module-call-observers m)
-  (for-each (lambda (proc) (proc m)) (module-observers m))
-
-  ;; We assume that weak observers don't (un)register themselves as they are
-  ;; called since this would preclude proper iteration over the hash table
-  ;; elements.
-  (hash-for-each (lambda (id proc) (proc m)) (module-weak-observers m)))
+  (for-each (lambda (proc) (proc m)) (module-observers m)))
 
 
 
@@ -3459,7 +3436,7 @@ error if selected binding does not exist in the used module."
                          (error "binding not presentin module" name sym))))
               #:warning "Failed to autoload ~a in ~a:\n" sym name))))
     (module-constructor (make-hash-table 0) '() b #f #f name 'autoload #f
-                        (make-hash-table 0) '() (make-weak-value-hash-table) #f
+                        (make-hash-table 0) '() #f
                         (make-hash-table 0) #f #f #f 0 (make-hash-table 0) #f)))
 
 (define (module-autoload! module . args)
