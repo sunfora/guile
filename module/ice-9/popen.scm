@@ -22,6 +22,7 @@
   #:use-module (ice-9 binary-ports)
   #:use-module (ice-9 guardians)
   #:use-module (ice-9 threads)
+  #:use-module (ice-9 weak-tables)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
   #:export (port/pid-table open-pipe* open-pipe close-pipe open-input-pipe

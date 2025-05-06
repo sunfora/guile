@@ -29,6 +29,7 @@
 #include "alist.h"
 #include "bdw-gc.h"
 #include "eval.h"
+#include "extensions.h"
 #include "finalizers.h"
 #include "gsubr.h"
 #include "hash.h"
@@ -37,6 +38,7 @@
 #include "ports.h"
 #include "procs.h"
 #include "threads.h"
+#include "version.h"
 
 #include "weak-table.h"
 
@@ -772,6 +774,12 @@ SCM_DEFINE (scm_doubly_weak_hash_table_p, "doubly-weak-hash-table?", 1, 0, 0,
 
 
 
+static void
+scm_init_weak_tables (void*)
+{
+#include "weak-table.x"
+}
+
 void
 scm_weak_table_prehistory (void)
 {
@@ -792,10 +800,8 @@ scm_weak_table_prehistory (void)
                                          GC_WORD_LEN (scm_t_weak_entry));
   doubly_weak_descr = GC_make_descriptor (doubly_weak_bitmap,
                                           GC_WORD_LEN (scm_t_weak_entry));
+
+  scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
+                            "scm_init_weak_tables", scm_init_weak_tables, NULL);
 }
 
-void
-scm_init_weak_table ()
-{
-#include "weak-table.x"
-}

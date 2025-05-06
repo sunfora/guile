@@ -1,6 +1,6 @@
 ;;; installed-scm-file
 
-;;;; 	Copyright (C) 1995, 1996, 1998, 2001, 2003, 2006 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 1995, 1996, 1998, 2001, 2003, 2006, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -19,9 +19,10 @@
 
 
 (define-module  (ice-9 hcons)
-  :export (hashq-cons-hash hashq-cons-assoc hashq-cons-get-handle
-	   hashq-cons-create-handle! hashq-cons-ref hashq-cons-set! hashq-cons
-	   hashq-conser make-gc-buffer))
+  #:use-module (ice-9 weak-tables)
+  #:export (hashq-cons-hash hashq-cons-assoc hashq-cons-get-handle
+	    hashq-cons-create-handle! hashq-cons-ref hashq-cons-set! hashq-cons
+	    hashq-conser make-gc-buffer))
 
 
 ;;; {Eq? hash-consing}

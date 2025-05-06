@@ -19,6 +19,7 @@
 (define-module (tests gc)
   #:use-module (ice-9 documentation)
   #:use-module (ice-9 guardians)
+  #:use-module (ice-9 weak-tables)
   #:use-module (test-suite lib)
   #:use-module ((system base compile) #:select (compile)))
 

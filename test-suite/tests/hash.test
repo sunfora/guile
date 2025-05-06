@@ -1,7 +1,7 @@
 ;;;; hash.test --- test guile hashing     -*- scheme -*-
 ;;;;
 ;;;; Copyright (C) 2004, 2005, 2006, 2008, 2011, 2012,
-;;;;   2014, 2020 Free Software Foundation, Inc.
+;;;;   2014, 2020, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -20,7 +20,8 @@
 (define-module (test-suite test-numbers)
   #:use-module (test-suite lib)
   #:use-module (ice-9 documentation)
-  #:use-module (ice-9 hash-table))
+  #:use-module (ice-9 hash-table)
+  #:use-module (ice-9 weak-tables))
 
 ;;;
 ;;; hash

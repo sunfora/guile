@@ -1,4 +1,4 @@
-;;; Copyright (C) 2010-2011,2013-2014,2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2010-2011,2013-2014,2024,2025,2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -17,6 +17,7 @@
 
 (define-module (system foreign)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 weak-tables)
   #:use-module (rnrs bytevectors)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)

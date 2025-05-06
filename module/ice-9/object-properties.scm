@@ -32,6 +32,7 @@
 
 
 (define-module (ice-9 object-properties)
+  #:use-module (ice-9 weak-tables)
   ;; FIXME: Change to #:export when deprecated bindings removed.
   #:replace (make-object-property))
 

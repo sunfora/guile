@@ -1,6 +1,6 @@
 ;;; ECMAScript for Guile
 
-;; Copyright (C) 2009 Free Software Foundation, Inc.
+;; Copyright (C) 2009, 2025 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -19,6 +19,7 @@
 ;;; Code:
 
 (define-module (language ecmascript function)
+  #:use-module (ice-9 weak-tables)
   #:use-module (oop goops)
   #:use-module (language ecmascript base)
   #:export (*function-prototype* *program-wrappers*))

@@ -1,7 +1,7 @@
 #ifndef SCM_WEAK_TABLE_H
 #define SCM_WEAK_TABLE_H
 
-/* Copyright 2011-2012,2018
+/* Copyright 2011-2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -82,6 +82,5 @@ SCM_API SCM scm_doubly_weak_hash_table_p (SCM h);
 
 SCM_INTERNAL void scm_i_weak_table_print (SCM exp, SCM port, scm_print_state *pstate);
 SCM_INTERNAL void scm_weak_table_prehistory (void);
-SCM_INTERNAL void scm_init_weak_table (void);
 
 #endif  /* SCM_WEAK_TABLE_H */

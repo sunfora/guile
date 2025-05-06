@@ -1,6 +1,6 @@
 ;;; installed-scm-file
 
-;;;; 	Copyright (C) 1996, 2001, 2006, 2011 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 1996, 2001, 2006, 2011, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -19,8 +19,9 @@
 
 
 (define-module  (ice-9 poe)
-  :use-module (ice-9 hcons)
-  :export (pure-funcq perfect-funcq))
+  #:use-module (ice-9 hcons)
+  #:use-module (ice-9 weak-tables)
+  #:export (pure-funcq perfect-funcq))
 
 
 

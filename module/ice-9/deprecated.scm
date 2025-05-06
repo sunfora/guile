@@ -18,9 +18,16 @@
 (define-module (ice-9 deprecated)
   #:use-module (ice-9 guardians)
   #:use-module (ice-9 object-properties)
+  #:use-module (ice-9 weak-tables)
   #:export ((make-guardian* . make-guardian)
             module-observe-weak
-            (make-object-property* . make-object-property)))
+            (make-object-property* . make-object-property)
+            (make-weak-key-hash-table* . make-weak-key-hash-table)
+            (make-weak-value-hash-table* . make-weak-value-hash-table)
+            (make-doubly-weak-hash-table* . make-doubly-weak-hash-table)
+            (weak-key-hash-table?* . weak-key-hash-table?)
+            (weak-value-hash-table?* . weak-value-hash-table?)
+            (doubly-weak-hash-table?* . doubly-weak-hash-table?)))
 
 #;
 (define-syntax-rule (define-deprecated name message exp)
@@ -48,3 +55,39 @@ from (ice-9 guardians) instead.")
    "make-object-property in the default environment is deprecated.  Import
 it from (ice-9 object-properties) instead.")
   (make-object-property))
+
+(define* (make-weak-key-hash-table* #:optional (n 0))
+  (issue-deprecation-warning
+   "make-weak-key-hash-table in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (make-weak-key-hash-table))
+
+(define* (make-weak-value-hash-table* #:optional (n 0))
+  (issue-deprecation-warning
+   "make-weak-value-hash-table in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (make-weak-value-hash-table))
+
+(define* (make-doubly-weak-hash-table* #:optional (n 0))
+  (issue-deprecation-warning
+   "make-weak-key-hash-table in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (make-doubly-weak-hash-table))
+
+(define (weak-key-hash-table?* x)
+  (issue-deprecation-warning
+   "weak-key-hash-table? in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (weak-key-hash-table? x))
+
+(define (weak-value-hash-table?* x)
+  (issue-deprecation-warning
+   "weak-value-hash-table? in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (weak-value-hash-table? x))
+
+(define (doubly-weak-hash-table?* x)
+  (issue-deprecation-warning
+   "doubly-weak-hash-table? in the default environment is deprecated.
+Import it from (ice-9 weak-tables) instead.")
+  (doubly-weak-hash-table? x))

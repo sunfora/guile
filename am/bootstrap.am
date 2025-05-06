@@ -201,6 +201,7 @@ SOURCES =					\
   ice-9/top-repl.scm				\
   ice-9/unicode.scm				\
   ice-9/vlist.scm				\
+  ice-9/weak-tables.scm				\
   ice-9/weak-vector.scm				\
 						\
   language/brainfuck/parse.scm			\

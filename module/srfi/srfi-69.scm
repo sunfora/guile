@@ -1,6 +1,6 @@
 ;;; srfi-69.scm --- Basic hash tables
 
-;; 	Copyright (C) 2007 Free Software Foundation, Inc.
+;; 	Copyright (C) 2007, 2025 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -71,6 +71,7 @@
   #:use-module (srfi srfi-9)
   #:use-module (srfi srfi-13)	;string-hash,string-hash-ci
   #:use-module (ice-9 optargs)
+  #:use-module (ice-9 weak-tables)
   #:export (;; Type constructors & predicate
 	    make-hash-table hash-table? alist->hash-table
 	    ;; Reflective queries
