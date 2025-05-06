@@ -1,6 +1,6 @@
 ;;; Guile Emacs Lisp -*- lexical-binding: t -*-
 
-;;; Copyright (C) 2011 Free Software Foundation, Inc.
+;;; Copyright (C) 2011, 2025 Free Software Foundation, Inc.
 
 ;;; This library is free software; you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -505,7 +505,8 @@
 (defun lax-plist-put (plist property value)
   (%plist-put plist property value #'equal))
 
-(defvar plist-function (funcall (@ (guile) make-object-property)))
+(defvar plist-function
+  (funcall (@ (ice-9 object-properties) make-object-property)))
 
 (defun symbol-plist (symbol)
   (funcall plist-function symbol))

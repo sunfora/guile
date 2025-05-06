@@ -1,6 +1,6 @@
 ;;; frisk --- Grok the module interfaces of a body of files
 
-;; 	Copyright (C) 2002, 2006, 2010, 2011, 2020 Free Software Foundation, Inc.
+;; 	Copyright (C) 2002, 2006, 2010, 2011, 2020, 2025 Free Software Foundation, Inc.
 ;;
 ;; This program is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public License
@@ -97,6 +97,7 @@
 
 (define-module (scripts frisk)
   #:use-module (ice-9 getopt-long)
+  #:use-module (ice-9 object-properties)
   #:use-module ((srfi srfi-1) :select (filter remove))
   #:export (frisk
             make-frisker

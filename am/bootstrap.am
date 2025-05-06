@@ -160,6 +160,7 @@ SOURCES =					\
   ice-9/match.scm				\
   ice-9/networking.scm				\
   ice-9/null.scm				\
+  ice-9/object-properties.scm			\
   ice-9/occam-channel.scm			\
   ice-9/optargs.scm				\
   ice-9/peg.scm					\

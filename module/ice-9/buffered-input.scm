@@ -1,6 +1,6 @@
 ;;;; buffered-input.scm --- construct a port from a buffered input reader
 ;;;;
-;;;; 	Copyright (C) 2001, 2006, 2010 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2001, 2006, 2010, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -17,6 +17,7 @@
 ;;;; Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
 (define-module (ice-9 buffered-input)
+  #:use-module (ice-9 object-properties)
   #:export (make-buffered-input-port
             make-line-buffered-input-port
             set-buffered-input-continuation?!))

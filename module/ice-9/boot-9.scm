@@ -825,30 +825,6 @@ VALUE."
 
 
 
-;;; {General Properties}
-;;;
-
-;; Properties are a lispy way to associate random info with random objects.
-;; Traditionally properties are implemented as an alist or a plist actually
-;; pertaining to the object in question.
-;;
-;; These "object properties" have the advantage that they can be associated with
-;; any object, even if the object has no plist. Object properties are good when
-;; you are extending pre-existing objects in unexpected ways. They also present
-;; a pleasing, uniform procedure-with-setter interface. But if you have a data
-;; type that always has properties, it's often still best to store those
-;; properties within the object itself.
-
-(define (make-object-property)
-  ;; Weak tables are thread-safe.
-  (let ((prop (make-weak-key-hash-table)))
-    (make-procedure-with-setter
-     (lambda (obj) (hashq-ref prop obj))
-     (lambda (obj val) (hashq-set! prop obj val)))))
-
-
-
-
 ;;; {Arrays}
 ;;;
 

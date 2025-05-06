@@ -17,8 +17,10 @@
 
 (define-module (ice-9 deprecated)
   #:use-module (ice-9 guardians)
+  #:use-module (ice-9 object-properties)
   #:export ((make-guardian* . make-guardian)
-            module-observe-weak))
+            module-observe-weak
+            (make-object-property* . make-object-property)))
 
 #;
 (define-syntax-rule (define-deprecated name message exp)
@@ -40,3 +42,9 @@ from (ice-9 guardians) instead.")
   (issue-deprecation-warning
    "module-observe-weak is deprecated.  Use module-observe instead.")
   (module-observe module proc))
+
+(define (make-object-property*)
+  (issue-deprecation-warning
+   "make-object-property in the default environment is deprecated.  Import
+it from (ice-9 object-properties) instead.")
+  (make-object-property))
