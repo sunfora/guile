@@ -102,9 +102,6 @@ no-op."
          (error "thread cancellation failed, throwing error instead???"))))
    thread))
 
-(define thread-join-data (make-object-property))
-(define %thread-results (make-object-property))
-
 (define* (call-with-new-thread thunk #:optional handler)
   "Call @code{thunk} in a new thread and with a new dynamic state,
 returning a new thread object representing the thread.  The procedure
@@ -146,15 +143,7 @@ Once @var{thunk} or @var{handler} returns, the return value is made the
                  (lambda ()
                    (lock-mutex mutex)
                    (set! thread (current-thread))
-                   ;; Rather than use the 'set!' syntax here, we use the
-                   ;; underlying 'setter' generic function to set the
-                   ;; 'thread-join-data' property on 'thread'.  This is
-                   ;; because 'set!' will try to resolve 'setter' in the
-                   ;; '(guile)' module, which means acquiring the
-                   ;; 'autoload' mutex.  If the calling thread is
-                   ;; already holding that mutex, this will result in
-                   ;; deadlock.  See <https://bugs.gnu.org/62691>.
-                   ((setter thread-join-data) thread (cons cv mutex))
+                   (%thread-init-joinable! thread cv mutex)
                    (signal-condition-variable cv)
                    (unlock-mutex mutex)
                    (call-with-unblocked-asyncs
@@ -163,16 +152,7 @@ Once @var{thunk} or @var{handler} returns, the return value is made the
                    (apply values args))))
            (lambda vals
              (lock-mutex mutex)
-             ;; Probably now you're wondering why we are going to use
-             ;; the cond variable as the key into the thread results
-             ;; object property.  It's because there is a possibility
-             ;; that the thread object itself ends up as part of the
-             ;; result, and if that happens we create a cycle whereby
-             ;; the strong reference to a thread in the value of the
-             ;; weak-key hash table used by the object property prevents
-             ;; the thread from ever being collected.  So instead we use
-             ;; the cv as the key.  Weak-key hash tables, amirite?
-             (set! (%thread-results cv) vals)
+             (%thread-set-join-results! thread vals)
              (broadcast-condition-variable cv)
              (unlock-mutex mutex)
              (apply values vals)))))
@@ -185,23 +165,24 @@ Once @var{thunk} or @var{handler} returns, the return value is made the
 (define* (join-thread thread #:optional timeout timeoutval)
   "Suspend execution of the calling thread until the target @var{thread}
 terminates, unless the target @var{thread} has already terminated."
-  (match (thread-join-data thread)
-    (#f (error "foreign thread cannot be joined" thread))
-    ((cv . mutex)
-     (lock-mutex mutex)
-     (let lp ()
-       (cond
-        ((%thread-results cv)
-         => (lambda (results)
-              (unlock-mutex mutex)
-              (apply values results)))
-        ((if timeout
-             (wait-condition-variable cv mutex timeout)
-             (wait-condition-variable cv mutex))
-         (lp))
-        (else
-         (unlock-mutex mutex)
-         timeoutval))))))
+  (define cv (%thread-join-cond thread))
+  (define mutex (%thread-join-lock thread))
+  (unless cv
+    (error "foreign thread cannot be joined" thread))
+  (lock-mutex mutex)
+  (let lp ()
+    (cond
+     ((%thread-join-results thread)
+      => (lambda (results)
+           (unlock-mutex mutex)
+           (apply values results)))
+     ((if timeout
+          (wait-condition-variable cv mutex timeout)
+          (wait-condition-variable cv mutex))
+      (lp))
+     (else
+      (unlock-mutex mutex)
+      timeoutval))))
 
 (define* (try-mutex mutex)
   "Try to lock @var{mutex}.  If the mutex is already locked, return

@@ -123,6 +123,12 @@ struct scm_thread {
   SCM_STACKITEM *auxiliary_stack_base;
 #endif
 
+  /* For joinable threads, a cond to wait on joining, and a lock to
+     protect the results.  #f if not joinable.  */
+  SCM join_cond;
+  SCM join_lock;
+  SCM join_results;
+
   /* JIT state; NULL until this thread needs to JIT-compile something.  */
   struct scm_jit_state *jit_state;
 };
