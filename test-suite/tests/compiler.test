@@ -75,7 +75,7 @@
       (eq? round (module-ref m 'round))))
 
   (pass-if-equal "syntax-source with read-hash-extend"
-      '((filename . "sample.scm") (line . 2) (column . 5))
+      #("sample.scm" 2 5)
     (with-fluids ((%read-hash-procedures
                    (fluid-ref %read-hash-procedures)))
       (read-hash-extend #\~ (lambda (chr port)

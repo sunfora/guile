@@ -244,7 +244,7 @@
        (visit tail env))
       (_
        (error "unexpected tree-il" exp)))
-    (match (tree-il-srcv exp)
+    (match (tree-il-src exp)
       (#f #t)
       (#((or #f (? string?)) (? exact-integer?) (? exact-integer?)) #t)
       (src (error "bad src" src)))

@@ -1,6 +1,6 @@
 ;;; Guile Emacs Lisp
 
-;; Copyright (C) 2009-2011, 2013, 2018 Free Software Foundation, Inc.
+;; Copyright (C) 2009-2011, 2013, 2018, 2025 Free Software Foundation, Inc.
 
 ;; This program is free software; you can redistribute it and/or modify
 ;; it under the terms of the GNU General Public License as published by
@@ -69,7 +69,9 @@
   (and (pair? x)
        (let ((props (source-properties x)))
          (and (not (null? props))
-              props))))
+              (vector (assq-ref props 'filename)
+                      (assq-ref props 'line)
+                      (assq-ref props 'column))))))
 
 ;;; Values to use for Elisp's nil and t.
 

@@ -582,7 +582,7 @@ N-byte unit."
 
   ;; A list of (pos . source) pairs, indicating source information.  POS
   ;; is relative to the beginning of the text section, and SOURCE is in
-  ;; the same format that source-properties returns.
+  ;; the same format that syntax-sourcev returns.
   ;;
   (sources asm-sources set-asm-sources!)
 
@@ -2900,26 +2900,17 @@ procedure with label @var{rw-init}.  @var{rw-init} may be false.  If
 
       (let lp ((sources (asm-sources asm)) (out '()))
         (match sources
-          (((pc . location) . sources)
-           (let-values (((file line col)
-                         ;; Usually CPS records contain a "source
-                         ;; vector" coming from tree-il, but some might
-                         ;; contain a source property alist.
-                         (match location
-                           (#(file line col) (values file line col))
-                           (lst (values (assq-ref lst 'filename)
-                                        (assq-ref lst 'line)
-                                        (assq-ref lst 'column))))))
-             (lp sources
-                 ;; Guile line and column numbers are 0-indexed, but
-                 ;; they are 1-indexed for DWARF.
-                 (if (and line col)
-                     (cons (list pc
-                                 (if (string? file) (intern-file file) 0)
-                                 (1+ line)
-                                 (1+ col))
-                           out)
-                     out))))
+          (((pc . #(file line col)) . sources)
+           (lp sources
+               ;; Guile line and column numbers are 0-indexed, but
+               ;; they are 1-indexed for DWARF.
+               (if (and line col)
+                   (cons (list pc
+                               (if (string? file) (intern-file file) 0)
+                               (1+ line)
+                               (1+ col))
+                         out)
+                   out)))
           (()
            ;; Compilation unit header for .debug_line.  We write in
            ;; DWARF 2 format because more tools understand it than DWARF
