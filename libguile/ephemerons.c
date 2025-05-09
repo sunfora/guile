@@ -57,6 +57,8 @@ static inline struct gc_ref scm_to_ref (SCM scm)
 
 
 
+#define SCM_EPHEMERON_P(X) (SCM_HAS_TYP7 (X, scm_tc7_ephemeron))
+
 struct gc_ephemeron*
 scm_c_make_ephemeron (SCM key, SCM val)
 {
@@ -72,6 +74,20 @@ static struct gc_ephemeron*
 scm_as_ephemeron (SCM x)
 {
   return (struct gc_ephemeron*) SCM_UNPACK_POINTER (x);
+}
+
+SCM
+scm_from_ephemeron (struct gc_ephemeron *e)
+{
+  return PTR2SCM (e);
+}
+
+struct gc_ephemeron*
+scm_to_ephemeron (SCM e)
+{
+  if (!SCM_EPHEMERON_P (e))
+    abort ();
+  return scm_as_ephemeron (e);
 }
 
 SCM
@@ -109,9 +125,8 @@ scm_c_ephemeron_next (struct gc_ephemeron *e)
   return gc_ephemeron_chain_next (e);
 }
 
-
 
-#define SCM_EPHEMERON_P(X) (SCM_HAS_TYP7 (X, scm_tc7_ephemeron))
+
 
 #define SCM_VALIDATE_EPHEMERON(pos, x) \
   SCM_MAKE_VALIDATE_MSG (pos, x, EPHEMERON_P, "ephemeron")
@@ -214,6 +229,20 @@ scm_as_ephemeron_table (SCM x)
   return (struct scm_ephemeron_table*) SCM_UNPACK_POINTER (x);
 }
 
+SCM
+scm_from_ephemeron_table (struct scm_ephemeron_table *et)
+{
+  return PTR2SCM (et);
+}
+
+struct scm_ephemeron_table*
+scm_to_ephemeron_table (SCM et)
+{
+  if (!SCM_EPHEMERON_TABLE_P (et))
+    abort ();
+  return scm_as_ephemeron_table (et);
+}
+
 struct scm_ephemeron_table
 {
   scm_t_bits tag;
@@ -268,6 +297,25 @@ scm_c_ephemeron_table_try_push_x (struct scm_ephemeron_table *et, size_t idx,
   gc_ephemeron_chain_try_push (&et->contents[idx], e, &prev);
 
   return prev;
+}
+
+struct scm_ephemeron_table*
+scm_c_ephemeron_table_copy (struct scm_ephemeron_table *et)
+{
+  struct scm_ephemeron_table *ret = scm_c_make_ephemeron_table (et->size);
+
+  for (size_t idx = 0; idx < ret->size; idx++)
+    for (struct gc_ephemeron *e = scm_c_ephemeron_table_ref (et, idx);
+         e;
+         e = scm_c_ephemeron_next (e))
+      {
+        SCM key = scm_c_ephemeron_key (e);
+        SCM value = scm_c_ephemeron_value (e);
+        struct gc_ephemeron *copy = scm_c_make_ephemeron (key, value);
+        scm_c_ephemeron_table_push_x (ret, idx, copy);
+      }
+
+  return ret;
 }
 
 SCM_DEFINE_STATIC (scm_ephemeron_table_p, "ephemeron-table?", 1, 0, 0,
@@ -409,24 +457,6 @@ scm_c_ephemeron_hash_table_setq_x (struct scm_ephemeron_table *et, SCM key,
     } while (prev != chain);
 }
 
-struct scm_ephemeron_table*
-scm_c_ephemeron_hash_table_copy (struct scm_ephemeron_table *et)
-{
-  struct scm_ephemeron_table *ret = scm_c_make_ephemeron_table (et->size);
-
-  for (size_t idx = 0; idx < ret->size; idx++)
-    for (struct gc_ephemeron *e = scm_c_ephemeron_table_ref (et, idx);
-         e;
-         e = scm_c_ephemeron_next (e))
-      {
-        SCM key = scm_c_ephemeron_key (e);
-        SCM value = scm_c_ephemeron_value (e);
-        struct gc_ephemeron *copy = scm_c_make_ephemeron (key, value);
-        scm_c_ephemeron_table_push_x (ret, idx, copy);
-      }
-
-  return ret;
-}
 
 
 

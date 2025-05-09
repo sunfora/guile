@@ -1,7 +1,7 @@
 #ifndef SCM_FLUIDS_H
 #define SCM_FLUIDS_H
 
-/* Copyright 1996,2000-2001,2006,2008-2013,2018
+/* Copyright 1996,2000-2001,2006,2008-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -44,10 +44,11 @@
 #ifdef BUILDING_LIBGUILE
 # include <libguile/cache-internal.h>
 
+struct scm_ephemeron_table;
 struct scm_dynamic_state
 {
   SCM thread_local_values;
-  SCM values;
+  struct scm_ephemeron_table *values;
   uint8_t has_aliased_values;
   struct scm_cache cache;
 };
