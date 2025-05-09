@@ -1,7 +1,7 @@
 ;;;; tree-il.test --- test suite for compiling tree-il   -*- scheme -*-
 ;;;; Andy Wingo <wingo@pobox.com> --- May 2009
 ;;;;
-;;;; Copyright (C) 2009-2014,2018-2021,2023 Free Software Foundation, Inc.
+;;;; Copyright (C) 2009-2014,2018-2021,2023,2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -442,48 +442,44 @@
                    #:opts %opts-w-unused-module))))
 
      (pass-if "definitely unused"
-       (let* ((defmod '(define-module (foo)
-                         #:use-module (ice-9 vlist)
-                         #:use-module (ice-9 popen)
-                         #:export (proc)))
-              (w (call-with-warnings
+       (match (call-with-input-string
+               "(begin
+                  (define-module (foo)
+                    #:use-module (ice-9 vlist)
+                    #:use-module (ice-9 popen)
+                    #:export (proc))
+                  (define (frob x)
+                    (vlist-cons x vlist-null)))"
+               (lambda (port)
+                 (set-port-filename! port "foo.scm")
+                 (call-with-warnings
                   (lambda ()
-                    (set-source-properties! defmod
-                                            '((filename . "foo.scm")
-                                              (line . 0)
-                                              (column . 0)))
-                    (compile `(begin
-                                ,defmod
-                                (define (frob x)
-                                  (vlist-cons x vlist-null)))
-                             #:env (make-fresh-user-module)
-                             #:opts %opts-w-unused-module)))))
-         (and (= (length w) 1)
-              (string-prefix? "foo.scm:1:0" (car w))
-              (number? (string-contains (car w)
-                                        "unused module (ice-9 popen)")))))
+                    (read-and-compile port
+                                      #:env (make-fresh-user-module)
+                                      #:opts %opts-w-unused-module)))))
+         ((w)
+          (and (string-prefix? "foo.scm:2:18" w)
+               (number? (string-contains w "unused module (ice-9 popen)"))))
+         (warnings #f)))
 
      (pass-if "definitely unused, use-modules"
-       (let* ((usemod '(use-modules (rnrs bytevectors)
-                                    (ice-9 q)))
-              (w (call-with-warnings
+       (match (call-with-input-string
+               "(begin
+                  (use-modules (rnrs bytevectors) (ice-9 q))
+                  (define (square x)
+                    (* x x)))"
+               (lambda (port)
+                 (set-port-filename! port "bar.scm")
+                 (call-with-warnings
                   (lambda ()
-                    (set-source-properties! usemod
-                                            '((filename . "bar.scm")
-                                              (line . 5)
-                                              (column . 0)))
-                    (compile `(begin
-                                ,usemod
-                                (define (square x)
-                                  (* x x)))
-                             #:env (make-fresh-user-module)
-                             #:opts %opts-w-unused-module)))))
-         (and (= (length w) 2)
-              (string-prefix? "bar.scm:6:0" (car w))
-              (number? (string-contains (car w)
-                                        "unused module (rnrs bytevectors)"))
-              (number? (string-contains (cadr w)
-                                        "unused module (ice-9 q)")))))
+                    (read-and-compile port
+                                      #:env (make-fresh-user-module)
+                                      #:opts %opts-w-unused-module)))))
+         ((w1 w2)
+          (and (string-prefix? "bar.scm:2:18" w1)
+               (number? (string-contains w1 "unused module (rnrs bytevectors)"))
+               (number? (string-contains w2 "unused module (ice-9 q)"))))
+         (warnings #f)))
 
      (pass-if "definitely unused, local binding shadows imported one"
        (let ((w (call-with-warnings

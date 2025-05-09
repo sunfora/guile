@@ -1,5 +1,5 @@
 ;;;; compiler.test --- tests for the compiler      -*- scheme -*-
-;;;; Copyright (C) 2008-2014, 2018, 2021-2022, 2024 Free Software Foundation, Inc.
+;;;; Copyright (C) 2008-2014, 2018, 2021-2022, 2024, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -76,13 +76,10 @@
 
   (pass-if-equal "syntax-source with read-hash-extend"
       '((filename . "sample.scm") (line . 2) (column . 5))
-    ;; In Guile 3.0.8, psyntax would dismiss source properties added by
-    ;; read hash extensions on data they return.
-    ;; See <https://issues.guix.gnu.org/54003>
     (with-fluids ((%read-hash-procedures
                    (fluid-ref %read-hash-procedures)))
       (read-hash-extend #\~ (lambda (chr port)
-                              (list 'magic (read port))))
+                              (list 'magic (read-syntax port))))
       (tree-il-src
        (car
         (call-args
@@ -156,20 +153,26 @@
     ;; with IP 0 of a VM program, which corresponds to the entry point.  See
     ;; also <http://savannah.gnu.org/bugs/?29817> for details.
 
+    (define (compile-string str)
+      (call-with-input-string str
+                              (lambda (port)
+                                (read-and-compile port #:to 'value))))
+
     (pass-if "lambda"
-      (let ((s (program-sources (compile '(lambda (x) x)))))
+      (let ((s (program-sources (compile-string "(lambda (x) x)"))))
         (not (not (memv 0 (map source:addr s))))))
 
     (pass-if "lambda*"
       (let ((s (program-sources
-                (compile '(lambda* (x #:optional y) x)))))
+                (compile-string "(lambda* (x #:optional y) x)"))))
         (not (not (memv 0 (map source:addr s))))))
 
     (pass-if "case-lambda"
       (let ((s (program-sources
-                (compile '(case-lambda (()    #t)
-                                       ((y)   y)
-                                       ((y z) (list y z)))))))
+                (compile-string
+                 "(case-lambda (()    #t)
+                               ((y)   y)
+                               ((y z) (list y z)))"))))
         (not (not (memv 0 (map source:addr s))))))))
 
 (with-test-prefix "case-lambda"

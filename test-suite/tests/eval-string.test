@@ -1,5 +1,5 @@
 ;;;; eval-string.test --- tests for (ice-9 eval-string)   -*- scheme -*-
-;;;; Copyright (C) 2011 Free Software Foundation, Inc.
+;;;; Copyright (C) 2011, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -17,7 +17,8 @@
 
 (define-module (test-suite test-eval-string)
   #:use-module (test-suite lib)
-  #:use-module (ice-9 eval-string))
+  #:use-module (ice-9 eval-string)
+  #:use-module (ice-9 match))
 
 
 (with-test-prefix "basic"
@@ -53,7 +54,12 @@
               list)
             '(1 2)))
 
-  (pass-if-equal "source properties"
-      '((filename . "test.scm") (line . 3) (column . 42))
-    (source-properties
-     (eval-string "'(1 2)" #:file "test.scm" #:line 3 #:column 41))))
+  (pass-if-equal "source locations" "test.scm:4:41"
+    (match (string-split
+            (object->string
+             (eval-string "(lambda () 42)"
+                          #:file "test.scm" #:line 3 #:column 41
+                          #:compile? #t))
+            #\space)
+      (("#<procedure" addr "at" loc "()>")
+       loc))))

@@ -1,6 +1,6 @@
 ;;;; -*-scheme-*-
 ;;;;
-;;;; Copyright (C) 1997-1998,2000-2003,2005-2006,2008-2013,2015-2022,2024
+;;;; Copyright (C) 1997-1998,2000-2003,2005-2006,2008-2013,2015-2022,2024,2025
 ;;;;   Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software: you can redistribute it and/or modify
@@ -303,17 +303,8 @@
 
   (define no-source #f)
 
-  (define (datum-sourcev datum)
-    (let ((props (source-properties datum)))
-      (and (pair? props)
-           (vector (assq-ref props 'filename)
-                   (assq-ref props 'line)
-                   (assq-ref props 'column)))))
-
   (define (source-annotation x)
-    (if (syntax? x)
-        (syntax-sourcev x)
-        (datum-sourcev x)))
+    (and (syntax? x) (syntax-sourcev x)))
 
   (define-syntax-rule (arg-check pred? e who)
     (let ((x e))
@@ -1863,14 +1854,9 @@
   ;; strips syntax objects, recursively.
 
   (define (strip x)
-    (define (annotate proc datum)
-      (let ((s (proc x)))
-        (when (and s (supports-source-properties? datum))
-          (set-source-properties! datum (sourcev->alist s)))
-        datum))
     (cond
      ((syntax? x)
-      (annotate syntax-sourcev (strip (syntax-expression x))))
+      (strip (syntax-expression x)))
      ((pair? x)
       (cons (strip (car x)) (strip (cdr x))))
      ((vector? x)
@@ -2592,21 +2578,7 @@
   ;; expanded, and the expanded definitions are also residualized into
   ;; the object file if we are compiling a file.
   (define*/override (macroexpand x #:optional (m 'e) (esew '(eval)))
-    (define (unstrip x)
-      (define (annotate result)
-        (let ((props (source-properties x)))
-          (if (pair? props)
-              (datum->syntax #f result #:source props)
-              result)))
-      (cond
-       ((pair? x)
-        (annotate (cons (unstrip (car x)) (unstrip (cdr x)))))
-       ((vector? x)
-        (let ((v (make-vector (vector-length x))))
-          (annotate (list->vector (map unstrip (vector->list x))))))
-       ((syntax? x) x)
-       (else (annotate x))))
-    (expand-top-sequence (list (unstrip x)) null-env top-wrap #f m esew
+    (expand-top-sequence (list x) null-env top-wrap #f m esew
                          (cons 'hygiene (module-name (current-module)))))
 
   (define/override (identifier? x)
@@ -2626,8 +2598,7 @@
                      (syntax-module id)
                      #f)
                  (cond
-                  ((not source)
-                   (props->sourcev (source-properties datum)))
+                  ((not source) #f)
                   ((and (list? source) (and-map pair? source))
                    (props->sourcev source))
                   ((and (vector? source) (= 3 (vector-length source)))
