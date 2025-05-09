@@ -1,6 +1,6 @@
 ;;; api-diff --- diff guile-api.alist files
 
-;; 	Copyright (C) 2002, 2006, 2011 Free Software Foundation, Inc.
+;; 	Copyright (C) 2002, 2006, 2011, 2025 Free Software Foundation, Inc.
 ;;
 ;; This program is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public License
@@ -40,11 +40,12 @@
 ;;; Code:
 
 (define-module (scripts api-diff)
-  :use-module (ice-9 common-list)
-  :use-module (ice-9 format)
-  :use-module (ice-9 getopt-long)
-  :autoload (srfi srfi-13) (string-tokenize)
-  :export (api-diff))
+  #:use-module (ice-9 common-list)
+  #:use-module (ice-9 format)
+  #:use-module (ice-9 getopt-long)
+  #:use-module (ice-9 object-properties)
+  #:autoload (srfi srfi-13) (string-tokenize)
+  #:export (api-diff))
 
 (define %include-in-guild-list #f)
 (define %summary "Show differences between two scan-api files.")
@@ -54,7 +55,7 @@
     (lambda () (read))))
 
 (define put set-object-property!)
-(define get object-property)
+(define get yobject-property)
 
 (define (read-api-alist-file file)
   (let* ((alist (read-alist-file file))

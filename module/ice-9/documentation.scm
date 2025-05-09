@@ -1,5 +1,5 @@
 ;;; documentation.scm --- Run-time documentation facility
-;;; Copyright (C) 2000-2003,2006,2009,2010,2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2000-2003,2006,2009,2010,2024,2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -79,6 +79,7 @@
 ;;; Code:
 
 (define-module (ice-9 documentation)
+  #:use-module (ice-9 object-properties)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 match)

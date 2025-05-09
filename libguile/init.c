@@ -99,7 +99,6 @@
 #include "modules.h"
 #include "net_db.h"
 #include "numbers.h"
-#include "objprop.h"
 #include "options.h"
 #include "pairs.h"
 #include "poll.h"
@@ -401,7 +400,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_hash ();
   scm_init_hashtab ();
   scm_init_deprecation ();
-  scm_init_objprop ();
   scm_init_promises ();         /* requires smob_prehistory */
   scm_init_hooks ();            /* Requires smob_prehistory */
   scm_init_stime ();

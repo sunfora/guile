@@ -56,6 +56,30 @@ from (ice-9 guardians) instead.")
 it from (ice-9 object-properties) instead.")
   (make-object-property))
 
+(define (object-properties* obj)
+  (issue-deprecation-warning
+   "object-properties in the default environment is deprecated.  Import
+it from (ice-9 object-properties) instead.")
+  (object-properties obj))
+
+(define (set-object-properties!* obj props)
+  (issue-deprecation-warning
+   "set-object-properties! in the default environment is deprecated.  Import
+it from (ice-9 object-properties) instead.")
+  (set-object-properties! obj props))
+
+(define (object-property* obj key)
+  (issue-deprecation-warning
+   "object-property in the default environment is deprecated.  Import
+it from (ice-9 object-properties) instead.")
+  (object-property obj key))
+
+(define (set-object-property!* obj key value)
+  (issue-deprecation-warning
+   "set-object-properties! in the default environment is deprecated.  Import
+it from (ice-9 object-properties) instead.")
+  (set-object-property! obj key value))
+
 (define* (make-weak-key-hash-table* #:optional (n 0))
   (issue-deprecation-warning
    "make-weak-key-hash-table in the default environment is deprecated.

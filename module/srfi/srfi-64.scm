@@ -1,4 +1,4 @@
-;;; Copyright (C) 2024 Tomas Volf <~@wolfsden.cz>
+;;; Copyright (C) 2024, 2025 Tomas Volf <~@wolfsden.cz>
 
 ;;
 ;; This library is free software; you can redistribute it and/or
@@ -27,6 +27,7 @@
   #:use-module (ice-9 exceptions)
   #:use-module (ice-9 format)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 object-properties)
   #:use-module (ice-9 pretty-print)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)

@@ -41,6 +41,11 @@ SCM_DEPRECATED size_t scm_c_weak_vector_length (SCM vec);
 SCM_DEPRECATED SCM scm_c_weak_vector_ref (SCM v, size_t k);
 SCM_DEPRECATED void scm_c_weak_vector_set_x (SCM v, size_t k, SCM x);
 
+SCM_DEPRECATED SCM scm_object_properties (SCM obj);
+SCM_DEPRECATED SCM scm_set_object_properties_x (SCM obj, SCM plist);
+SCM_DEPRECATED SCM scm_object_property (SCM obj, SCM key);
+SCM_DEPRECATED SCM scm_set_object_property_x (SCM obj, SCM key, SCM val);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

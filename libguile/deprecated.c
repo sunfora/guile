@@ -169,6 +169,67 @@ scm_c_weak_vector_set_x (SCM v, size_t k, SCM x)
   scm_weak_vector_set_x (v, scm_from_size_t (k), x);
 }
 
+
+
+
+static SCM object_properties_var;
+static SCM set_object_properties_var;
+static SCM object_property_var;
+static SCM set_object_property_var;
+
+static void
+init_object_properties_vars (void)
+{
+  object_properties_var =
+    scm_c_public_lookup ("ice-9 object-properties", "object-properties");
+  set_object_properties_var =
+    scm_c_public_lookup ("ice-9 object-properties", "set-object-properties!");
+  object_property_var =
+    scm_c_public_lookup ("ice-9 object-properties", "object-property");
+  set_object_property_var =
+    scm_c_public_lookup ("ice-9 object-properties", "set-object-property!");
+}
+
+static void
+init_object_properties (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("The object properties C interface is deprecated.  Invoke the Scheme "
+     "procedures from (ice-9 object-properties) instead.");
+  scm_i_pthread_once (&once, init_object_properties_vars);
+}
+
+SCM
+scm_object_properties (SCM obj)
+{
+  init_object_properties ();
+  return scm_call_1 (scm_variable_ref (object_properties_var), obj);
+}
+
+
+SCM
+scm_set_object_properties_x (SCM obj, SCM alist)
+{
+  init_object_properties ();
+  return scm_call_2 (scm_variable_ref (set_object_properties_var), obj, alist);
+}
+
+SCM
+scm_object_property (SCM obj, SCM key)
+{
+  init_object_properties ();
+  return scm_call_2 (scm_variable_ref (object_property_var), obj, key);
+}
+
+SCM
+scm_set_object_property_x (SCM obj, SCM key, SCM value)
+{
+  init_object_properties ();
+  return scm_call_3 (scm_variable_ref (set_object_property_var), obj, key, value);
+}
+
+
 
 
 void

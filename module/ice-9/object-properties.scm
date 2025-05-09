@@ -34,7 +34,12 @@
 (define-module (ice-9 object-properties)
   #:use-module (ice-9 weak-tables)
   ;; FIXME: Change to #:export when deprecated bindings removed.
-  #:replace (make-object-property))
+  #:replace (make-object-property
+
+             object-properties
+             set-object-properties!
+             object-property
+             set-object-property!))
 
 (define (make-object-property)
   ;; Weak tables are thread-safe.
@@ -42,3 +47,18 @@
     (make-procedure-with-setter
      (lambda (obj) (hashq-ref prop obj))
      (lambda (obj val) (hashq-set! prop obj val)))))
+
+;; FIXME: Deprecate these global properties.
+(define global-properties (make-weak-key-hash-table))
+
+(define (object-properties obj)
+  (hashq-ref global-properties obj '()))
+
+(define (set-object-properties! obj props)
+  (hashq-set! global-properties obj props))
+
+(define (object-property obj key)
+  (assq-ref (object-properties obj) key))
+
+(define (set-object-property! obj key value)
+  (set-object-properties! obj (assq-set! (object-properties obj) key value)))

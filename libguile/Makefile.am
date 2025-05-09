@@ -195,7 +195,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	modules.c				\
 	null-threads.c				\
 	numbers.c				\
-	objprop.c				\
 	options.c				\
 	pairs.c					\
 	poll.c					\
@@ -309,7 +308,6 @@ DOT_X_FILES =					\
 	memoize.x				\
 	modules.x				\
 	numbers.x				\
-	objprop.x				\
 	options.x				\
 	pairs.x					\
 	ports.x					\
@@ -410,7 +408,6 @@ DOT_DOC_FILES = 				\
 	memoize.doc				\
 	modules.doc				\
 	numbers.doc				\
-	objprop.doc				\
 	options.doc				\
 	pairs.doc				\
 	ports.doc				\
@@ -662,7 +659,6 @@ modinclude_HEADERS =				\
 	net_db.h				\
 	null-threads.h				\
 	numbers.h				\
-	objprop.h				\
 	options.h				\
 	pairs.h					\
 	poll.h					\
