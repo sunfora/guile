@@ -767,6 +767,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	case scm_tc7_ephemeron:
 	  scm_i_print_ephemeron (exp, port, pstate);
 	  break;
+	case scm_tc7_ephemeron_table:
+	  scm_i_print_ephemeron_table (exp, port, pstate);
+	  break;
 	case scm_tc7_thread:
 	  scm_i_print_thread (exp, port, pstate);
 	  break;

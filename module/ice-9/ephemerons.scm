@@ -25,7 +25,17 @@
             make-ephemeron
             ephemeron-key
             ephemeron-value
-            ephemeron-mark-dead!))
+            ephemeron-swap!
+            ephemeron-mark-dead!
+            ephemeron-next
+
+            make-ephemeron-table
+            ephemeron-table?
+            ephemeron-table-length
+
+            ephemeron-table-ref
+            ephemeron-table-push!
+            ephemeron-table-try-push!))
 
 (eval-when (expand load eval)
   (load-extension (string-append "libguile-" (effective-version))

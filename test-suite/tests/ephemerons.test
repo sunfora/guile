@@ -44,8 +44,42 @@
     (pass-if (ephemeron? e))
     (pass-if (eq? x (ephemeron-key e)))
     (pass-if-equal 100 (ephemeron-value e))
+    (pass-if-equal 100 (ephemeron-swap! e 'qux))
+    (pass-if-equal 'qux (ephemeron-value e))
 
     (ephemeron-mark-dead! e)
     (pass-if (ephemeron? e))
     (pass-if-equal #f (ephemeron-key e))
     (pass-if-equal #f (ephemeron-value e))))
+
+(with-test-prefix "ephemeron tables"
+
+  (define et (make-ephemeron-table 47))
+  (pass-if (ephemeron-table? et))
+
+  (define keys (map list (iota 47)))
+
+  (for-each (lambda (idx)
+              (pass-if (not (ephemeron-table-ref et idx))))
+            (iota 47))
+  (for-each (lambda (idx key)
+              (ephemeron-table-push! et idx (make-ephemeron key #t)))
+            (iota 47) keys)
+  (for-each (lambda (idx)
+              (define head (ephemeron-table-ref et idx))
+              (pass-if (ephemeron? head))
+              (pass-if-equal (list idx) (ephemeron-key head))
+              (pass-if (ephemeron-value head))
+              (pass-if (not (ephemeron-next head))))
+            (iota 47))
+
+  (define prev (ephemeron-table-ref et 42))
+  (pass-if-equal prev
+      (ephemeron-table-try-push! et 42 (make-ephemeron 'hey 'qux) #f))
+  (pass-if-equal prev
+      (ephemeron-table-try-push! et 42 (make-ephemeron 'hey 'qux) prev))
+  (pass-if-equal 'hey (ephemeron-key (ephemeron-table-ref et 42)))
+  (pass-if-equal prev (ephemeron-next (ephemeron-table-ref et 42)))
+  (pass-if-equal (list 42)
+      (ephemeron-key (ephemeron-next (ephemeron-table-ref et 42))))
+  (pass-if (not (ephemeron-next (ephemeron-next (ephemeron-table-ref et 42))))))

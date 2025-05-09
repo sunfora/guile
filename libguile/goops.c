@@ -136,6 +136,7 @@ static SCM class_thread;
 static SCM class_bitvector;
 static SCM class_finalizer;
 static SCM class_ephemeron;
+static SCM class_ephemeron_table;
 
 static SCM vtable_class_map = SCM_BOOL_F;
 
@@ -262,6 +263,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
           return class_finalizer;
 	case scm_tc7_ephemeron:
           return class_ephemeron;
+	case scm_tc7_ephemeron_table:
+          return class_ephemeron_table;
 	case scm_tc7_thread:
           return class_thread;
 	case scm_tc7_string:
@@ -958,6 +961,8 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_input_port = scm_variable_ref (scm_c_lookup ("<input-port>"));
   class_output_port = scm_variable_ref (scm_c_lookup ("<output-port>"));
   class_input_output_port = scm_variable_ref (scm_c_lookup ("<input-output-port>"));
+  class_ephemeron = scm_variable_ref (scm_c_lookup ("<ephemeron>"));
+  class_ephemeron_table = scm_variable_ref (scm_c_lookup ("<ephemeron-table>"));
 
   create_smob_classes ();
   create_struct_classes ();

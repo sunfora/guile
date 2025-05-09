@@ -70,7 +70,7 @@
             <vector> <bytevector> <uvec> <foreign> <hashtable>
             <fluid> <dynamic-state> <frame> <vm> <vm-continuation>
             <keyword> <syntax> <atomic-box> <thread> <bitvector>
-            <finalizer> <ephemeron>
+            <finalizer> <ephemeron> <ephemeron-table>
 
             ;; Numbers.
             <number> <complex> <real> <integer> <fraction>
@@ -1081,6 +1081,7 @@ slots as we go."
 (define-standard-class <bitvector> (<top>))
 (define-standard-class <finalizer> (<top>))
 (define-standard-class <ephemeron> (<top>))
+(define-standard-class <ephemeron-table> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))

@@ -477,7 +477,7 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc7_symbol		0x05
 #define scm_tc7_variable        0x07
 #define scm_tc7_vector		0x0d
-#define scm_tc7_unused_0f	0x0f
+#define scm_tc7_ephemeron_table	0x0f
 #define scm_tc7_string		0x15
 #define scm_tc7_number		0x17
 #define scm_tc7_hashtable	0x1d
