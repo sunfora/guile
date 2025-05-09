@@ -548,23 +548,24 @@ If returning early, return the return value of F."
                             (let ((seen
                                    (fold
                                     (lambda (datum seen)
+                                      (define raw (syntax->datum datum))
                                       (define (warn-datum type)
                                         ((@ (system base message)
                                             warning)
                                          type
-                                         (append (source-properties datum)
-                                                 (source-properties
-                                                  (syntax->datum #'test)))
-                                         datum
+                                         (or (syntax-source datum)
+                                             (syntax-source #'test)
+                                             '())
+                                         raw
                                          (syntax->datum clause)
                                          (syntax->datum whole-expr)))
-                                      (when (memv datum seen)
+                                      (when (memv raw seen)
                                         (warn-datum 'duplicate-case-datum))
-                                      (when (or (pair? datum) (array? datum))
+                                      (when (or (pair? raw) (array? raw))
                                         (warn-datum 'bad-case-datum))
-                                      (cons datum seen))
+                                      (cons raw seen))
                                     seen
-                                    (map syntax->datum #'(datums ...)))))
+                                    #'(datums ...))))
                               (values (lambda (tail)
                                         #`((if (memv key '(datums ...))
                                                clause-expr
