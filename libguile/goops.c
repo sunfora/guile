@@ -33,6 +33,7 @@
 #include "boolean.h"
 #include "chars.h"
 #include "dynwind.h"
+#include "ephemerons.h"
 #include "eval.h"
 #include "extensions.h"
 #include "foreign.h"
@@ -54,7 +55,6 @@
 #include "variable.h"
 #include "vectors.h"
 #include "version.h"
-#include "weak-table.h"
 
 #include "goops.h"
 
@@ -138,7 +138,8 @@ static SCM class_finalizer;
 static SCM class_ephemeron;
 static SCM class_ephemeron_table;
 
-static SCM vtable_class_map = SCM_BOOL_F;
+static struct scm_ephemeron_table *vtable_class_map;
+static SCM pre_goops_vtables = SCM_EOL;
 
 /* SMOB classes.  */
 SCM scm_i_smob_class[SCM_I_MAX_SMOB_TYPE_COUNT];
@@ -779,15 +780,21 @@ scm_i_define_class_for_vtable (SCM vtable)
 {
   SCM class;
 
-  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
-  if (scm_is_false (vtable_class_map))
-    vtable_class_map = scm_c_make_weak_table (0, SCM_WEAK_TABLE_KIND_KEY);
-  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
+  if (!SCM_UNPACK (class_class))
+    {
+      // FIXME: Race condition between one thread booting GOOPS
+      // (definining class_class) and another defining vtables.
+      scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
+      pre_goops_vtables = scm_cons (vtable, pre_goops_vtables);
+      scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
+      return SCM_BOOL_F;
+    }
 
   if (scm_is_false (scm_struct_vtable_p (vtable)))
     abort ();
 
-  class = scm_weak_table_refq (vtable_class_map, vtable, SCM_BOOL_F);
+  class = scm_c_ephemeron_hash_table_refq (vtable_class_map, vtable,
+                                           SCM_BOOL_F);
 
   if (scm_is_false (class))
     {
@@ -830,27 +837,23 @@ scm_i_define_class_for_vtable (SCM vtable)
 
       /* Don't worry about races.  This only happens when creating a
          vtable, which happens by definition in one thread.  */
-      scm_weak_table_putq_x (vtable_class_map, vtable, class);
+      scm_c_ephemeron_hash_table_setq_x (vtable_class_map, vtable, class);
     }
 
   return class;
 }
 
-static SCM
-make_struct_class (void *closure SCM_UNUSED,
-		   SCM vtable, SCM data, SCM prev SCM_UNUSED)
-{
-  if (scm_is_false (data))
-    scm_i_define_class_for_vtable (vtable);
-  return SCM_UNSPECIFIED;
-}
-
 static void
 create_struct_classes (void)
 {
-  /* FIXME: take the vtable_class_map while initializing goops?  */
-  scm_internal_hash_fold (make_struct_class, 0, SCM_BOOL_F,
-                          vtable_class_map);
+  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
+  SCM vtables = pre_goops_vtables;
+  pre_goops_vtables = SCM_EOL;
+  vtable_class_map = scm_c_make_ephemeron_table (255);
+  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
+
+  for (; scm_is_pair (vtables); vtables = scm_cdr (vtables))
+    scm_i_define_class_for_vtable (scm_car (vtables));
 }
 
 
