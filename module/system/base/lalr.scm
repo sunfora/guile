@@ -1,6 +1,6 @@
 ;;; -*- mode: scheme; coding: utf-8; -*-
 ;;;
-;;; Copyright (C) 2010 Free Software Foundation, Inc.
+;;; Copyright (C) 2010, 2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software; you can redistribute it and/or modify it
 ;;; under the terms of the GNU Lesser General Public License as published by
@@ -21,6 +21,7 @@
   ;; compiler) complains about `lexical-token' being unbound when expanding
   ;; `(define-record-type lexical-token ...)' if we omit it.
   #:use-module (srfi srfi-9)
+  #:use-module (ice-9 source-properties)
 
   #:export (lalr-parser print-states
 

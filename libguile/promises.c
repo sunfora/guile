@@ -1,4 +1,4 @@
-/* Copyright 1995-2011,2018
+/* Copyright 1995-2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -49,7 +49,6 @@
 #include "procs.h"
 #include "programs.h"
 #include "smob.h"
-#include "srcprop.h"
 #include "stackchk.h"
 #include "strings.h"
 #include "threads.h"

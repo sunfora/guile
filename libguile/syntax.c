@@ -31,7 +31,6 @@
 #include "modules.h"
 #include "pairs.h"
 #include "ports.h"
-#include "srcprop.h"
 #include "threads.h"
 #include "variable.h"
 #include "vectors.h"

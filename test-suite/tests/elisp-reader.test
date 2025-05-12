@@ -1,6 +1,7 @@
+;;;; -*- scheme -*-
 ;;;; elisp-reader.test --- Test the reader used by the Elisp compiler.
 ;;;;
-;;;; Copyright (C) 2009 Free Software Foundation, Inc.
+;;;; Copyright (C) 2009, 2025 Free Software Foundation, Inc.
 ;;;; Daniel Kraft
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -18,9 +19,10 @@
 ;;;; Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
 (define-module (test-elisp-reader)
-  :use-module (test-suite lib)
-  :use-module (language elisp lexer)
-  :use-module (language elisp parser))
+  #:use-module (test-suite lib)
+  #:use-module (ice-9 source-properties)
+  #:use-module (language elisp lexer)
+  #:use-module (language elisp parser))
 
 
 ; ==============================================================================

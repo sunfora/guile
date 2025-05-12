@@ -214,7 +214,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	simpos.c				\
 	smob.c					\
 	sort.c					\
-	srcprop.c				\
 	srfi-4.c				\
 	srfi-13.c				\
 	srfi-14.c				\
@@ -326,7 +325,6 @@ DOT_X_FILES =					\
 	simpos.x				\
 	smob.x					\
 	sort.x					\
-	srcprop.x				\
 	srfi-4.x				\
 	srfi-13.x				\
 	srfi-14.x				\
@@ -425,7 +423,6 @@ DOT_DOC_FILES = 				\
 	simpos.doc				\
 	smob.doc				\
 	sort.doc				\
-	srcprop.doc				\
 	srfi-4.doc				\
 	srfi-13.doc				\
 	srfi-14.doc				\
@@ -684,7 +681,6 @@ modinclude_HEADERS =				\
 	snarf.h					\
 	socket.h				\
 	sort.h					\
-	srcprop.h				\
 	srfi-4.h				\
 	srfi-13.h				\
 	srfi-14.h				\

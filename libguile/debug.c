@@ -1,6 +1,6 @@
 /* Debugging extensions for Guile
 
-   Copyright 1995-2003,2006,2008-2013,2018
+   Copyright 1995-2003,2006,2008-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -55,7 +55,6 @@
 #include "programs.h"
 #include "read.h"
 #include "smob.h"
-#include "srcprop.h"
 #include "stackchk.h"
 #include "strports.h"
 #include "struct.h"

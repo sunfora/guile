@@ -1,5 +1,5 @@
 ;;; Scheme reader
-;;; Copyright (C) 1995-1997,1999-2001,2003-2004,2006-2012,2014-2021
+;;; Copyright (C) 1995-1997,1999-2001,2003-2004,2006-2012,2014-2021,2025
 ;;;   Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
@@ -857,24 +857,7 @@
 
 (define* (read #:optional (port (current-input-port)))
   (define filename (port-filename port))
-  (define annotate
-    (if (memq 'positions (read-options))
-        (lambda (line column datum)
-          (when (and (supports-source-properties? datum)
-                     ;; Line or column can be invalid via
-                     ;; set-port-column! or ungetting chars beyond start
-                     ;; of line.
-                     (<= 0 line)
-                     (<= 1 column))
-            ;; We always capture the column after one char of lookahead;
-            ;; subtract off that lookahead value.
-            (set-source-properties! datum
-                                    `((filename . ,filename)
-                                      (line . ,line)
-                                      (column . ,(1- column)))))
-          datum)
-        (lambda (line column datum)
-          datum)))
+  (define (annotate line column datum) datum)
   (%read port annotate identity))
 
 (define* (read-syntax #:optional (port (current-input-port)))

@@ -191,6 +191,7 @@ SOURCES =					\
   ice-9/session.scm				\
   ice-9/slib.scm				\
   ice-9/soft-ports.scm				\
+  ice-9/source-properties.scm			\
   ice-9/stack-catch.scm				\
   ice-9/streams.scm				\
   ice-9/string-fun.scm				\

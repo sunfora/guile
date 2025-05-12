@@ -46,6 +46,16 @@ SCM_DEPRECATED SCM scm_set_object_properties_x (SCM obj, SCM plist);
 SCM_DEPRECATED SCM scm_object_property (SCM obj, SCM key);
 SCM_DEPRECATED SCM scm_set_object_property_x (SCM obj, SCM key, SCM val);
 
+SCM_DEPRECATED SCM scm_sym_filename;
+SCM_DEPRECATED SCM scm_sym_line;
+SCM_DEPRECATED SCM scm_sym_column;
+SCM_DEPRECATED SCM scm_supports_source_properties_p (SCM obj);
+SCM_DEPRECATED SCM scm_source_property (SCM obj, SCM key);
+SCM_DEPRECATED SCM scm_set_source_property_x (SCM obj, SCM key, SCM datum);
+SCM_DEPRECATED SCM scm_source_properties (SCM obj);
+SCM_DEPRECATED SCM scm_set_source_properties_x (SCM obj, SCM props);
+SCM_DEPRECATED SCM scm_cons_source (SCM xorig, SCM x, SCM y);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

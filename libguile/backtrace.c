@@ -1,6 +1,6 @@
 /* Printing of backtraces and error messages
 
-   Copyright 1996-2001,2003-2004,2006,2009-2011,2014,2018
+   Copyright 1996-2001,2003-2004,2006,2009-2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -46,7 +46,6 @@
 #include "ports.h"
 #include "posix.h"
 #include "private-options.h"
-#include "srcprop.h"
 #include "stacks.h"
 #include "strings.h"
 #include "strports.h"

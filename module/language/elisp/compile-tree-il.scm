@@ -20,6 +20,7 @@
 ;;; Code:
 
 (define-module (language elisp compile-tree-il)
+  #:use-module (ice-9 source-properties)
   #:use-module (language elisp bindings)
   #:use-module (language elisp runtime)
   #:use-module (language tree-il)

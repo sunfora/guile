@@ -4579,14 +4579,6 @@ R7RS."
 
 
 
-;;; {Deprecated stuff}
-;;;
-
-(begin-deprecated
- (module-use! the-scm-module (resolve-interface '(ice-9 deprecated))))
-
-
-
 ;;; {Ports}
 ;;;
 
@@ -4610,6 +4602,44 @@ R7RS."
   (lambda (read* read-syntax*)
     (set! read read*)
     (set! read-syntax read-syntax*)))
+
+
+
+;;; A few identifiers that need to be defined in this file are really
+;;; internal implementation details.  We shove them off into internal
+;;; modules, removing them from the (guile) module.
+;;;
+
+(let ((syntax-internal (define-module* '(system syntax internal))))
+  (define (steal-bindings! from to ids)
+    (for-each
+     (lambda (sym)
+       (let ((v (module-local-variable from sym)))
+         (module-remove! from sym)
+         (module-add! to sym v)))
+     ids)
+    (module-export! to ids))
+
+  (steal-bindings! the-root-module
+                   syntax-internal
+                   '(syntax?
+                     syntax-local-binding
+                     %syntax-module
+                     syntax-locally-bound-identifiers
+                     syntax-session-id
+                     make-syntax
+                     syntax-expression
+                     syntax-wrap
+                     syntax-module)))
+
+
+
+
+;;; {Deprecated stuff}
+;;;
+
+(begin-deprecated
+ (module-use! the-scm-module (resolve-interface '(ice-9 deprecated))))
 
 
 
@@ -4649,37 +4679,6 @@ R7RS."
   ((module-ref (resolve-interface '(ice-9 soft-ports))
                'deprecated-make-soft-port)
    pv modes))
-
-
-
-;;; A few identifiers that need to be defined in this file are really
-;;; internal implementation details.  We shove them off into internal
-;;; modules, removing them from the (guile) module.
-;;;
-
-(define-module (system syntax internal))
-
-(let ()
-  (define (steal-bindings! from to ids)
-    (for-each
-     (lambda (sym)
-       (let ((v (module-local-variable from sym)))
-         (module-remove! from sym)
-         (module-add! to sym v)))
-     ids)
-    (module-export! to ids))
-
-  (steal-bindings! the-root-module (resolve-module '(system syntax internal))
-                   '(syntax?
-                     syntax-local-binding
-                     %syntax-module
-                     syntax-locally-bound-identifiers
-                     syntax-session-id
-                     make-syntax
-                     syntax-expression
-                     syntax-wrap
-                     syntax-module)))
-
 
 
 

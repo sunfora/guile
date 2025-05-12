@@ -1,6 +1,6 @@
 ;;;; srfi-119.test --- Test suite for Guile's SRFI-119 reader. -*- scheme -*-
 ;;;;
-;;;; Copyright (C) 2023 Free Software Foundation, Inc.
+;;;; Copyright (C) 2023, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -20,19 +20,11 @@
   #:use-module (test-suite lib)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-26) ;; cut
+  #:use-module (ice-9 source-properties)
   #:use-module (language wisp))
 
 (define (read-string s)
   (with-input-from-string s read))
-
-(define (with-read-options opts thunk)
-  (let ((saved-options (read-options)))
-    (dynamic-wind
-      (lambda ()
-        (read-options opts))
-      thunk
-      (lambda ()
-        (read-options saved-options)))))
 
 (define (wisp->list str)
   (wisp-scheme-read-string str))
@@ -97,14 +89,18 @@ _  display \"hello\n\"
   (pass-if-equal '((1 . 2)(3 4 (5 . 6)))
       (wisp->list "1 . 2\n3 4\n   5 . 6")))
 
+(define (source-line props)
+  (or (assq 'line props) (error "expected a line" props)))
+
 (with-test-prefix "wisp-source-properties"
   ;; has properties
   (pass-if (every pair? (map source-properties (wisp->list "1 . 2\n3 4\n   5 . 6"))))
   (pass-if (every pair? (map source-properties (wisp->list "1 2\n3 4\n   5 6"))))
   ;; has the same properties
   (pass-if-equal
-      (map source-properties (scheme->list "(1 . 2)\n(3 4\n   (5 . 6))\n(1 4)\n\n(7 8)"))
-      (map (cut cons '(filename . #f) <>)
+      (map source-line
+           (map source-properties (scheme->list "(1 . 2)\n(3 4\n   (5 . 6))\n(1 4)\n\n(7 8)")))
+      (map source-line
            (map source-properties (wisp->list "1 . 2\n3 4\n   5 . 6\n1 4\n\n7 8")))))
 
 (with-test-prefix "btest"

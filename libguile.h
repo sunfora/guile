@@ -95,7 +95,6 @@ extern "C" {
 #include "libguile/snarf.h"
 #include "libguile/socket.h"
 #include "libguile/sort.h"
-#include "libguile/srcprop.h"
 #include "libguile/stackchk.h"
 #include "libguile/stime.h"
 #include "libguile/strings.h"

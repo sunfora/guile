@@ -56,7 +56,6 @@
 #include "procprop.h"
 #include "programs.h"
 #include "smob.h"
-#include "srcprop.h"
 #include "stackchk.h"
 #include "strings.h"
 #include "symbols.h"

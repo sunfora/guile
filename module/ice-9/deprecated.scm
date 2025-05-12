@@ -18,6 +18,7 @@
 (define-module (ice-9 deprecated)
   #:use-module (ice-9 guardians)
   #:use-module (ice-9 object-properties)
+  #:use-module (ice-9 source-properties)
   #:use-module (ice-9 weak-tables)
   #:export ((make-guardian* . make-guardian)
             module-observe-weak
@@ -27,7 +28,13 @@
             (make-doubly-weak-hash-table* . make-doubly-weak-hash-table)
             (weak-key-hash-table?* . weak-key-hash-table?)
             (weak-value-hash-table?* . weak-value-hash-table?)
-            (doubly-weak-hash-table?* . doubly-weak-hash-table?)))
+            (doubly-weak-hash-table?* . doubly-weak-hash-table?)
+            (supports-source-properties?* . supports-source-properties?)
+            (source-properties* . source-properties)
+            (set-source-properties!* . set-source-properties!)
+            (source-property* . source-property)
+            (set-source-properties* . set-source-property!)
+            (cons-source* . cons-source)))
 
 #;
 (define-syntax-rule (define-deprecated name message exp)
@@ -115,3 +122,39 @@ Import it from (ice-9 weak-tables) instead.")
    "doubly-weak-hash-table? in the default environment is deprecated.
 Import it from (ice-9 weak-tables) instead.")
   (doubly-weak-hash-table? x))
+
+(define (supports-source-properties?* x)
+  (issue-deprecation-warning
+   "supports-source-properties? in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (supports-source-properties? x))
+
+(define (source-properties* x)
+  (issue-deprecation-warning
+   "source-properties in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (source-properties x))
+
+(define (set-source-properties!* x alist)
+  (issue-deprecation-warning
+   "set-source-properties! in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (set-source-properties! x alist))
+
+(define (source-property* x k)
+  (issue-deprecation-warning
+   "source-property in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (source-property x k))
+
+(define (set-source-property!* x k v)
+  (issue-deprecation-warning
+   "set-source-property! in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (set-source-property! x k v))
+
+(define (cons-source* orig x y)
+  (issue-deprecation-warning
+   "cons-source in the default environment is deprecated.
+Import it from (ice-9 source-properties) instead.")
+  (cons-source orig x y))

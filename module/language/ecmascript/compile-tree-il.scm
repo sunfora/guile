@@ -1,6 +1,6 @@
 ;;; ECMAScript for Guile
 
-;; Copyright (C) 2009, 2011, 2016 Free Software Foundation, Inc.
+;; Copyright (C) 2009, 2011, 2016, 2025 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -21,6 +21,7 @@
 (define-module (language ecmascript compile-tree-il)
   #:use-module (language tree-il)
   #:use-module (ice-9 receive)
+  #:use-module (ice-9 source-properties)
   #:use-module (system base pmatch)
   #:use-module (srfi srfi-1)
   #:export (compile-tree-il))

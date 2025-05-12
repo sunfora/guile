@@ -124,7 +124,6 @@
 #include "smob.h"
 #include "socket.h"
 #include "sort.h"
-#include "srcprop.h"
 #include "srfi-13.h"
 #include "srfi-14.h"
 #include "srfi-4.h"
@@ -431,7 +430,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_socket ();
 #endif
   scm_init_sort ();
-  scm_init_srcprop ();     /* requires smob_prehistory */
   scm_init_stackchk ();
 
   scm_init_generalized_vectors ();

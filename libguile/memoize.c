@@ -1,4 +1,4 @@
-/* Copyright 1995-2015,2018
+/* Copyright 1995-2015,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -40,7 +40,6 @@
 #include "pairs.h"
 #include "ports.h"
 #include "print.h"
-#include "srcprop.h"
 #include "strings.h"
 #include "symbols.h"
 #include "threads.h"

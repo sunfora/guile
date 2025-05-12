@@ -1,6 +1,6 @@
 ;;; Wisp
 
-;; Copyright (C) 2013, 2017, 2018, 2020, 2024 Free Software Foundation, Inc.
+;; Copyright (C) 2013, 2017, 2018, 2020, 2024, 2025, 2025 Free Software Foundation, Inc.
 ;; Copyright (C) 2014--2023 Arne Babenhauserheide.
 ;; Copyright (C) 2023 Maxime Devos <maximedevos@telenet.be>
 
@@ -37,6 +37,7 @@
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-11); for let-values
   #:use-module (srfi srfi-9); for records
+  #:use-module (ice-9 source-properties)
   #:use-module (ice-9 rw); for write-string/partial
   #:use-module (ice-9 match))
 

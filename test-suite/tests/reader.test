@@ -20,6 +20,7 @@
 ;;;; Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
 (define-module (test-suite reader)
+  #:use-module (ice-9 source-properties)
   #:use-module (srfi srfi-1)
   #:use-module (test-suite lib)
   #:use-module (system syntax internal))
@@ -304,30 +305,18 @@
          (with-read-options '(keywords postfix)
            (lambda ()
              (read-string ":")))))
-  (pass-if "no positions"
-    (let ((sexp (with-read-options '()
-                  (lambda ()
-                    (read-string "(+ 1 2 3)")))))
-      (and (not (source-property sexp 'line))
-           (not (source-property sexp 'column)))))
   (pass-if "positions"
-    (let ((sexp (with-read-options '(positions)
-                  (lambda ()
-                    (read-string "(+ 1 2 3)")))))
+    (let ((sexp (read-string "(+ 1 2 3)")))
       (and (equal? (source-property sexp 'line) 0)
            (equal? (source-property sexp 'column) 0))))
   (pass-if "positions on quote"
-    (let ((sexp (with-read-options '(positions)
-                   (lambda ()
-                    (read-string "'abcde")))))
+    (let ((sexp (read-string "'abcde")))
       (and (equal? (source-property sexp 'line) 0)
            (equal? (source-property sexp 'column) 0))))
   (pass-if "position of SCSH block comment"
     ;; In Guile 2.0.0 the reader would not update the port's position
     ;; when reading an SCSH block comment.
-    (let ((sexp (with-read-options '(positions)
-                  (lambda ()
-                    (read-string "#!foo\nbar\nbaz\n!#\n(hello world)\n")))))
+    (let ((sexp (read-string "#!foo\nbar\nbaz\n!#\n(hello world)\n")))
       (= 4 (source-property sexp 'line))))
 
   (with-test-prefix "r6rs-hex-escapes"
