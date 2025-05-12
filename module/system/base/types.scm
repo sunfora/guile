@@ -454,14 +454,11 @@ using BACKEND."
            (make-pointer address))
           (((_ & #x7f = %tc7-keyword) symbol)
            (symbol->keyword (cell->object symbol backend)))
-          (((_ & #x7f = %tc7-syntax) expression wrap module)
-           (cond-expand
-             (guile-2.2
-              (make-syntax (cell->object expression backend)
-                           (cell->object wrap backend)
-                           (cell->object module backend)))
-             (else
-              (inferior-object 'syntax address))))
+          (((_ & #x7f = %tc7-syntax) expression wrap module source)
+           (make-syntax (cell->object expression backend)
+                        (cell->object wrap backend)
+                        (cell->object module backend)
+                        (cell->object source backend)))
           (((_ & #x7f = %tc7-vm-continuation))
            (inferior-object 'vm-continuation address))
           (((_ & #x7f = %tc7-weak-set))

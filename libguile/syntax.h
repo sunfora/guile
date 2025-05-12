@@ -1,7 +1,7 @@
 #ifndef SCM_SYNTAX_H
 #define SCM_SYNTAX_H
 
-/* Copyright 2017-2018,2021
+/* Copyright 2017-2018,2021,2025
     Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -28,7 +28,6 @@ SCM_INTERNAL SCM scm_syntax_expression (SCM obj);
 SCM_INTERNAL SCM scm_syntax_wrap (SCM obj);
 SCM_INTERNAL SCM scm_syntax_module (SCM obj);
 SCM_INTERNAL SCM scm_syntax_source (SCM obj);
-SCM_INTERNAL SCM scm_syntax_sourcev (SCM obj);
 
 SCM_INTERNAL void scm_i_syntax_print (SCM obj, SCM port,
                                       scm_print_state *pstate);

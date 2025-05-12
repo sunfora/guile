@@ -554,8 +554,7 @@ If returning early, return the return value of F."
                                             warning)
                                          type
                                          (or (syntax-source datum)
-                                             (syntax-source #'test)
-                                             '())
+                                             (syntax-source #'test))
                                          raw
                                          (syntax->datum clause)
                                          (syntax->datum whole-expr)))
@@ -688,8 +687,17 @@ If returning early, return the return value of F."
   (lambda (x)
     (syntax-case x ()
       ((_)
-       (with-syntax ((s (datum->syntax x (syntax-source x))))
-         #''s)))))
+       (cond
+        ((syntax-source x)
+         => (lambda (v)
+              (with-syntax ((f (vector-ref v 0))
+                            (l (vector-ref v 1))
+                            (c (vector-ref v 2)))
+                #''((filename . f)
+                    (line . l)
+                    (column . c)))))
+        (else
+         #'#f))))))
 
 ;; We provide this accessor out of convenience.  current-line and
 ;; current-column aren't so interesting, because they distort what they
@@ -700,8 +708,11 @@ If returning early, return the return value of F."
     "A macro that expands to the current filename: the filename that
 the (current-filename) form appears in.  Expands to #f if this
 information is unavailable."
-    (false-if-exception
-     (canonicalize-path (assq-ref (syntax-source x) 'filename)))))
+    (and=> (syntax-source x)
+           (lambda (v)
+             (and=> (vector-ref v 0)
+                    (lambda (filename)
+                      (false-if-exception (canonicalize-path filename))))))))
 
 (define-syntax-rule (define-once sym val)
   (define sym
@@ -3838,9 +3849,11 @@ but it fails to load."
                      ;; this hack is to work around a case in which
                      ;; port-filename returns a symbol (`socket') for
                      ;; sockets.
-                     (filename (let ((f (assq-ref (or (syntax-source x) '())
-                                                  'filename)))
-                                 (and (string? f) f))))
+                     (filename (and=> (syntax-source x)
+                                      (lambda (v)
+                                        (and=> (vector-ref v 0)
+                                               (lambda (f)
+                                                 (and (string? f) f)))))))
          #'(eval-when (expand load eval)
              (let ((m (define-module* '(name name* ...)
                         #:filename filename quoted-arg ...)))
@@ -4327,7 +4340,7 @@ when none is available, reading FILE-NAME with READER."
   (make-variable-transformer
    (lambda (x)
      (let* ((src (syntax-source x))
-            (file (and src (assq-ref src 'filename)))
+            (file (and src (vector-ref src 0)))
             (dir (and (string? file) (dirname file))))
        ;; A module that uses `load' is not declarative.
        (when (module-declarative? (current-module))
@@ -4665,8 +4678,7 @@ R7RS."
                      make-syntax
                      syntax-expression
                      syntax-wrap
-                     syntax-module
-                     syntax-sourcev)))
+                     syntax-module)))
 
 
 

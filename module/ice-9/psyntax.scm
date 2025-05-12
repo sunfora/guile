@@ -74,8 +74,7 @@
       (make-syntax (module-ref (current-module) 'make-syntax))
       (syntax-expression (module-ref (current-module) 'syntax-expression))
       (syntax-wrap (module-ref (current-module) 'syntax-wrap))
-      (syntax-module (module-ref (current-module) 'syntax-module))
-      (syntax-sourcev (module-ref (current-module) 'syntax-sourcev)))
+      (syntax-module (module-ref (current-module) 'syntax-module)))
 
   (define-syntax define-expansion-constructors
     (lambda (x)
@@ -304,7 +303,7 @@
   (define no-source #f)
 
   (define (source-annotation x)
-    (and (syntax? x) (syntax-sourcev x)))
+    (and (syntax? x) (syntax-source x)))
 
   (define-syntax-rule (arg-check pred? e who)
     (let ((x e))
@@ -889,7 +888,7 @@
     (make-syntax (syntax-expression x)
                  w
                  (or (syntax-module x) defmod)
-                 (syntax-sourcev x)))
+                 (syntax-source x)))
   (define (source-wrap x w s defmod)
     (cond
      ((and (null? (wrap-marks w))
@@ -2165,7 +2164,7 @@
                      (make-syntax '#{ $sc-ellipsis }#
                                   (syntax-wrap #'dots)
                                   (syntax-module #'dots)
-                                  (syntax-sourcev #'dots)))))
+                                  (syntax-source #'dots)))))
          (let ((ids (list id))
                (labels (list (gen-label)))
                (bindings (list (make-binding 'ellipsis (source-wrap #'dots w s mod)))))
@@ -2313,7 +2312,7 @@
               (syntax-wrap x)
               ;; hither the remodulation
               mod
-              (syntax-sourcev x)))
+              (syntax-source x)))
             ((vector? x)
              (let* ((n (vector-length x)) (v (make-vector n)))
                (do ((i 0 (1+ i)))
@@ -2603,7 +2602,7 @@
                    (props->sourcev source))
                   ((and (vector? source) (= 3 (vector-length source)))
                    source)
-                  (else (syntax-sourcev source)))))
+                  (else (syntax-source source)))))
 
   (define/override (syntax->datum x)
     ;; accepts any object, since syntax objects may consist partially
@@ -3057,7 +3056,7 @@
 (define call-with-include-port
   (let ((syntax-dirname (lambda (stx)
                           (define src (syntax-source stx))
-                          (define filename (and src (assq-ref src 'filename)))
+                          (define filename (and src (vector-ref src 0)))
                           (and (string? filename)
                                (dirname filename)))))
     (lambda* (filename proc #:key (dirname (syntax-dirname filename)))

@@ -582,7 +582,7 @@ N-byte unit."
 
   ;; A list of (pos . source) pairs, indicating source information.  POS
   ;; is relative to the beginning of the text section, and SOURCE is in
-  ;; the same format that syntax-sourcev returns.
+  ;; the same format that syntax-source returns.
   ;;
   (sources asm-sources set-asm-sources!)
 
@@ -1301,7 +1301,7 @@ table, its existing label is used directly."
       (patch! 1 (syntax-expression obj))
       (patch! 2 (syntax-wrap obj))
       (patch! 3 (syntax-module obj))
-      (patch! 4 (syntax-sourcev obj)))
+      (patch! 4 (syntax-source obj)))
      ((stringbuf? obj))
      ((static-procedure? obj)
       ;; Special case, as we can't load the procedure's code using
@@ -1862,7 +1862,6 @@ should be .data or .rodata), and return the resulting linker object.
   (define stringbuf-wide-flag #x400)
 
   (define tc7-syntax #x3d)
-  (define syntax-has-source-flag #x100)
 
   (define tc7-program #x45)
 
@@ -2011,11 +2010,10 @@ should be .data or .rodata), and return the resulting linker object.
         (write-placeholder asm buf pos))
 
        ((syntax? obj)
-        (let ((tag (logior tc7-syntax syntax-has-source-flag)))
-          (case word-size
-            ((4) (bytevector-u32-set! buf pos tag endianness))
-            ((8) (bytevector-u64-set! buf pos tag endianness))
-            (else (error "bad word size"))))
+        (case word-size
+          ((4) (bytevector-u32-set! buf pos tc7-syntax endianness))
+          ((8) (bytevector-u64-set! buf pos tc7-syntax endianness))
+          (else (error "bad word size")))
         (write-constant-reference buf (+ pos (* 1 word-size))
                                   (syntax-expression obj))
         (write-constant-reference buf (+ pos (* 2 word-size))
@@ -2023,7 +2021,7 @@ should be .data or .rodata), and return the resulting linker object.
         (write-constant-reference buf (+ pos (* 3 word-size))
                                   (syntax-module obj))
         (write-constant-reference buf (+ pos (* 4 word-size))
-                                  (syntax-sourcev obj)))
+                                  (syntax-source obj)))
 
        ((number? obj)
         (write-placeholder asm buf pos))

@@ -628,8 +628,8 @@ the @var{cleanup-form}.  The latter shall be executed even if one of a
   "Extract properties of syntax @var{form} and return them as a alist with
 keys compatible with Guile's SRFI-64 implementation."
   (let* ((source (syntax-source form))
-         (file (and=> source (cut assq-ref <> 'filename)))
-         (line (and=> source (cut assq-ref <> 'line)))
+         (file (and source (vector-ref source 0)))
+         (line (and source (vector-ref source 1)))
          ;; I do not care about column.  Tests are not nested enough.
          (file-alist (if file
                          `((source-file . ,file))

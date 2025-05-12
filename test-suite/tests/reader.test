@@ -1,6 +1,6 @@
 ;;;; reader.test --- Reader test.    -*- coding: iso-8859-1; mode: scheme -*-
 ;;;;
-;;;; Copyright (C) 1999, 2001-2003, 2007-2011, 2013-2015, 2020-2022
+;;;; Copyright (C) 1999, 2001-2003, 2007-2011, 2013-2015, 2020-2022, 2025
 ;;;;   Free Software Foundation, Inc.
 ;;;;
 ;;;; Jim Blandy <jimb@red-bean.com>
@@ -558,7 +558,7 @@
                          read-syntax)))
 
   (pass-if-equal "syntax-source"
-      '((filename . "sample.scm") (line . 2) (column . 3))
+      #("sample.scm" 2 3)
     (syntax-source
      (call-with-input-string "\
 ;; first line
