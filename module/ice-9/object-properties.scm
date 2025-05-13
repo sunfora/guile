@@ -45,17 +45,18 @@
   ;; Weak tables are thread-safe.
   (let ((prop (make-weak-key-hash-table)))
     (make-procedure-with-setter
-     (lambda (obj) (hashq-ref prop obj))
-     (lambda (obj val) (hashq-set! prop obj val)))))
+     (lambda (obj) (weak-key-hash-table-ref prop obj))
+     (lambda (obj val) (weak-key-hash-table-set! prop obj val)))))
 
 ;; FIXME: Deprecate these global properties.
 (define global-properties (make-weak-key-hash-table))
 
 (define (object-properties obj)
-  (hashq-ref global-properties obj '()))
+  (weak-key-hash-table-ref global-properties obj
+                           #:default (lambda (k) '())))
 
 (define (set-object-properties! obj props)
-  (hashq-set! global-properties obj props))
+  (weak-key-hash-table-set! global-properties obj props))
 
 (define (object-property obj key)
   (assq-ref (object-properties obj) key))

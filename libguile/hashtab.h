@@ -1,7 +1,7 @@
 #ifndef SCM_HASHTAB_H
 #define SCM_HASHTAB_H
 
-/* Copyright 1995-1996,1999-2001,2003-2004,2006,2008-2009,2011,2018
+/* Copyright 1995-1996,1999-2001,2003-2004,2006,2008-2009,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -136,5 +136,14 @@ SCM_API SCM scm_hash_map_to_list (SCM proc, SCM hash);
 SCM_API SCM scm_hash_count (SCM hash, SCM pred);
 SCM_INTERNAL void scm_i_hashtable_print (SCM exp, SCM port, scm_print_state *pstate);
 SCM_INTERNAL void scm_init_hashtab (void);
+
+#if (SCM_ENABLE_DEPRECATED == 1)
+SCM_DEPRECATED SCM scm_make_weak_key_hash_table (SCM k);
+SCM_DEPRECATED SCM scm_make_weak_value_hash_table (SCM k);
+SCM_DEPRECATED SCM scm_make_doubly_weak_hash_table (SCM k);
+SCM_DEPRECATED SCM scm_weak_key_hash_table_p (SCM h);
+SCM_DEPRECATED SCM scm_weak_value_hash_table_p (SCM h);
+SCM_DEPRECATED SCM scm_doubly_weak_hash_table_p (SCM h);
+#endif
 
 #endif  /* SCM_HASHTAB_H */

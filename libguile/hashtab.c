@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998-2001,2003-2004,2006,2008-2013,2018
+/* Copyright 1995-1996,1998-2001,2003-2004,2006,2008-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -30,19 +30,437 @@
 #include "alist.h"
 #include "bdw-gc.h"
 #include "boolean.h"
+#include "deprecation.h"
 #include "eq.h"
 #include "eval.h"
 #include "gsubr.h"
 #include "hash.h"
 #include "list.h"
+#include "modules.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
 #include "procs.h"
+#include "threads.h"
+#include "variable.h"
 #include "vectors.h"
-#include "weak-table.h"
 
 #include "hashtab.h"
+
+
+
+
+#if (SCM_ENABLE_DEPRECATED == 1)
+
+/* In versions 3.0 and prior, the hash table interface could also access
+   weak tables.  This is now deprecated.  */
+
+static SCM make_weak_key_hash_table_var;
+static SCM weak_key_hash_table_p_var;
+static SCM weak_key_hash_table_ref_var;
+static SCM weak_key_hash_table_set_x_var;
+static SCM weak_key_hash_table_remove_x_var;
+static SCM weak_key_hash_table_clear_x_var;
+static SCM weak_key_hash_table_fold_var;
+static SCM weak_key_hash_table_for_each_var;
+static SCM weak_key_hash_table_map_to_list_var;
+
+static SCM make_weak_value_hash_table_var;
+static SCM weak_value_hash_table_p_var;
+static SCM weak_value_hash_table_ref_var;
+static SCM weak_value_hash_table_set_x_var;
+static SCM weak_value_hash_table_remove_x_var;
+static SCM weak_value_hash_table_clear_x_var;
+static SCM weak_value_hash_table_fold_var;
+static SCM weak_value_hash_table_for_each_var;
+static SCM weak_value_hash_table_map_to_list_var;
+
+static SCM make_doubly_weak_hash_table_var;
+static SCM doubly_weak_hash_table_p_var;
+static SCM doubly_weak_hash_table_ref_var;
+static SCM doubly_weak_hash_table_set_x_var;
+static SCM doubly_weak_hash_table_remove_x_var;
+static SCM doubly_weak_hash_table_clear_x_var;
+static SCM doubly_weak_hash_table_fold_var;
+static SCM doubly_weak_hash_table_for_each_var;
+static SCM doubly_weak_hash_table_map_to_list_var;
+
+static void
+init_weak_hash_table_constructor_vars (void)
+{
+  make_weak_key_hash_table_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "make-weak-key-hash-table");
+  make_weak_value_hash_table_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "make-weak-value-hash-table");
+  make_doubly_weak_hash_table_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "make-doubly-weak-hash-table");
+}
+
+static void
+init_weak_hash_table_predicate_vars (void)
+{
+  weak_key_hash_table_p_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table?");
+  weak_value_hash_table_p_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table?");
+  doubly_weak_hash_table_p_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table?");
+}
+
+static void
+init_weak_hash_table_accessor_vars (void)
+{
+  weak_key_hash_table_ref_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-ref");
+  weak_key_hash_table_set_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-set!");
+  weak_key_hash_table_remove_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-remove!");
+  weak_key_hash_table_clear_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-clear!");
+
+  weak_value_hash_table_ref_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-ref");
+  weak_value_hash_table_set_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-set!");
+  weak_value_hash_table_remove_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-remove!");
+  weak_value_hash_table_clear_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-clear!");
+
+  doubly_weak_hash_table_ref_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-ref");
+  doubly_weak_hash_table_set_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-set!");
+  doubly_weak_hash_table_remove_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-remove!");
+  doubly_weak_hash_table_clear_x_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-clear!");
+}
+
+static void
+init_weak_hash_table_iteration_vars (void)
+{
+  weak_key_hash_table_fold_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-fold");
+  weak_key_hash_table_for_each_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-for-each");
+  weak_key_hash_table_map_to_list_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-key-hash-table-map->list");
+
+  weak_value_hash_table_fold_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-fold");
+  weak_value_hash_table_for_each_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-for-each");
+  weak_value_hash_table_map_to_list_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "weak-value-hash-table-map->list");
+
+  doubly_weak_hash_table_fold_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-fold");
+  doubly_weak_hash_table_for_each_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-for-each");
+  doubly_weak_hash_table_map_to_list_var =
+    scm_c_public_lookup ("ice-9 weak-tables", "doubly-weak-hash-table-map->list");
+}
+
+static void
+init_weak_table_constructors (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Creating weak hash tables from C is deprecated.  Invoke "
+     "make-weak-key-hash-table, etc. from (ice-9 weak-tables) instead.");
+  scm_i_pthread_once (&once, init_weak_hash_table_constructor_vars);
+}
+
+static void
+init_weak_table_predicates (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_i_pthread_once (&once, init_weak_hash_table_predicate_vars);
+}
+
+static void
+init_weak_table_accessors (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Accessing weak hash tables via hashq-ref, hashq-set!, and so on is "
+     "deprecated.  Invoke the weak-table-specific procedures from (ice-9 "
+     "weak-tables) instead.");
+  scm_i_pthread_once (&once, init_weak_hash_table_accessor_vars);
+}
+
+static void
+init_weak_table_iterators (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Iterating weak hash tables via hash-fold, hash-for-each, and so on is "
+     "deprecated.  Invoke the weak-table-specific procedures from (ice-9 "
+     "weak-tables) instead.");
+  scm_i_pthread_once (&once, init_weak_hash_table_iteration_vars);
+}
+
+static int
+is_weak_key_hash_table (SCM x)
+{
+  init_weak_table_predicates ();
+  return scm_is_true
+    (scm_call_1 (scm_variable_ref (weak_key_hash_table_p_var), x));
+}
+
+static int
+is_weak_value_hash_table (SCM x)
+{
+  init_weak_table_predicates ();
+  return scm_is_true
+    (scm_call_1 (scm_variable_ref (weak_value_hash_table_p_var), x));
+}
+
+static int
+is_doubly_weak_hash_table (SCM x)
+{
+  init_weak_table_predicates ();
+  return scm_is_true
+    (scm_call_1 (scm_variable_ref (doubly_weak_hash_table_p_var), x));
+}
+
+static SCM
+weak_key_hash_table_ref (SCM table, SCM key, SCM dflt)
+{
+  init_weak_table_accessors ();
+  // FIXME: #:default-value
+  SCM ret = scm_call_2 (scm_variable_ref (weak_key_hash_table_ref_var),
+                        table, key);
+  return scm_is_false (ret) ? dflt : ret;
+}
+
+static SCM
+weak_key_hash_table_set_x (SCM table, SCM key, SCM value)
+{
+  init_weak_table_accessors ();
+  scm_call_3 (scm_variable_ref (weak_key_hash_table_set_x_var),
+              table, key, value);
+  return value;
+}
+
+static SCM
+weak_key_hash_table_remove_x (SCM table, SCM key)
+{
+  init_weak_table_accessors ();
+  scm_call_2 (scm_variable_ref (weak_key_hash_table_remove_x_var),
+              table, key);
+  return SCM_BOOL_F;
+}
+
+static SCM
+weak_key_hash_table_clear_x (SCM table)
+{
+  init_weak_table_accessors ();
+  scm_call_1 (scm_variable_ref (weak_key_hash_table_clear_x_var), table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+weak_key_hash_table_fold (SCM proc, SCM init, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_3 (scm_variable_ref (weak_key_hash_table_fold_var),
+                     proc, init, table);
+}
+
+static SCM
+weak_key_hash_table_for_each (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  scm_call_2 (scm_variable_ref (weak_key_hash_table_for_each_var),
+              proc, table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+weak_key_hash_table_map_to_list (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_2 (scm_variable_ref (weak_key_hash_table_map_to_list_var),
+                     proc, table);
+}
+
+static SCM
+weak_value_hash_table_ref (SCM table, SCM key, SCM dflt)
+{
+  init_weak_table_accessors ();
+  // FIXME: #:default-value
+  SCM ret = scm_call_2 (scm_variable_ref (weak_value_hash_table_ref_var),
+                        table, key);
+  return scm_is_false (ret) ? dflt : ret;
+}
+
+static SCM
+weak_value_hash_table_set_x (SCM table, SCM key, SCM value)
+{
+  init_weak_table_accessors ();
+  scm_call_3 (scm_variable_ref (weak_value_hash_table_set_x_var),
+              table, key, value);
+  return value;
+}
+
+static SCM
+weak_value_hash_table_remove_x (SCM table, SCM key)
+{
+  init_weak_table_accessors ();
+  scm_call_2 (scm_variable_ref (weak_value_hash_table_remove_x_var),
+              table, key);
+  return SCM_BOOL_F;
+}
+
+static SCM
+weak_value_hash_table_clear_x (SCM table)
+{
+  init_weak_table_accessors ();
+  scm_call_1 (scm_variable_ref (weak_value_hash_table_clear_x_var), table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+weak_value_hash_table_fold (SCM proc, SCM init, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_3 (scm_variable_ref (weak_value_hash_table_fold_var),
+                     proc, init, table);
+}
+
+static SCM
+weak_value_hash_table_for_each (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  scm_call_2 (scm_variable_ref (weak_value_hash_table_for_each_var),
+              proc, table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+weak_value_hash_table_map_to_list (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_2 (scm_variable_ref (weak_value_hash_table_map_to_list_var),
+                     proc, table);
+}
+
+static SCM
+doubly_weak_hash_table_ref (SCM table, SCM key, SCM dflt)
+{
+  init_weak_table_accessors ();
+  // FIXME: #:default-value
+  SCM ret = scm_call_2 (scm_variable_ref (doubly_weak_hash_table_ref_var),
+                        table, key);
+  return scm_is_false (ret) ? dflt : ret;
+}
+
+static SCM
+doubly_weak_hash_table_set_x (SCM table, SCM key, SCM value)
+{
+  init_weak_table_accessors ();
+  scm_call_3 (scm_variable_ref (doubly_weak_hash_table_set_x_var),
+              table, key, value);
+  return value;
+}
+
+static SCM
+doubly_weak_hash_table_remove_x (SCM table, SCM key)
+{
+  init_weak_table_accessors ();
+  scm_call_2 (scm_variable_ref (doubly_weak_hash_table_remove_x_var),
+              table, key);
+  return SCM_BOOL_F;
+}
+
+static SCM
+doubly_weak_hash_table_clear_x (SCM table)
+{
+  init_weak_table_accessors ();
+  scm_call_1 (scm_variable_ref (doubly_weak_hash_table_clear_x_var), table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+doubly_weak_hash_table_fold (SCM proc, SCM init, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_3 (scm_variable_ref (doubly_weak_hash_table_fold_var),
+                     proc, init, table);
+}
+
+static SCM
+doubly_weak_hash_table_for_each (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  scm_call_2 (scm_variable_ref (doubly_weak_hash_table_for_each_var),
+              proc, table);
+  return SCM_UNSPECIFIED;
+}
+
+static SCM
+doubly_weak_hash_table_map_to_list (SCM proc, SCM table)
+{
+  init_weak_table_iterators ();
+  return scm_call_2 (scm_variable_ref (doubly_weak_hash_table_map_to_list_var),
+                     proc, table);
+}
+
+SCM
+scm_make_weak_key_hash_table (SCM unused)
+{
+  init_weak_table_constructors ();
+  return scm_call_0 (scm_variable_ref (make_weak_key_hash_table_var));
+}
+
+SCM
+scm_make_weak_value_hash_table (SCM unused)
+{
+  init_weak_table_constructors ();
+  return scm_call_0 (scm_variable_ref (make_weak_value_hash_table_var));
+}
+
+SCM
+scm_make_doubly_weak_hash_table (SCM unused)
+{
+  init_weak_table_constructors ();
+  return scm_call_0 (scm_variable_ref (make_doubly_weak_hash_table_var));
+}
+
+SCM
+scm_weak_key_hash_table_p (SCM x)
+{
+  init_weak_table_predicates ();
+  scm_c_issue_deprecation_warning
+    ("scm_weak_key_hash_table_p is deprecated.  Use weak-key-hash-table? "
+     "from (ice-9 weak-tables) instead.");
+  return scm_from_bool (is_weak_key_hash_table (x));
+}
+
+SCM
+scm_weak_value_hash_table_p (SCM x)
+{
+  init_weak_table_predicates ();
+  scm_c_issue_deprecation_warning
+    ("scm_weak_value_hash_table_p is deprecated.  Use weak-value-hash-table? "
+     "from (ice-9 weak-tables) instead.");
+  return scm_from_bool (is_weak_value_hash_table (x));
+}
+
+SCM
+scm_doubly_weak_hash_table_p (SCM x)
+{
+  init_weak_table_predicates ();
+  scm_c_issue_deprecation_warning
+    ("scm_doubly_weak_hash_table_p is deprecated.  Use doubly-weak-hash-table? "
+     "from (ice-9 weak-tables) instead.");
+  return scm_from_bool (is_doubly_weak_hash_table (x));
+}
+
+#endif // SCM_ENABLE_DEPRECATED == 1
 
 
 
@@ -199,14 +617,18 @@ SCM_DEFINE (scm_make_hash_table, "make-hash-table", 0, 1, 0,
 }
 #undef FUNC_NAME
 
-#define SCM_WEAK_TABLE_P(x) (scm_is_true (scm_weak_table_p (x)))
-
 SCM_DEFINE (scm_hash_table_p, "hash-table?", 1, 0, 0, 
             (SCM obj),
-	    "Return @code{#t} if @var{obj} is an abstract hash table object.")
+	    "Return @code{#t} if @var{obj} is an hash table.")
 #define FUNC_NAME s_scm_hash_table_p
 {
-  return scm_from_bool (SCM_HASHTABLE_P (obj) || SCM_WEAK_TABLE_P (obj));
+  return scm_from_bool (SCM_HASHTABLE_P (obj)
+#if (SCM_ENABLE_DEPRECATED == 1)
+                        || is_weak_key_hash_table (obj)
+                        || is_weak_value_hash_table (obj)
+                        || is_doubly_weak_hash_table (obj)
+#endif
+                        );
 }
 #undef FUNC_NAME
 
@@ -361,11 +783,17 @@ SCM_DEFINE (scm_hash_clear_x, "hash-clear!", 1, 0, 0,
 	    "Remove all items from @var{table} (without triggering a resize).")
 #define FUNC_NAME s_scm_hash_clear_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_weak_table_clear_x (table);
-      return SCM_UNSPECIFIED;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_clear_x (table);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_clear_x (table);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_clear_x (table);
     }
+#endif
 
   SCM_VALIDATE_HASHTABLE (SCM_ARG1, table);
 
@@ -420,8 +848,17 @@ SCM_DEFINE (scm_hashq_ref, "hashq-ref", 2, 1, 0,
   if (SCM_UNBNDP (dflt))
     dflt = SCM_BOOL_F;
 
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_weak_table_refq (table, key, dflt);
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
+    {
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_ref (table, key, dflt);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_ref (table, key, dflt);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_ref (table, key, dflt);
+    }
+#endif
 
   return scm_hash_fn_ref (table, key, dflt,
 			  (scm_t_hash_fn) scm_ihashq,
@@ -438,11 +875,17 @@ SCM_DEFINE (scm_hashq_set_x, "hashq-set!", 3, 0, 0,
 	    "store @var{val} there. Uses @code{eq?} for equality testing.")
 #define FUNC_NAME s_scm_hashq_set_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_weak_table_putq_x (table, key, val);
-      return val;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_set_x (table, key, val);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_set_x (table, key, val);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_set_x (table, key, val);
     }
+#endif
 
   return scm_hash_fn_set_x (table, key, val,
 			    (scm_t_hash_fn) scm_ihashq,
@@ -459,15 +902,17 @@ SCM_DEFINE (scm_hashq_remove_x, "hashq-remove!", 2, 0, 0,
 	    "@var{table}.  Uses @code{eq?} for equality tests.")
 #define FUNC_NAME s_scm_hashq_remove_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_weak_table_remq_x (table, key);
-      /* This return value is for historical compatibility with
-         hash-remove!, which returns either the "handle" corresponding
-         to the entry, or #f.  Since weak tables don't have handles, we
-         have to return #f.  */
-      return SCM_BOOL_F;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_remove_x (table, key);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_remove_x (table, key);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_remove_x (table, key);
     }
+#endif
 
   return scm_hash_fn_remove_x (table, key,
 			       (scm_t_hash_fn) scm_ihashq,
@@ -510,12 +955,6 @@ SCM_DEFINE (scm_hashv_create_handle_x, "hashv-create-handle!", 3, 0, 0,
 #undef FUNC_NAME
 
 
-static int
-assv_predicate (SCM k, SCM v, void *closure)
-{
-  return scm_is_true (scm_eqv_p (k, SCM_PACK_POINTER (closure)));
-}
-
 SCM_DEFINE (scm_hashv_ref, "hashv-ref", 2, 1, 0,
             (SCM table, SCM key, SCM dflt),
 	    "Look up @var{key} in the hash table @var{table}, and return the\n"
@@ -527,10 +966,17 @@ SCM_DEFINE (scm_hashv_ref, "hashv-ref", 2, 1, 0,
   if (SCM_UNBNDP (dflt))
     dflt = SCM_BOOL_F;
 
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_c_weak_table_ref (table, scm_ihashv (key, -1),
-                                 assv_predicate,
-                                 (void *) SCM_UNPACK (key), dflt);
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
+    {
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_ref (table, key, dflt);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_ref (table, key, dflt);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_ref (table, key, dflt);
+    }
+#endif
 
   return scm_hash_fn_ref (table, key, dflt,
 			  (scm_t_hash_fn) scm_ihashv,
@@ -547,13 +993,17 @@ SCM_DEFINE (scm_hashv_set_x, "hashv-set!", 3, 0, 0,
 	    "store @var{value} there. Uses @code{eqv?} for equality testing.")
 #define FUNC_NAME s_scm_hashv_set_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_c_weak_table_put_x (table, scm_ihashv (key, -1),
-                              assv_predicate, (void *) SCM_UNPACK (key),
-                              key, val);
-      return val;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_set_x (table, key, val);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_set_x (table, key, val);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_set_x (table, key, val);
     }
+#endif
 
   return scm_hash_fn_set_x (table, key, val,
 			    (scm_t_hash_fn) scm_ihashv,
@@ -569,13 +1019,17 @@ SCM_DEFINE (scm_hashv_remove_x, "hashv-remove!", 2, 0, 0,
 	    "@var{table}.  Uses @code{eqv?} for equality tests.")
 #define FUNC_NAME s_scm_hashv_remove_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_c_weak_table_remove_x (table, scm_ihashv (key, -1),
-                                 assv_predicate, (void *) SCM_UNPACK (key));
-      /* See note in hashq-remove!.  */
-      return SCM_BOOL_F;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_remove_x (table, key);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_remove_x (table, key);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_remove_x (table, key);
     }
+#endif
 
   return scm_hash_fn_remove_x (table, key,
 			       (scm_t_hash_fn) scm_ihashv,
@@ -617,12 +1071,6 @@ SCM_DEFINE (scm_hash_create_handle_x, "hash-create-handle!", 3, 0, 0,
 #undef FUNC_NAME
 
 
-static int
-assoc_predicate (SCM k, SCM v, void *closure)
-{
-  return scm_is_true (scm_equal_p (k, SCM_PACK_POINTER (closure)));
-}
-
 SCM_DEFINE (scm_hash_ref, "hash-ref", 2, 1, 0,
             (SCM table, SCM key, SCM dflt),
 	    "Look up @var{key} in the hash table @var{table}, and return the\n"
@@ -634,10 +1082,17 @@ SCM_DEFINE (scm_hash_ref, "hash-ref", 2, 1, 0,
   if (SCM_UNBNDP (dflt))
     dflt = SCM_BOOL_F;
 
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_c_weak_table_ref (table, scm_ihash (key, -1),
-                                 assoc_predicate,
-                                 (void *) SCM_UNPACK (key), dflt);
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
+    {
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_ref (table, key, dflt);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_ref (table, key, dflt);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_ref (table, key, dflt);
+    }
+#endif
 
   return scm_hash_fn_ref (table, key, dflt,
 			  (scm_t_hash_fn) scm_ihash,
@@ -655,13 +1110,17 @@ SCM_DEFINE (scm_hash_set_x, "hash-set!", 3, 0, 0,
 	    "testing.")
 #define FUNC_NAME s_scm_hash_set_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_c_weak_table_put_x (table, scm_ihash (key, -1),
-                              assoc_predicate, (void *) SCM_UNPACK (key),
-                              key, val);
-      return val;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_set_x (table, key, val);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_set_x (table, key, val);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_set_x (table, key, val);
     }
+#endif
 
   return scm_hash_fn_set_x (table, key, val,
 			    (scm_t_hash_fn) scm_ihash,
@@ -678,13 +1137,17 @@ SCM_DEFINE (scm_hash_remove_x, "hash-remove!", 2, 0, 0,
 	    "@var{table}.  Uses @code{equal?} for equality tests.")
 #define FUNC_NAME s_scm_hash_remove_x
 {
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_c_weak_table_remove_x (table, scm_ihash (key, -1),
-                                 assoc_predicate, (void *) SCM_UNPACK (key));
-      /* See note in hashq-remove!.  */
-      return SCM_BOOL_F;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_remove_x (table, key);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_remove_x (table, key);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_remove_x (table, key);
     }
+#endif
 
   return scm_hash_fn_remove_x (table, key,
 			       (scm_t_hash_fn) scm_ihash,
@@ -718,21 +1181,6 @@ scm_sloppy_assx (SCM obj, SCM alist, void *arg)
   scm_t_ihashx_closure *closure = (scm_t_ihashx_closure *) arg;
   return scm_call_2 (closure->assoc, obj, alist);
 }
-
-static int
-assx_predicate (SCM k, SCM v, void *closure)
-{
-  scm_t_ihashx_closure *c = (scm_t_ihashx_closure *) closure;
-
-  /* FIXME: The hashx interface is crazy.  Hash tables have nothing to
-     do with alists in principle.  Instead of getting an assoc proc,
-     hashx functions should use an equality predicate.  Perhaps we can
-     change this before 2.2, but until then, add a terrible, terrible
-     hack.  */
-
-  return scm_is_true (scm_call_2 (c->assoc, c->key, scm_acons (k, v, SCM_EOL)));
-}
-
 
 SCM_DEFINE (scm_hashx_get_handle, "hashx-get-handle", 4, 0, 0, 
             (SCM hash, SCM assoc, SCM table, SCM key),
@@ -797,12 +1245,17 @@ SCM_DEFINE (scm_hashx_ref, "hashx-ref", 4, 1, 0,
   closure.assoc = assoc;
   closure.key = key;
 
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      unsigned long h = scm_to_ulong (scm_call_2 (hash, key,
-                                                  scm_from_ulong (-1)));
-      return scm_c_weak_table_ref (table, h, assx_predicate, &closure, dflt);
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_ref (table, key, dflt);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_ref (table, key, dflt);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_ref (table, key, dflt);
     }
+#endif
 
   return scm_hash_fn_ref (table, key, dflt, scm_ihashx, scm_sloppy_assx,
 			  (void *)&closure);
@@ -830,13 +1283,17 @@ SCM_DEFINE (scm_hashx_set_x, "hashx-set!", 5, 0, 0,
   closure.assoc = assoc;
   closure.key = key;
 
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      unsigned long h = scm_to_ulong (scm_call_2 (hash, key,
-                                                  scm_from_ulong (-1)));
-      scm_c_weak_table_put_x (table, h, assx_predicate, &closure, key, val);
-      return val;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_set_x (table, key, val);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_set_x (table, key, val);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_set_x (table, key, val);
     }
+#endif
 
   return scm_hash_fn_set_x (table, key, val, scm_ihashx, scm_sloppy_assx,
 			    (void *)&closure);
@@ -861,14 +1318,17 @@ SCM_DEFINE (scm_hashx_remove_x, "hashx-remove!", 4, 0, 0,
   closure.assoc = assoc;
   closure.key = obj;
 
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      unsigned long h = scm_to_ulong (scm_call_2 (hash, obj,
-                                                  scm_from_ulong (-1)));
-      scm_c_weak_table_remove_x (table, h, assx_predicate, &closure);
-      /* See note in hashq-remove!.  */
-      return SCM_BOOL_F;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_remove_x (table, obj);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_remove_x (table, obj);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_remove_x (table, obj);
     }
+#endif
 
   return scm_hash_fn_remove_x (table, obj, scm_ihashx, scm_sloppy_assx,
                                (void *) &closure);
@@ -891,8 +1351,17 @@ SCM_DEFINE (scm_hash_fold, "hash-fold", 3, 0, 0,
 {
   SCM_VALIDATE_PROC (1, proc);
 
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_weak_table_fold (proc, init, table);
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
+    {
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_fold (proc, init, table);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_fold (proc, init, table);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_fold (proc, init, table);
+    }
+#endif
 
   SCM_VALIDATE_HASHTABLE (3, table);
   return scm_internal_hash_fold ((scm_t_hash_fold_fn) scm_call_3,
@@ -916,11 +1385,17 @@ SCM_DEFINE (scm_hash_for_each, "hash-for-each", 2, 0, 0,
 {
   SCM_VALIDATE_PROC (1, proc);
 
-  if (SCM_WEAK_TABLE_P (table))
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
     {
-      scm_weak_table_for_each (proc, table);
-      return SCM_UNSPECIFIED;
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_for_each (proc, table);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_for_each (proc, table);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_for_each (proc, table);
     }
+#endif
 
   SCM_VALIDATE_HASHTABLE (2, table);
   
@@ -963,8 +1438,17 @@ SCM_DEFINE (scm_hash_map_to_list, "hash-map->list", 2, 0, 0,
 {
   SCM_VALIDATE_PROC (1, proc);
 
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_weak_table_map_to_list (proc, table);
+#if (SCM_ENABLE_DEPRECATED == 1)
+  if (!SCM_HASHTABLE_P (table))
+    {
+      if (is_weak_key_hash_table (table))
+        return weak_key_hash_table_map_to_list (proc, table);
+      if (is_weak_value_hash_table (table))
+        return weak_value_hash_table_map_to_list (proc, table);
+      if (is_doubly_weak_hash_table (table))
+        return doubly_weak_hash_table_map_to_list (proc, table);
+    }
+#endif
 
   SCM_VALIDATE_HASHTABLE (2, table);
   return scm_internal_hash_fold (map_proc,
@@ -1011,9 +1495,6 @@ scm_internal_hash_fold (scm_t_hash_fold_fn fn, void *closure,
   long i, n;
   SCM buckets, result = init;
   
-  if (SCM_WEAK_TABLE_P (table))
-    return scm_c_weak_table_fold (fn, closure, init, table);
-
   SCM_VALIDATE_HASHTABLE (0, table);
   buckets = SCM_HASHTABLE_VECTOR (table);
   

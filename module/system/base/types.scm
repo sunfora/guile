@@ -463,8 +463,6 @@ using BACKEND."
            (inferior-object 'vm-continuation address))
           (((_ & #x7f = %tc7-weak-set))
            (inferior-object 'weak-set address))
-          (((_ & #x7f = %tc7-weak-table))
-           (inferior-object 'weak-table address))
           (((_ & #x7f = %tc7-array))
            (inferior-object 'array address))
           (((_ & #x7f = %tc7-bitvector))

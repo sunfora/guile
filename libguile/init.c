@@ -146,7 +146,6 @@
 #include "version.h"
 #include "vm.h"
 #include "weak-set.h"
-#include "weak-table.h"
 
 #include "init.h"
 
@@ -354,8 +353,7 @@ scm_i_init_guile (struct gc_stack_addr base)
 
   struct gc_mutator *mut = scm_storage_prehistory (base);
   scm_threads_prehistory (mut, base);  /* requires storage_prehistory */
-  scm_weak_table_prehistory ();        /* requires storage_prehistory */
-  scm_symbols_prehistory ();      /* requires weak_table_prehistory */
+  scm_symbols_prehistory ();
   scm_modules_prehistory ();
   scm_init_array_handle ();
   scm_bootstrap_bytevectors ();   /* Requires array-handle */

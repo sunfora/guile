@@ -237,8 +237,7 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	version.c				\
 	vm.c					\
 	vports.c				\
-	weak-set.c				\
-	weak-table.c
+	weak-set.c
 
 if ENABLE_JIT
 libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES += $(lightening_c_files)
@@ -347,8 +346,7 @@ DOT_X_FILES =					\
 	vectors.x				\
 	version.x				\
 	vm.x					\
-	weak-set.x				\
-	weak-table.x
+	weak-set.x
 
 EXTRA_DOT_X_FILES = @EXTRA_DOT_X_FILES@
 
@@ -445,8 +443,7 @@ DOT_DOC_FILES = 				\
 	vectors.doc				\
 	version.doc				\
 	vports.doc				\
-	weak-set.doc				\
-	weak-table.doc
+	weak-set.doc
 
 EXTRA_DOT_DOC_FILES = @EXTRA_DOT_DOC_FILES@
 
@@ -706,8 +703,7 @@ modinclude_HEADERS =				\
 	vm-expand.h				\
 	vm.h					\
 	vports.h				\
-	weak-set.h				\
-	weak-table.h
+	weak-set.h
 
 nodist_modinclude_HEADERS = version.h scmconfig.h
 

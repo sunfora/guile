@@ -184,10 +184,11 @@ object (absolute point in time), or #f."
           (thunk)))
       (lambda ()
         (let ((thread (current-thread)))
-          (hash-for-each (lambda (mutex _)
-                           (when (eq? (mutex-owner mutex) thread)
-                             (abandon-mutex! mutex)))
-                         mutexes))))))
+          (weak-key-hash-table-for-each
+           (lambda (mutex _)
+             (when (eq? (mutex-owner mutex) thread)
+               (abandon-mutex! mutex)))
+           mutexes))))))
 
 (define* (make-thread thunk #:optional name)
   (let* ((sm (make-mutex 'start-mutex))
@@ -291,7 +292,7 @@ object (absolute point in time), or #f."
 (define* (mutex-lock! mutex #:optional timeout (thread (current-thread)))
   (let ((mutexes (thread-mutexes)))
     (when mutexes
-      (hashq-set! mutexes mutex #t)))
+      (weak-key-hash-table-set! mutexes mutex #t)))
   (cond
    ((threads:lock-mutex (mutex-prim mutex)
                         (timeout->absolute-time timeout))

@@ -19,6 +19,7 @@
 
 
 (define-module  (ice-9 poe)
+  #:use-module (ice-9 match)
   #:use-module (ice-9 weak-tables)
   #:export (pure-funcq perfect-funcq))
 
@@ -53,17 +54,13 @@
       (set! ring (cdr ring))
       next)))
 
-(define funcq-memo (make-weak-key-hash-table 523)) ; !!! randomly selected values
-(define funcq-buffer (make-gc-buffer 256))
-
 (define (funcq-hash arg-list n)
-  (let ((it (let loop ((x 0)
-		       (arg-list arg-list))
-	      (if (null? arg-list)
-		  (modulo x n)
-		  (loop (logior x (hashq (car arg-list) 4194303))
-			(cdr arg-list))))))
-    it))
+  (let loop ((x 0)
+	     (arg-list arg-list))
+    (if (null? arg-list)
+	(modulo x n)
+	(loop (logior x (hashq (car arg-list) 4194303))
+	  (cdr arg-list)))))
 
 ;; return true if lists X and Y are the same length and each element is `eq?'
 (define (eq?-list x y)
@@ -73,21 +70,27 @@
 	   (eq? (car x) (car y))
 	   (eq?-list (cdr x) (cdr y)))))
 
-(define (funcq-assoc arg-list alist)
-  (if (null? alist)
-      #f
-      (if (eq?-list arg-list (caar alist))
-	  (car alist)
-	  (funcq-assoc arg-list (cdr alist)))))
+(define (funcq-assoc args alist)
+  (match alist
+    (() #f)
+    ((head . tail)
+     (if (eq?-list (car head) args)
+         head
+         tail))))
 
+(define funcq-memo
+  (make-weak-key-hash-table #:equal? eq?-list
+                            #:hash funcq-hash
+                            #:initial-size 523)) ; !!! randomly selected values
+(define funcq-buffer (make-gc-buffer 256))
 
 (define not-found (list 'not-found))
-
 
 (define (pure-funcq base-func)
   (lambda args
     (let* ((key (cons base-func args))
-           (cached (hashx-ref funcq-hash funcq-assoc funcq-memo key not-found)))
+           (cached (weak-key-hash-table-ref funcq-memo key
+                                            #:default (lambda (_) not-found))))
       (if (not (eq? cached not-found))
 	  (begin
 	    (funcq-buffer key)
@@ -95,7 +98,7 @@
 	    
 	  (let ((val (apply base-func args)))
 	    (funcq-buffer key)
-	    (hashx-set! funcq-hash funcq-assoc funcq-memo key val)
+	    (weak-key-hash-table-set! funcq-memo key val)
 	    val)))))
 
 
@@ -108,6 +111,13 @@
 
 (define (perfect-funcq size base-func)
   (define funcq-memo (make-hash-table size))
+  (define (funcq-assoc args alist)
+    (match alist
+      (() #f)
+      ((head . tail)
+       (if (eq?-list (car head) args)
+           head
+           tail))))
 
   (lambda args
     (let* ((key (cons base-func args))

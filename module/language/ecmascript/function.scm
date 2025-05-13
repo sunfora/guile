@@ -52,28 +52,28 @@
                (apply (js-value this) args))))
 
 (define-method (pget (o <applicable>) p)
-  (let ((wrapper (hashq-ref *program-wrappers* o)))
+  (let ((wrapper (doubly-weak-hash-table-ref *program-wrappers* o)))
     (if wrapper
         (pget wrapper p)
         (pget *function-prototype* p))))
 
 (define-method (pput (o <applicable>) p v)
-  (let ((wrapper (hashq-ref *program-wrappers* o)))
+  (let ((wrapper (doubly-weak-hash-table-ref *program-wrappers* o)))
     (if wrapper
         (pput wrapper p v)
         (let ((wrapper (make <js-program-wrapper> #:value o #:class "Function"
                              #:prototype *function-prototype*)))
-          (hashq-set! *program-wrappers* o wrapper)
+          (doubly-weak-hash-table-set! *program-wrappers* o wrapper)
           (pput wrapper p v)))))
 
 (define-method (js-prototype (o <applicable>))
-  (let ((wrapper (hashq-ref *program-wrappers* o)))
+  (let ((wrapper (doubly-weak-hash-table-ref *program-wrappers* o)))
     (if wrapper
         (js-prototype wrapper)
         #f)))
 
 (define-method (js-constructor (o <applicable>))
-  (let ((wrapper (hashq-ref *program-wrappers* o)))
+  (let ((wrapper (doubly-weak-hash-table-ref *program-wrappers* o)))
     (if wrapper
         (js-constructor wrapper)
         #f)))

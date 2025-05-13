@@ -113,22 +113,22 @@
 ;;; Readables
 ;;;
 
-(define readables (make-weak-key-hash-table 61))
+(define readables (make-weak-key-hash-table #:initial-size 61))
 
 (define-macro (readable exp)
   `(make-readable ,exp ',(copy-tree exp)))
 
 (define (make-readable obj expr)
-  (hashq-set! readables obj expr)
+  (weak-key-hash-table-set! readables obj expr)
   obj)
 
 (define (readable-expression obj)
-  `(readable ,(hashq-ref readables obj)))
+  `(readable ,(weak-key-hash-table-ref readables obj)))
 
 ;; FIXME: if obj is nil or false, this can return a false value.  OTOH
 ;; usually this is only for non-immediates.
 (define (readable? obj)
-  (hashq-ref readables obj))
+  (weak-key-hash-table-ref readables obj))
 
 ;;;
 ;;; Writer helpers

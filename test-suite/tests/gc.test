@@ -50,9 +50,9 @@
 (pass-if "weak-values versus records"
   (let ((rec-type (make-record-type 'foo '()))
 	(h        (make-weak-value-hash-table 61)))
-    (hash-set! h "foo" ((record-constructor rec-type)))
+    (weak-value-hash-table-set! h "foo" ((record-constructor rec-type)))
     (gc)
-    (let ((x (hash-ref h "foo")))
+    (let ((x (weak-value-hash-table-ref h "foo")))
       (or (not x)
 	  ((record-predicate rec-type) x)))))
 

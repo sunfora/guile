@@ -40,7 +40,6 @@
 #include "print.h"
 #include "threads.h"
 #include "variable.h"
-#include "weak-table.h"
 
 #include "fluids.h"
 

@@ -347,7 +347,6 @@ scm_raw_ihash (SCM obj, size_t depth)
     case scm_tc7_program:
     case scm_tc7_vm_cont:
     case scm_tc7_weak_set:
-    case scm_tc7_weak_table:
     case scm_tc7_port:
       return scm_raw_ihashq (SCM_UNPACK (obj));
 

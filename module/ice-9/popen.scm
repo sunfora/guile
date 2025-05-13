@@ -25,7 +25,7 @@
   #:use-module (ice-9 weak-tables)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
-  #:export (port/pid-table open-pipe* open-pipe close-pipe open-input-pipe
+  #:export (open-pipe* open-pipe close-pipe open-input-pipe
             open-output-pipe open-input-output-pipe pipeline))
 
 (eval-when (expand load eval)
@@ -79,12 +79,6 @@
 ;; a guardian to ensure the cleanup is done correctly when
 ;; an open pipe is gc'd or a close-port is used.
 (define pipe-guardian (make-guardian))
-
-;; a weak hash-table to store the process ids.
-;; XXX use of this table is deprecated.  It is no longer used here, and
-;; is populated for backward compatibility only (since it is exported).
-(define port/pid-table (make-weak-key-hash-table))
-(define port/pid-table-mutex (make-mutex))
 
 (define (pipe->fdes)
   (let ((p (pipe)))
@@ -145,10 +139,6 @@ port to the process is created: it should be the value of
         ;; the port entry).
         (pipe-guardian pipe-info)
         (%set-port-property! port 'popen-pipe-info pipe-info)
-
-        ;; XXX populate port/pid-table for backward compatibility.
-        (with-mutex port/pid-table-mutex
-          (hashq-set! port/pid-table port pid))
 
         port))))
 

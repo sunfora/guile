@@ -1,6 +1,6 @@
 ;;; ECMAScript for Guile
 
-;; Copyright (C) 2009, 2010 Free Software Foundation, Inc.
+;; Copyright (C) 2009, 2010, 2025 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -22,6 +22,7 @@
   #:use-module (oop goops)
   #:use-module (language ecmascript base)
   #:use-module (language ecmascript function)
+  #:use-module (ice-9 weak-tables)
   #:export (*array-prototype* new-array))
 
 
@@ -43,7 +44,7 @@
                                 #:value new-array
                                 #:constructor new-array))
 
-(hashq-set! *program-wrappers* new-array *array-prototype*)
+(doubly-weak-hash-table-set! *program-wrappers* new-array *array-prototype*)
 
 (pput *array-prototype* 'prototype *array-prototype*)
 (pput *array-prototype* 'constructor new-array)

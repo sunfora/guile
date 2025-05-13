@@ -133,7 +133,6 @@
             emit-bytevector?
             emit-thread?
             emit-weak-set?
-            emit-weak-table?
             emit-array?
             emit-bitvector?
             emit-ephemeron?

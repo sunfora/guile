@@ -366,7 +366,8 @@
 (with-test-prefix "weak key hash table"
   (pass-if "hash-for-each after gc"
     (let ((table (make-weak-key-hash-table)))
-      (hashq-set! table (list 'foo) 'bar)
+      (weak-key-hash-table-set! table (list 'foo) 'bar)
       (gc)
       ;; Iterate over deleted weak ref without crashing.
-      (unspecified? (hash-for-each (lambda (key value) key) table)))))
+      (weak-key-hash-table-for-each (lambda (key value) key) table)
+      #t)))

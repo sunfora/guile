@@ -54,7 +54,8 @@
 
 (define (source-properties obj)
   (if (supports-source-properties? obj)
-      (hashq-ref global-source-properties obj '())
+      (weak-key-hash-table-ref global-source-properties obj
+                               #:default (lambda (k) '()))
       '()))
 
 (define (set-source-properties! obj props)
@@ -62,7 +63,7 @@
     (scm-error 'wrong-type-arg "set-source-properties!"
                "Unexpected immediate value: ~S"
                (list obj) #f))
-  (hashq-set! global-source-properties obj props))
+  (weak-key-hash-table-set! global-source-properties obj props))
 
 (define (source-property obj key)
   (and (supports-source-properties? obj)

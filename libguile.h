@@ -114,7 +114,6 @@ extern "C" {
 #include "libguile/vm.h"
 #include "libguile/vports.h"
 #include "libguile/weak-set.h"
-#include "libguile/weak-table.h"
 #include "libguile/backtrace.h"
 #include "libguile/debug.h"
 #include "libguile/stacks.h"

@@ -130,7 +130,7 @@
 
 
 ;;;
-;;; Weak hash tables & weak alist vectors.
+;;; Weak hash tables.
 ;;;
 
 (define (valid? value initial-value)
@@ -140,23 +140,23 @@
   (or (not value)
       (equal? value initial-value)))
 
- (let ((x (make-weak-key-hash-table 17))
-      (y (make-weak-value-hash-table 17))
-      (z (make-doubly-weak-hash-table 17))
+(let ((x (make-weak-key-hash-table #:hash hash #:equal? equal?))
+      (y (make-weak-value-hash-table #:hash hash #:equal? equal?))
+      (z (make-doubly-weak-hash-table #:hash hash #:equal? equal?))
       (test-key "foo")
       (test-value "bar"))
   (with-test-prefix
    "weak-hash"
    (pass-if "lives"
 	    (begin
-	      (hash-set! x test-key test-value)
-	      (hash-set! y test-key test-value)
-	      (hash-set! z test-key test-value)
+	      (weak-key-hash-table-set! x test-key test-value)
+	      (weak-value-hash-table-set! y test-key test-value)
+	      (doubly-weak-hash-table-set! z test-key test-value)
 	      (gc)
 	      (gc)
-	      (and (hash-ref x test-key)
-		   (hash-ref y test-key)
-		   (hash-ref z test-key)
+	      (and (weak-key-hash-table-ref x test-key)
+		   (weak-value-hash-table-ref y test-key)
+		   (doubly-weak-hash-table-ref z test-key)
 		   #t)))
 
    ;; In the tests below we use `string-copy' to avoid the risk of
@@ -164,117 +164,105 @@
 
    (pass-if "weak-key dies"
             (begin
-              (hash-set! x (string-copy "this") "is")
-              (hash-set! x (string-copy "a") "test")
-              (hash-set! x (string-copy "of") "the")
-              (hash-set! x (string-copy "emergency") "weak")
-              (hash-set! x (string-copy "key") "hash system")
+              (weak-key-hash-table-set! x (string-copy "this") "is")
+              (weak-key-hash-table-set! x (string-copy "a") "test")
+              (weak-key-hash-table-set! x (string-copy "of") "the")
+              (weak-key-hash-table-set! x (string-copy "emergency") "weak")
+              (weak-key-hash-table-set! x (string-copy "key") "hash system")
               (gc)
-              (let ((values (map (cut hash-ref x <>)
+              (let ((values (map (cut weak-key-hash-table-ref x <>)
                                  '("this" "a" "of" "emergency" "key"))))
                 (and (every valid? values
                             '("is" "test" "the" "weak" "hash system"))
                      (any not values)
-                     (hash-ref x test-key)
+                     (weak-key-hash-table-ref x test-key)
                      #t))))
 
    (pass-if "weak-value dies"
             (begin
-              (hash-set! y "this" (string-copy "is"))
-              (hash-set! y "a" (string-copy "test"))
-              (hash-set! y "of" (string-copy "the"))
-              (hash-set! y "emergency" (string-copy "weak"))
-              (hash-set! y "value" (string-copy "hash system"))
+              (weak-value-hash-table-set! y "this" (string-copy "is"))
+              (weak-value-hash-table-set! y "a" (string-copy "test"))
+              (weak-value-hash-table-set! y "of" (string-copy "the"))
+              (weak-value-hash-table-set! y "emergency" (string-copy "weak"))
+              (weak-value-hash-table-set! y "value" (string-copy "hash system"))
               (gc)
-              (let ((values (map (cut hash-ref y <>)
+              (let ((values (map (cut weak-value-hash-table-ref y <>)
                                  '("this" "a" "of" "emergency" "key"))))
                 (and (every valid? values
                             '("is" "test" "the" "weak" "hash system"))
                      (any not values)
-                     (hash-ref y test-key)
+                     (weak-value-hash-table-ref y test-key)
                      #t))))
 
    (pass-if "doubly-weak dies"
             (begin
-              (hash-set! z (string-copy "this") (string-copy "is"))
-              (hash-set! z "a" (string-copy "test"))
-              (hash-set! z (string-copy "of") "the")
-              (hash-set! z "emergency" (string-copy "weak"))
-              (hash-set! z (string-copy "all") (string-copy "hash system"))
+              (doubly-weak-hash-table-set! z (string-copy "this") (string-copy "is"))
+              (doubly-weak-hash-table-set! z "a" (string-copy "test"))
+              (doubly-weak-hash-table-set! z (string-copy "of") "the")
+              (doubly-weak-hash-table-set! z "emergency" (string-copy "weak"))
+              (doubly-weak-hash-table-set! z (string-copy "all") (string-copy "hash system"))
               (gc)
-              (let ((values (map (cut hash-ref z <>)
+              (let ((values (map (cut doubly-weak-hash-table-ref z <>)
                                  '("this" "a" "of" "emergency" "key"))))
                 (and (every valid? values
                             '("is" "test" "the" "weak" "hash system"))
                      (any not values)
-                     (hash-ref z test-key)
+                     (doubly-weak-hash-table-ref z test-key)
                      #t))))
 
-   (pass-if "hash-set!, weak val, im -> im"
-     (let ((t (make-weak-value-hash-table)))
-       (hash-set! t "foo" 1)
-       (hash-set! t "foo" 2)
-       (equal? (hash-ref t "foo") 2)))
+   (pass-if "weak-value-hash-table-set!, weak val, im -> im"
+     (let ((t (make-weak-value-hash-table #:equal? equal? #:hash hash)))
+       (weak-value-hash-table-set! t "foo" 1)
+       (weak-value-hash-table-set! t "foo" 2)
+       (equal? (weak-value-hash-table-ref t "foo") 2)))
 
-   (pass-if "hash-set!, weak val, im -> nim"
-     (let ((t (make-weak-value-hash-table)))
-       (hash-set! t "foo" 1)
-       (hash-set! t "foo" "baz")
-       (equal? (hash-ref t "foo") "baz")))
+   (pass-if "weak-value-hash-table-set!, weak val, im -> nim"
+     (let ((t (make-weak-value-hash-table #:equal? equal? #:hash hash)))
+       (weak-value-hash-table-set! t "foo" 1)
+       (weak-value-hash-table-set! t "foo" "baz")
+       (equal? (weak-value-hash-table-ref t "foo") "baz")))
 
-   (pass-if "hash-set!, weak val, nim -> nim"
-     (let ((t (make-weak-value-hash-table)))
-       (hash-set! t "foo" "bar")
-       (hash-set! t "foo" "baz")
-       (equal? (hash-ref t "foo") "baz")))
+   (pass-if "weak-value-hash-table-set!, weak val, nim -> nim"
+     (let ((t (make-weak-value-hash-table #:equal? equal? #:hash hash)))
+       (weak-value-hash-table-set! t "foo" "bar")
+       (weak-value-hash-table-set! t "foo" "baz")
+       (equal? (weak-value-hash-table-ref t "foo") "baz")))
 
-   (pass-if "hash-set!, weak val, nim -> im"
-     (let ((t (make-weak-value-hash-table)))
-       (hash-set! t "foo" "bar")
-       (hash-set! t "foo" 1)
-       (equal? (hash-ref t "foo") 1)))
-
-   (pass-if "hash-set!, weak key, returns value"
-     (let ((t (make-weak-value-hash-table))
-           (val (string #\f #\o #\o)))
-       (eq? (hashq-set! t "bar" val)
-            (hashv-set! t "bar" val)
-            (hash-set! t "bar" val)
-            val)))
+   (pass-if "weak-value-hash-table-set!, weak val, nim -> im"
+     (let ((t (make-weak-value-hash-table #:equal? equal? #:hash hash)))
+       (weak-value-hash-table-set! t "foo" "bar")
+       (weak-value-hash-table-set! t "foo" 1)
+       (equal? (weak-value-hash-table-ref t "foo") 1)))
 
    (pass-if "assoc can do anything"
             ;; Until 1.9.12, as hash table's custom ASSOC procedure was
             ;; called with the GC lock alloc held, which imposed severe
             ;; restrictions on what it could do (bug #29616).  This test
             ;; makes sure this is no longer the case.
-            (let ((h (make-doubly-weak-hash-table 2))
+            (let ((h (make-doubly-weak-hash-table
+                      #:initial-size 2
+                      #:hash string-hash-ci
+                      #:equal? (lambda (a b)
+                                 (make-list 123) ;; this should be possible
+                                 (gc)            ;; this too
+                                 (string-ci=? a b))))
                   (c 123)
                   (k "GNU"))
 
-              (define (assoc-ci key bucket)
-                (make-list 123) ;; this should be possible
-                (gc)            ;; this too
-                (find (lambda (p)
-                        (string-ci=? key (car p)))
-                      bucket))
-
-              (hashx-set! string-hash-ci assoc-ci h
-                          (string-copy "hello") (string-copy "world"))
-              (hashx-set! string-hash-ci assoc-ci h
-                          k "Guile")
+              (doubly-weak-hash-table-set! h (string-copy "hello")
+                                           (string-copy "world"))
+              (doubly-weak-hash-table-set! h k "Guile")
 
               (and (every (cut valid? <> "Guile")
                           (unfold (cut >= <> c)
                                   (lambda (_)
-                                    (hashx-ref string-hash-ci assoc-ci
-                                               h "gnu"))
+                                    (doubly-weak-hash-table-ref h "gnu"))
                                   1+
                                   0))
                    (every (cut valid? <> "world")
                           (unfold (cut >= <> c)
                                   (lambda (_)
-                                    (hashx-ref string-hash-ci assoc-ci
-                                               h "HELLO"))
+                                    (doubly-weak-hash-table-ref h "HELLO"))
                                   1+
                                   0))
                    #t)))))

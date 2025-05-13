@@ -194,6 +194,11 @@ alist keys with EQUAL-PROC."
   "Answer a new hash table using EQUAL-PROC as the comparison
 function, and HASH-PROC as the hash function.  See the reference
 manual for specifics, of which there are many."
+  (when weak
+    (issue-deprecation-warning
+     "Making weak hash tables with the SRFI-69 interface is deprecated.  "
+     "If Guile's SRFI-69 code is not updated before the next major "
+     "version, this facility will go away."))
   (make-srfi-69-hash-table
    (apply (guile-ht-ctor weak) (without-keyword-args guile-opts))
    (equivalence-proc->associator equal-proc)

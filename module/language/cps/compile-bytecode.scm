@@ -506,7 +506,6 @@
         (#('bytevector? #f (a)) (unary emit-bytevector? a))
         (#('thread? #f (a)) (unary emit-thread? a))
         (#('weak-set? #f (a)) (unary emit-weak-set? a))
-        (#('weak-table? #f (a)) (unary emit-weak-table? a))
         (#('array? #f (a)) (unary emit-array? a))
         (#('bitvector? #f (a)) (unary emit-bitvector? a))
         (#('smob? #f (a)) (unary emit-smob? a))
