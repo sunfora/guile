@@ -35,7 +35,8 @@
 
             ephemeron-table-ref
             ephemeron-table-push!
-            ephemeron-table-try-push!))
+            ephemeron-table-try-push!
+            ephemeron-table-clear!))
 
 (eval-when (expand load eval)
   (load-extension (string-append "libguile-" (effective-version))

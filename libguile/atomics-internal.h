@@ -57,6 +57,12 @@ scm_atomic_ref_pointer (void **loc)
   atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
   return (void *) atomic_load (a_loc);
 }
+static inline void *
+scm_atomic_swap_pointer (void **loc, void *new_val)
+{
+  atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
+  return (void *) atomic_exchange (a_loc, (uintptr_t) new_val);
+}
 static inline void
 scm_atomic_set_bits (scm_t_bits *loc, scm_t_bits val)
 {
@@ -138,6 +144,16 @@ scm_atomic_ref_pointer (void **loc)
   void *ret;
   scm_i_pthread_mutex_lock (&atomics_lock);
   ret = *loc;
+  scm_i_pthread_mutex_unlock (&atomics_lock);
+  return ret;
+}
+static inline void *
+scm_atomic_swap_pointer (void **loc, void *new_val)
+{
+  void *ret;
+  scm_i_pthread_mutex_lock (&atomics_lock);
+  ret = *loc;
+  *loc = new_val;
   scm_i_pthread_mutex_unlock (&atomics_lock);
   return ret;
 }
