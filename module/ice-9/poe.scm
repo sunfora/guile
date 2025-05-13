@@ -19,7 +19,6 @@
 
 
 (define-module  (ice-9 poe)
-  #:use-module (ice-9 hcons)
   #:use-module (ice-9 weak-tables)
   #:export (pure-funcq perfect-funcq))
 
@@ -46,6 +45,13 @@
 ;;; are called "pure-funcq", for obvious reasons.
 ;;;
 
+(define (make-gc-buffer n)
+  (let ((ring (make-list n #f)))
+    (append! ring ring)
+    (lambda (next)
+      (set-car! ring next)
+      (set! ring (cdr ring))
+      next)))
 
 (define funcq-memo (make-weak-key-hash-table 523)) ; !!! randomly selected values
 (define funcq-buffer (make-gc-buffer 256))
