@@ -159,6 +159,13 @@ release_port (SCM port)
   if (cur > 1)
     return;
 
+  struct gc_ephemeron *e = pt->close_handle;
+  if (e)
+    {
+      pt->close_handle = NULL;
+      scm_c_ephemeron_mark_dead_x (e);
+    }
+
   /* FIXME: `catch' around the close call?  It could throw an exception,
      and in that case we'd leak the iconv descriptors, if any.  */
   if (SCM_PORT_TYPE (port)->close)
@@ -701,11 +708,24 @@ SCM_DEFINE (scm_port_mode, "port-mode", 1, 0, 0,
 
 
 
-/* The port table --- a weak set of all ports.
+/* The port list --- a weak list of all ports.
 
    We need a global registry of ports to flush them all at exit, and to
    get all the ports matching a file descriptor.  */
-SCM scm_i_port_weak_set;
+static struct gc_ephemeron *all_ports_needing_close = NULL;
+
+static void
+for_each_port_needing_close (void (*proc)(void *data, SCM p), void *data)
+{
+  for (struct gc_ephemeron *e = scm_c_ephemeron_load (&all_ports_needing_close);
+       e;
+       e = scm_c_ephemeron_next (e))
+    {
+      SCM port = scm_c_ephemeron_key (e);
+      if (!scm_is_false (port))
+        proc (data, port);
+    }
+}
 
 
 
@@ -798,7 +818,8 @@ scm_c_make_port_with_encoding (scm_t_port_type *ptob, unsigned long mode_bits,
   if (SCM_PORT_TYPE (ret)->flags & SCM_PORT_TYPE_NEEDS_CLOSE_ON_GC)
     {
       scm_i_add_port_finalizer (SCM_I_CURRENT_THREAD, ret);
-      scm_weak_set_add_x (scm_i_port_weak_set, ret);
+      pt->close_handle = scm_c_make_ephemeron (ret, SCM_BOOL_T);
+      scm_c_ephemeron_push (&all_ports_needing_close, pt->close_handle);
     }
 
   initialize_port_buffers (ret);
@@ -900,9 +921,6 @@ close_port (SCM port, int explicit)
     SCM_FSTREAM (port)->revealed = 0;
 
   SCM_CLR_PORT_OPEN_FLAG (port);
-
-  if (SCM_PORT_TYPE (port)->flags & SCM_PORT_TYPE_NEEDS_CLOSE_ON_GC)
-    scm_weak_set_remove_x (scm_i_port_weak_set, port);
 
   release_port (port);
 
@@ -4059,32 +4077,10 @@ scm_port_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
 
 /* Iterating over all ports.  */
 
-struct for_each_data 
-{
-  void (*proc) (void *data, SCM p);
-  void *data;
-};
-
-static SCM
-for_each_trampoline (void *data, SCM port, SCM result)
-{
-  struct for_each_data *d = data;
-  
-  d->proc (d->data, port);
-
-  return result;
-}
-
 void
 scm_c_port_for_each (void (*proc)(void *data, SCM p), void *data)
 {
-  struct for_each_data d;
-  
-  d.proc = proc;
-  d.data = data;
-
-  scm_c_weak_set_fold (for_each_trampoline, &d, SCM_EOL,
-                       scm_i_port_weak_set);
+  for_each_port_needing_close (proc, data);
 }
 
 static void
@@ -4229,8 +4225,6 @@ scm_init_ports (void)
 
   scm_void_port_type = scm_make_port_type ("void", void_port_read,
 					   void_port_write);
-
-  scm_i_port_weak_set = scm_c_make_weak_set (31);
 
   cur_inport_fluid = scm_make_fluid ();
   cur_outport_fluid = scm_make_fluid ();

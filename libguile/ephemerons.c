@@ -126,6 +126,18 @@ scm_c_ephemeron_next (struct gc_ephemeron *e)
   return gc_ephemeron_chain_next (e);
 }
 
+struct gc_ephemeron*
+scm_c_ephemeron_load (struct gc_ephemeron **loc)
+{
+  return gc_ephemeron_chain_head (loc);
+}
+
+void
+scm_c_ephemeron_push (struct gc_ephemeron **loc, struct gc_ephemeron *e)
+{
+  gc_ephemeron_chain_push (loc, e);
+}
+
 
 
 

@@ -29,11 +29,6 @@
 
 
 
-SCM_INTERNAL SCM scm_i_port_weak_set;
-
-
-
-
 #define SCM_EOF_OBJECT_P(x) (scm_is_eq ((x), SCM_EOF_VAL))
 
 /* A port's first word contains its tag, which is a tc7 value.  Above

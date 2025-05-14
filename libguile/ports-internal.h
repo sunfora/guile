@@ -1,6 +1,6 @@
 /* ports-internal.h - internal-only declarations for ports.
 
-   Copyright 2013,2018
+   Copyright 2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -27,6 +27,7 @@
 #include <string.h>
 
 #include "libguile/bytevectors.h"
+#include "libguile/ephemerons.h"
 #include "libguile/list.h"
 #include "libguile/pairs.h"
 #include "libguile/ports.h"
@@ -360,6 +361,12 @@ struct scm_t_port
   SCM precise_encoding;  /* with iconv_lock */
   iconv_t input_cd;      /* with iconv_lock */
   iconv_t output_cd;     /* with iconv_lock */
+
+  /* If the port needs to be closed when it becomes unreachable, it is
+     put on a global ephemeron chain, so that we can explicitly flush
+     all ports.  If the port is later closed manually, we can mark that
+     chain link as dead, and it will be collected on the next GC.  */
+  struct gc_ephemeron *close_handle;
 
   /* Port properties.  */
   SCM alist;
