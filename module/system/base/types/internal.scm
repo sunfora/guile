@@ -51,7 +51,6 @@
             %tc7-vm-continuation
             %tc7-bytevector
             %tc7-thread
-            %tc7-weak-set
             %tc7-array
             %tc7-bitvector
             %tc7-port
@@ -147,7 +146,7 @@
   (vm-continuation  vm-continuation?       #b1111111       #b1000111)
   (bytevector       bytevector?            #b1111111       #b1001101)
   (thread           thread?                #b1111111       #b1001111)
-  (weak-set         weak-set?              #b1111111       #b1010101)
+  ;;(unused         unused                 #b1111111       #b1010101)
   ;;(unused         unused                 #b1111111       #b1010111)
   (array            array?                 #b1111111       #b1011101)
   (bitvector        bitvector?             #b1111111       #b1011111)

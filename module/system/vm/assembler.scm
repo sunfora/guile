@@ -132,7 +132,6 @@
             emit-vm-continuation?
             emit-bytevector?
             emit-thread?
-            emit-weak-set?
             emit-array?
             emit-bitvector?
             emit-ephemeron?

@@ -145,7 +145,6 @@
 #include "vectors.h"
 #include "version.h"
 #include "vm.h"
-#include "weak-set.h"
 
 #include "init.h"
 
@@ -451,7 +450,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_exceptions ();
   scm_init_throw ();    /* Requires smob_prehistory */
   scm_init_version ();
-  scm_init_weak_set ();
   scm_init_standard_ports ();  /* Requires fports */
   scm_init_expand ();   /* Requires structs */
   scm_init_memoize ();  /* Requires smob_prehistory */

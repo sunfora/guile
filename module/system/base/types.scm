@@ -461,8 +461,6 @@ using BACKEND."
                         (cell->object source backend)))
           (((_ & #x7f = %tc7-vm-continuation))
            (inferior-object 'vm-continuation address))
-          (((_ & #x7f = %tc7-weak-set))
-           (inferior-object 'weak-set address))
           (((_ & #x7f = %tc7-array))
            (inferior-object 'array address))
           (((_ & #x7f = %tc7-bitvector))
