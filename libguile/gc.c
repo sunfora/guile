@@ -53,6 +53,7 @@
 #include "strings.h"
 #include "struct.h"
 #include "symbols.h"
+#include "trace.h"
 #include "vectors.h"
 
 #include "gc.h"
@@ -634,6 +635,7 @@ scm_gc_unregister_roots (SCM *b, unsigned long n)
 
 
 
+static struct gc_heap_roots heap_roots;
 
 struct gc_mutator *
 scm_storage_prehistory (struct gc_stack_addr base)
@@ -660,6 +662,10 @@ scm_storage_prehistory (struct gc_stack_addr base)
       fprintf (stderr, "Failed to initialize GC\n");
       abort ();
     }
+
+  // We need to set roots so that scm_trace_loader_conservative_roots
+  // gets called.
+  gc_heap_set_roots(the_gc_heap, &heap_roots);
 
   /* Sanity check.  */
   if (!GC_is_visible (&scm_protects))

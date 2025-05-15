@@ -29,6 +29,7 @@
 struct scm_thread;
 struct scm_vm;
 struct gc_heap;
+struct gc_heap_roots { int unused; };
 
 SCM_INTERNAL void
 scm_trace_thread_mutator_roots (struct scm_thread *thread,
@@ -51,6 +52,15 @@ SCM_INTERNAL void scm_trace_vm (struct scm_vm *vp,
                                                    void *trace_data),
                                 struct gc_heap *heap,
                                 void *trace_data);
+
+SCM_INTERNAL void
+scm_trace_loader_conservative_roots (void (*trace_range)(uintptr_t lo,
+                                                         uintptr_t hi,
+                                                         int possibly_interior,
+                                                         struct gc_heap *heap,
+                                                         void *trace_data),
+                                     struct gc_heap *heap,
+                                     void *trace_data);
 
 
 #endif  /* SCM_THREADS_INTERNAL_H */

@@ -109,6 +109,31 @@ static inline void gc_trace_heap_roots (struct gc_heap_roots *roots,
                                         void *trace_data) {
 }
 
+static inline void
+gc_trace_mutator_conservative_roots (struct gc_mutator_roots *roots,
+                                     void (*trace_range) (uintptr_t lo,
+                                                          uintptr_t hi,
+                                                          int possibly_interior,
+                                                          struct gc_heap *heap,
+                                                          void *trace_data),
+                                     struct gc_heap *heap,
+                                     void *trace_data) {
+  /* FIXME: thread stack?  Currently traced via the precise
+     gc_trace_mutator_roots.  */
+}
+
+static inline void
+gc_trace_heap_conservative_roots (struct gc_heap_roots *roots,
+                                  void (*trace_range) (uintptr_t lo,
+                                                       uintptr_t hi,
+                                                       int possibly_interior,
+                                                       struct gc_heap *heap,
+                                                       void *trace_data),
+                                  struct gc_heap *heap,
+                                  void *trace_data) {
+  scm_trace_loader_conservative_roots(trace_range, heap, trace_data);
+}
+
 static inline SCM scm_from_gc_ref (struct gc_ref ref) {
   return SCM_PACK (gc_ref_value (ref));
 }
