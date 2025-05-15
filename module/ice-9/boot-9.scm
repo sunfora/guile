@@ -4601,7 +4601,22 @@ R7RS."
                       (values read read-syntax)))
   (lambda (read* read-syntax*)
     (set! read read*)
-    (set! read-syntax read-syntax*)))
+    (set! read-syntax read-syntax*)
+
+    (set! primitive-load
+          (lambda (file-name)
+            (when %load-hook
+              (%load-hook file-name))
+            (call-with-input-file file-name
+              (lambda (port)
+                (let lp ((expr (read-syntax port)))
+                  (let ((next (read-syntax port)))
+                    (if (eof-object? next)
+                        (primitive-eval expr)
+                        (begin
+                          (primitive-eval expr)
+                          (lp next))))))
+              #:encoding "UTF-8" #:guess-encoding #t)))))
 
 
 
