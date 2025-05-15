@@ -31,7 +31,6 @@
 
 #include "alist.h"
 #include "async.h"
-#include "bdw-gc.h"
 #include "boolean.h"
 #include "chars.h"
 #include "deprecation.h"

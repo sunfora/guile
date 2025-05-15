@@ -27,7 +27,6 @@
 #include <string.h>
 
 #include "array-handle.h"
-#include "bdw-gc.h"
 #include "boolean.h"
 #include "deprecation.h"
 #include "eq.h"

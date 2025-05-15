@@ -1,4 +1,4 @@
-/* Copyright 1995-2016,2018-2022
+/* Copyright 1995-2016,2018-2022,2025
      Free Software Foundation, Inc.
 
    Portions Copyright 1990-1993 by AT&T Bell Laboratories and Bellcore.
@@ -57,7 +57,6 @@
 #include <complex.h>
 #endif
 
-#include "bdw-gc.h"
 #include "boolean.h"
 #include "deprecation.h"
 #include "dynwind.h"

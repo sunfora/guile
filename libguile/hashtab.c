@@ -28,7 +28,6 @@
 #include <stdio.h>
 
 #include "alist.h"
-#include "bdw-gc.h"
 #include "boolean.h"
 #include "deprecation.h"
 #include "eq.h"

@@ -30,7 +30,6 @@
 
 #include "async.h"
 #include "atomics-internal.h"
-#include "bdw-gc.h"
 #include "finalizers.h"
 #include "goops.h"
 #include "gsubr.h"

@@ -546,7 +546,7 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_LIBADD =		\
 version_info = @LIBGUILE_INTERFACE_CURRENT@:@LIBGUILE_INTERFACE_REVISION@:@LIBGUILE_INTERFACE_AGE@
 
 libguile_@GUILE_EFFECTIVE_VERSION@_la_LDFLAGS =	\
-  $(BDW_GC_LIBS) $(LIBFFI_LIBS)			\
+  $(LIBFFI_LIBS)				\
   $(CEIL_LIBM)					\
   $(FLOOR_LIBM)					\
   $(FREXP_LIBM)					\
@@ -594,7 +594,6 @@ modinclude_HEADERS =				\
 	async.h					\
 	atomic.h				\
 	backtrace.h				\
-	bdw-gc.h				\
 	boolean.h				\
 	bitvectors.h				\
 	bytevectors.h				\

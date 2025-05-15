@@ -26,7 +26,6 @@
 
 #include "alist.h"
 #include "atomics-internal.h"
-#include "bdw-gc.h"
 #include "cache-internal.h"
 #include "deprecation.h"
 #include "dynwind.h"

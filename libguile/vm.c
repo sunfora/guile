@@ -39,7 +39,6 @@
 #include "async.h"
 #include "atomic.h"
 #include "atomics-internal.h"
-#include "bdw-gc.h"
 #include "cache-internal.h"
 #include "continuations.h"
 #include "control.h"
@@ -78,8 +77,6 @@
 #endif
 
 #include "vm.h"
-
-#include <gc/gc_mark.h>
 
 #if (defined __GNUC__)
 # define SCM_NOINLINE __attribute__ ((__noinline__))
