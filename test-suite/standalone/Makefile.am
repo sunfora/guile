@@ -1,6 +1,6 @@
 ## Process this file with automake to produce Makefile.in.
 ##
-## Copyright 2003-2014, 2020-2024 Free Software Foundation, Inc.
+## Copyright 2003-2014, 2020-2025 Free Software Foundation, Inc.
 ##
 ## This file is part of GUILE.
 ##
@@ -291,18 +291,6 @@ else
 EXTRA_DIST += test-with-guile-module.c test-scm-with-guile.c
 
 endif
-
-test_smob_mark_SOURCES = test-smob-mark.c
-test_smob_mark_CFLAGS = ${test_cflags}
-test_smob_mark_LDADD = $(LIBGUILE_LDADD) $(top_builddir)/lib/libgnu.la
-check_PROGRAMS += test-smob-mark
-TESTS += test-smob-mark
-
-test_smob_mark_race_SOURCES = test-smob-mark-race.c
-test_smob_mark_race_CFLAGS = ${test_cflags}
-test_smob_mark_race_LDADD = $(LIBGUILE_LDADD) $(top_builddir)/lib/libgnu.la
-check_PROGRAMS += test-smob-mark-race
-TESTS += test-smob-mark-race
 
 check_SCRIPTS += test-stack-overflow
 TESTS += test-stack-overflow
