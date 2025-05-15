@@ -125,7 +125,7 @@ scm_trace_loader_conservative_roots (void (*trace_range)(uintptr_t lo,
                                                          struct gc_heap *heap,
                                                          void *trace_data),
                                      struct gc_heap *heap,
-                                     void *trace_data) 
+                                     void *trace_data)
 {
   for (size_t i = 0; i < roots_count; i++)
     trace_range(roots[i].lo, roots[i].hi, 0, heap, trace_data);

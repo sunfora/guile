@@ -45,6 +45,12 @@ scm_atomic_compare_and_swap_uint32 (uint32_t *loc, uint32_t *expected,
   atomic_uint_least32_t *a_loc = (atomic_uint_least32_t *) loc;
   return atomic_compare_exchange_weak (a_loc, expected, desired);
 }
+static inline size_t
+scm_atomic_subtract_size (size_t *loc, size_t arg)
+{
+  atomic_size_t *a_loc = (atomic_size_t *) loc;
+  return atomic_fetch_sub (a_loc, arg);
+}
 static inline void
 scm_atomic_set_pointer (void **loc, void *val)
 {
@@ -127,6 +133,17 @@ scm_atomic_compare_and_swap_uint32 (uint32_t *loc, uint32_t *expected,
       *expected = *loc;
       ret = 0;
     }
+  scm_i_pthread_mutex_unlock (&atomics_lock);
+  return ret;
+}
+
+static inline size_t
+scm_atomic_subtract_size (size_t *loc, size_t arg)
+{
+  size_t ret;
+  scm_i_pthread_mutex_lock (&atomics_lock);
+  ret = *loc;
+  *loc -= arg;
   scm_i_pthread_mutex_unlock (&atomics_lock);
   return ret;
 }

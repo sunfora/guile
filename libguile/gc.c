@@ -32,7 +32,7 @@
 
 #include "arrays.h"
 #include "async.h"
-#include "bdw-gc.h"
+#include "atomics-internal.h"
 #include "deprecation.h"
 #include "dynwind.h"
 #include "eval.h"
@@ -59,10 +59,6 @@
 #include "gc.h"
 #include "gc-internal.h"
 #include "gc-basic-stats.h"
-
-
-/* For GC_set_start_callback.  */
-#include <gc/gc_mark.h>
 
 
 
@@ -113,6 +109,10 @@ scm_t_c_hook scm_after_gc_c_hook;
 SCM scm_after_gc_hook;
 
 static SCM after_gc_async_cell;
+
+/* This counter is decremented at each off-heap allocation.  When it
+   crosses zero, trigger a manual collection.  */
+static size_t off_heap_allocation_countdown = DEFAULT_INITIAL_HEAP_SIZE;
 
 
 
@@ -201,6 +201,9 @@ scm_gc_event_listener_restarting_mutators (void *data)
       SCM_SETCDR (after_gc_async_cell, t->pending_asyncs);
       t->pending_asyncs = after_gc_async_cell;
     }
+
+  /* Reset the off-heap allocation counter.  */
+  off_heap_allocation_countdown = scm_listener->stats.heap_size;
 }
 
 static inline void*
@@ -299,15 +302,6 @@ scm_oom_fn (struct gc_heap *heap, size_t nbytes)
   needs_gc_after_nonlocal_exit = 1;
   scm_report_out_of_memory ();
   return NULL;
-}
-
-/* Called within GC -- cannot allocate GC memory.  */
-static void
-scm_gc_warn_proc (char *fmt, GC_word arg)
-{
-  /* avoid scm_current_warning_port() b/c the GC lock is already taken
-     and the fluid ref might require it */
-  fprintf (stderr, fmt, arg);
 }
 
 void
@@ -410,29 +404,6 @@ SCM_DEFINE (scm_object_address, "object-address", 1, 0, 0,
 #undef FUNC_NAME
 
 
-SCM_DEFINE (scm_gc_disable, "gc-disable", 0, 0, 0,
-	    (),
-	    "Disables the garbage collector.  Nested calls are permitted.  "
-	    "GC is re-enabled once @code{gc-enable} has been called the "
-	    "same number of times @code{gc-disable} was called.")
-#define FUNC_NAME s_scm_gc_disable
-{
-  GC_disable ();
-  return SCM_UNSPECIFIED;
-}
-#undef FUNC_NAME
-
-SCM_DEFINE (scm_gc_enable, "gc-enable", 0, 0, 0,
-	    (),
-	    "Enables the garbage collector.")
-#define FUNC_NAME s_scm_gc_enable
-{
-  GC_enable ();
-  return SCM_UNSPECIFIED;
-}
-#undef FUNC_NAME
-
-
 SCM_DEFINE (scm_gc, "gc", 0, 0, 0,
            (),
 	    "Scans all of SCM objects and reclaims for further use those that are\n"
@@ -450,7 +421,7 @@ SCM_DEFINE (scm_gc, "gc", 0, 0, 0,
 void
 scm_i_gc (const char *what)
 {
-  GC_gcollect ();
+  gc_collect (SCM_I_CURRENT_THREAD->mutator, GC_COLLECTION_COMPACTING);
 }
 
 
@@ -665,11 +636,7 @@ scm_storage_prehistory (struct gc_stack_addr base)
 
   // We need to set roots so that scm_trace_loader_conservative_roots
   // gets called.
-  gc_heap_set_roots(the_gc_heap, &heap_roots);
-
-  /* Sanity check.  */
-  if (!GC_is_visible (&scm_protects))
-    abort ();
+  gc_heap_set_roots (the_gc_heap, &heap_roots);
 
   scm_c_hook_init (&scm_before_gc_c_hook, 0, SCM_C_HOOK_NORMAL);
   scm_c_hook_init (&scm_before_mark_c_hook, 0, SCM_C_HOOK_NORMAL);
@@ -689,24 +656,12 @@ scm_init_gc_protect_object ()
 
 
 
-static size_t bytes_until_gc = DEFAULT_INITIAL_HEAP_SIZE;
-static scm_i_pthread_mutex_t bytes_until_gc_lock = SCM_I_PTHREAD_MUTEX_INITIALIZER;
-
 void
 scm_gc_register_allocation (size_t size)
 {
-  scm_i_pthread_mutex_lock (&bytes_until_gc_lock);
-  if (size > bytes_until_gc)
-    {
-      bytes_until_gc = GC_get_heap_size ();
-      scm_i_pthread_mutex_unlock (&bytes_until_gc_lock);
-      GC_gcollect ();
-    }
-  else
-    {
-      bytes_until_gc -= size;
-      scm_i_pthread_mutex_unlock (&bytes_until_gc_lock);
-    }
+  size_t prev = scm_atomic_subtract_size(&off_heap_allocation_countdown, size);
+  if (prev < size)
+    gc_collect (SCM_I_CURRENT_THREAD->mutator, GC_COLLECTION_ANY);
 }
 
 
@@ -724,8 +679,6 @@ after_gc_async_thunk (void)
 void
 scm_init_gc ()
 {
-  /* `GC_INIT ()' was invoked in `scm_storage_prehistory ()'.  */
-
   scm_after_gc_hook = scm_make_hook (SCM_INUM0);
   scm_c_define ("after-gc-hook", scm_after_gc_hook);
 
@@ -736,7 +689,6 @@ scm_init_gc ()
                                   SCM_BOOL_F);
 
   gc_heap_set_allocation_failure_handler (the_gc_heap, scm_oom_fn);
-  GC_set_warn_proc (scm_gc_warn_proc);
 
 #include "gc.x"
 }
