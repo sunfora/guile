@@ -707,11 +707,15 @@ enum slot_desc
   };
 
 void
-scm_trace_vm (struct scm_vm *vp,
-              void (*trace_edge) (struct gc_edge edge,
-                                  struct gc_heap *heap,
-                                  void *trace_data),
-              struct gc_heap *heap, void *trace_data)
+scm_trace_vm_roots (struct scm_vm *vp,
+                    void (*trace_pinned) (struct gc_ref ref,
+                                          struct gc_heap *heap,
+                                          void *trace_data),
+                    void (*trace_ambiguous) (uintptr_t lo, uintptr_t hi,
+                                             int possibly_interior,
+                                             struct gc_heap *heap,
+                                             void *trace_data),
+                    struct gc_heap *heap, void *trace_data)
 {
   union scm_vm_stack_element *sp, *fp;
   /* The first frame will be marked conservatively (without a slot map).
@@ -730,29 +734,31 @@ scm_trace_vm (struct scm_vm *vp,
     {
       ptrdiff_t nlocals = SCM_FRAME_NUM_LOCALS (fp, sp);
       size_t slot = nlocals - 1;
-      for (slot = nlocals - 1; sp < fp; sp++, slot--)
-        {
-          enum slot_desc desc = SLOT_DESC_LIVE_GC;
+      if (slot_map)
+        for (slot = nlocals - 1; sp < fp; sp++, slot--)
+          {
+            enum slot_desc desc =
+              (slot_map[slot / 4U] >> ((slot % 4U) * 2)) & 3U;
 
-          if (slot_map)
-            desc = (slot_map[slot / 4U] >> ((slot % 4U) * 2)) & 3U;
+            switch (desc)
+              {
+              case SLOT_DESC_LIVE_RAW:
+              case SLOT_DESC_UNUSED:
+                break;
+              case SLOT_DESC_LIVE_GC:
+                trace_pinned (scm_to_ref (sp->as_scm), heap, trace_data);
+                break;
+              case SLOT_DESC_DEAD:
+                /* This value may become dead as a result of GC,
+                   so we can't just leave it on the stack.  */
+                sp->as_scm = SCM_UNSPECIFIED;
+                break;
+              }
+          }
+      else
+        trace_ambiguous ((uintptr_t) sp, (uintptr_t) (sp + nlocals), 0,
+                         heap, trace_data);
 
-          switch (desc)
-            {
-            case SLOT_DESC_LIVE_RAW:
-              break;
-            case SLOT_DESC_UNUSED:
-            case SLOT_DESC_LIVE_GC:
-              if (SCM_NIMP (sp->as_scm))
-                trace_edge (gc_edge (sp), heap, trace_data);
-              break;
-            case SLOT_DESC_DEAD:
-              /* This value may become dead as a result of GC,
-                 so we can't just leave it on the stack.  */
-              sp->as_scm = SCM_UNSPECIFIED;
-              break;
-            }
-        }
       sp = SCM_FRAME_PREVIOUS_SP (fp);
       /* Inner frames may have a dead slots map for precise marking.
          Note that there may be other reasons to not have a dead slots

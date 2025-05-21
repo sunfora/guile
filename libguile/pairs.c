@@ -27,6 +27,7 @@
 
 #include "boolean.h"
 #include "gc-internal.h"
+#include "trace.h"
 #include "gsubr.h"
 
 #include "pairs.h"
@@ -73,11 +74,6 @@ SCM
 scm_cons2 (SCM w, SCM x, SCM y)
 {
   return scm_cons (w, scm_cons (x, y));
-}
-
-static inline struct gc_ref scm_to_ref (SCM scm)
-{
-  return gc_ref (SCM_UNPACK (scm));
 }
 
 int

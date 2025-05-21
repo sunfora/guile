@@ -119,16 +119,16 @@ add_roots(char *lo, char *hi)
 }
 
 void
-scm_trace_loader_conservative_roots (void (*trace_range)(uintptr_t lo,
-                                                         uintptr_t hi,
-                                                         int possibly_interior,
-                                                         struct gc_heap *heap,
-                                                         void *trace_data),
-                                     struct gc_heap *heap,
-                                     void *trace_data)
+scm_trace_loader_roots (void (*trace_ambiguous)(uintptr_t lo,
+                                                uintptr_t hi,
+                                                int possibly_interior,
+                                                struct gc_heap *heap,
+                                                void *trace_data),
+                        struct gc_heap *heap,
+                        void *trace_data)
 {
   for (size_t i = 0; i < roots_count; i++)
-    trace_range(roots[i].lo, roots[i].hi, 0, heap, trace_data);
+    trace_ambiguous(roots[i].lo, roots[i].hi, 0, heap, trace_data);
 }
 
 /* The page size.  */

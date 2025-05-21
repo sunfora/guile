@@ -38,23 +38,13 @@
 #include "numbers.h"
 #include "ports.h"
 #include "threads.h"
+#include "trace.h"
 #include "version.h"
 
 #include <gc-ephemeron.h>
 
 #include "ephemerons.h"
 
-
-
-
-static inline SCM ref_to_scm (struct gc_ref ref)
-{
-  return SCM_PACK (gc_ref_value (ref));
-}
-static inline struct gc_ref scm_to_ref (SCM scm)
-{
-  return gc_ref (SCM_UNPACK (scm));
-}
 
 
 
@@ -95,14 +85,14 @@ SCM
 scm_c_ephemeron_key (struct gc_ephemeron *e)
 {
   struct gc_ref ret = gc_ephemeron_key (e);
-  return gc_ref_is_null (ret) ? SCM_BOOL_F : ref_to_scm (ret);
+  return gc_ref_is_null (ret) ? SCM_BOOL_F : scm_from_ref (ret);
 }
 
 SCM
 scm_c_ephemeron_value (struct gc_ephemeron *e)
 {
   struct gc_ref ret = gc_ephemeron_value (e);
-  return gc_ref_is_null (ret) ? SCM_BOOL_F : ref_to_scm (ret);
+  return gc_ref_is_null (ret) ? SCM_BOOL_F : scm_from_ref (ret);
 }
 
 void
@@ -117,7 +107,7 @@ scm_c_ephemeron_swap_x (struct gc_ephemeron *e, SCM new_val)
   struct gc_ref ret =
     gc_ephemeron_swap_value (SCM_I_CURRENT_THREAD->mutator, e,
                              scm_to_ref (new_val));
-  return gc_ref_is_null (ret) ? SCM_BOOL_F : ref_to_scm (ret);
+  return gc_ref_is_null (ret) ? SCM_BOOL_F : scm_from_ref (ret);
 }
 
 struct gc_ephemeron*

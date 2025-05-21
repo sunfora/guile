@@ -22,7 +22,7 @@
 
 
 #include "libguile/scm.h"
-#include "gc-edge.h"
+#include "gc-ref.h"
 
 
 
@@ -31,36 +31,52 @@ struct scm_vm;
 struct gc_heap;
 struct gc_heap_roots { int unused; };
 
-SCM_INTERNAL void
-scm_trace_thread_mutator_roots (struct scm_thread *thread,
-                                void (*trace_edge)(struct gc_edge edge,
-                                                   struct gc_heap *heap,
-                                                   void *trace_data),
-                                struct gc_heap *heap,
-                                void *trace_data);
+static inline SCM
+scm_from_ref (struct gc_ref ref)
+{
+  return SCM_PACK (gc_ref_value (ref));
+}
 
-SCM_INTERNAL void scm_trace_thread (struct scm_thread *thread,
-                                    void (*trace_edge)(struct gc_edge edge,
-                                                       struct gc_heap *heap,
-                                                       void *trace_data),
-                                    struct gc_heap *heap,
-                                    void *trace_data);
-
-SCM_INTERNAL void scm_trace_vm (struct scm_vm *vp,
-                                void (*trace_edge)(struct gc_edge edge,
-                                                   struct gc_heap *heap,
-                                                   void *trace_data),
-                                struct gc_heap *heap,
-                                void *trace_data);
+static inline struct gc_ref
+scm_to_ref (SCM scm)
+{
+  return gc_ref (SCM_UNPACK (scm));
+}
 
 SCM_INTERNAL void
-scm_trace_loader_conservative_roots (void (*trace_range)(uintptr_t lo,
-                                                         uintptr_t hi,
-                                                         int possibly_interior,
-                                                         struct gc_heap *heap,
-                                                         void *trace_data),
-                                     struct gc_heap *heap,
-                                     void *trace_data);
+scm_trace_thread_roots (struct scm_thread *thread,
+                        void (*trace_pinned) (struct gc_ref ref,
+                                              struct gc_heap *heap,
+                                              void *trace_data),
+                        void (*trace_ambiguous) (uintptr_t lo,
+                                                 uintptr_t hi,
+                                                 int possibly_interior,
+                                                 struct gc_heap *heap,
+                                                 void *trace_data),
+                        struct gc_heap *heap,
+                        void *trace_data);
+
+SCM_INTERNAL void
+scm_trace_vm_roots (struct scm_vm *vp,
+                    void (*trace_pinned) (struct gc_ref ref,
+                                          struct gc_heap *heap,
+                                          void *trace_data),
+                    void (*trace_ambiguous) (uintptr_t lo,
+                                             uintptr_t hi,
+                                             int possibly_interior,
+                                             struct gc_heap *heap,
+                                             void *trace_data),
+                    struct gc_heap *heap,
+                    void *trace_data);
+
+SCM_INTERNAL void
+scm_trace_loader_roots (void (*trace_ambiguous) (uintptr_t lo,
+                                                 uintptr_t hi,
+                                                 int possibly_interior,
+                                                 struct gc_heap *heap,
+                                                 void *trace_data),
+                        struct gc_heap *heap,
+                        void *trace_data);
 
 
 #endif  /* SCM_THREADS_INTERNAL_H */

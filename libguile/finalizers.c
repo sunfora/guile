@@ -45,6 +45,7 @@
 #include "smob.h"
 #include "struct.h"
 #include "symbols.h"
+#include "trace.h"
 #include "threads.h"
 #include "version.h"
 
@@ -76,15 +77,6 @@ enum builtin_finalizer_kind
     FINALIZE_KIND_SMOB,
     FINALIZE_KIND_PORT,
   };
-
-static inline SCM ref_to_scm (struct gc_ref ref)
-{
-  return SCM_PACK (gc_ref_value (ref));
-}
-static inline struct gc_ref scm_to_ref (SCM scm)
-{
-  return gc_ref (SCM_UNPACK (scm));
-}
 
 static SCM
 add_finalizer (struct scm_thread *thread, SCM obj, SCM closure,
@@ -213,8 +205,8 @@ run_finalizers (void *raw_data)
        finalizer;
        finalizer = gc_pop_finalizable (mut), data->count++)
     run_finalizer (thread,
-                   ref_to_scm (gc_finalizer_object (finalizer)),
-                   ref_to_scm (gc_finalizer_closure (finalizer)));
+                   scm_from_ref (gc_finalizer_object (finalizer)),
+                   scm_from_ref (gc_finalizer_closure (finalizer)));
   data->success = 1;
   return NULL;
 }

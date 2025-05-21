@@ -74,6 +74,10 @@
 
 
 
+#if 0
+/* FIXME: For the moment, the bodies of thread objects are traced
+   conservatively; only bdw, heap-conservative-mmc, and
+   heap-conservative-parallel-mmc are supported.  */
 static void
 scm_trace_dynstack (scm_t_dynstack *dynstack,
                     void (*trace_edge) (struct gc_edge edge,
@@ -110,6 +114,7 @@ scm_trace_thread (struct scm_thread *thread,
   trace_edge (gc_edge (&thread->join_lock), heap, trace_data);
   trace_edge (gc_edge (&thread->join_results), heap, trace_data);
 }
+#endif
 
 /* Guile-level thread objects are themselves GC-allocated.  A thread
    object has two states: active and finished.  A thread is active if it
@@ -125,16 +130,20 @@ scm_trace_thread (struct scm_thread *thread,
    precise, threads need to be traced during root identification.
 */
 void
-scm_trace_thread_mutator_roots (struct scm_thread *thread,
-                                void (*trace_edge) (struct gc_edge edge,
-                                                    struct gc_heap *heap,
-                                                    void *trace_data),
-                                struct gc_heap *heap, void *trace_data)
+scm_trace_thread_roots (struct scm_thread *thread,
+                        void (*trace_pinned) (struct gc_ref ref,
+                                              struct gc_heap *heap,
+                                              void *trace_data),
+                        void (*trace_ambiguous) (uintptr_t lo,
+                                                 uintptr_t hi,
+                                                 int possibly_interior,
+                                                 struct gc_heap *heap,
+                                                 void *trace_data),
+                        struct gc_heap *heap, void *trace_data)
 {
-  scm_trace_vm (&thread->vm, trace_edge, heap, trace_data);
-
-  /* FIXME: Call instead via gc_trace_object.  */
-  scm_trace_thread (thread, trace_edge, heap, trace_data);
+  trace_pinned (gc_ref_from_heap_object (thread), heap, trace_data);
+  scm_trace_vm_roots (&thread->vm, trace_pinned, trace_ambiguous, heap,
+                      trace_data);
 }
 
 
