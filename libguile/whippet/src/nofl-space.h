@@ -520,6 +520,14 @@ nofl_pop_unavailable_block(struct nofl_space *space,
   return nofl_block_null();
 }
 
+static size_t
+nofl_empty_block_count(struct nofl_space *space) {
+  struct gc_lock lock = nofl_space_lock(space);
+  size_t ret = nofl_block_count(&space->empty.list);
+  gc_lock_release(&lock);
+  return ret;
+}
+
 static void
 nofl_push_empty_block(struct nofl_space *space,
                       struct nofl_block_ref block,
@@ -835,49 +843,86 @@ nofl_allocator_acquire_block_to_sweep(struct nofl_allocator *alloc,
 }
 
 static size_t
-nofl_allocator_next_hole(struct nofl_allocator *alloc,
-                         struct nofl_space *space) {
-  nofl_allocator_finish_hole(alloc);
+nofl_allocator_next_hole_in_block_of_size(struct nofl_allocator *alloc,
+                                          struct nofl_space *space,
+                                          size_t min_granules) {
+  if (!nofl_allocator_has_block(alloc))
+    return 0;
 
-  // Sweep current block for a hole.
-  if (nofl_allocator_has_block(alloc)) {
+  while (1) {
+    nofl_allocator_finish_hole(alloc);
     size_t granules =
       nofl_allocator_next_hole_in_block(alloc, space->survivor_mark);
-    if (granules)
-      return granules;
-    else
+    if (granules == 0) {
       nofl_allocator_release_full_block(alloc, space);
-    GC_ASSERT(!nofl_allocator_has_block(alloc));
-  }
-
-  while (nofl_allocator_acquire_block_to_sweep(alloc, space)) {
-    // This block was marked in the last GC and needs sweeping.
-    // As we sweep we'll want to record how many bytes were live
-    // at the last collection.  As we allocate we'll record how
-    // many granules were wasted because of fragmentation.
-    alloc->block.summary->hole_count = 0;
-    alloc->block.summary->hole_granules = 0;
-    alloc->block.summary->holes_with_fragmentation = 0;
-    alloc->block.summary->fragmentation_granules = 0;
-    size_t granules =
-      nofl_allocator_next_hole_in_block(alloc, space->survivor_mark);
-    if (granules)
+      return 0;
+    }
+    else if (min_granules <= granules)
       return granules;
-    nofl_allocator_release_full_block(alloc, space);
   }
+}
 
+static size_t
+nofl_blocks_to_sweep_for_size(size_t granules) {
+  if (!granules)
+    return -1;
+
+  size_t max_granules = NOFL_GRANULES_PER_BLOCK;
+  GC_ASSERT(granules <= max_granules);
+  return __builtin_clzll(granules) - __builtin_clzll(max_granules);
+}
+
+static size_t
+nofl_allocator_next_hole(struct nofl_allocator *alloc,
+                         struct nofl_space *space,
+                         size_t min_granules) {
+  // Sweep current block for a hole.
   {
-    size_t granules = nofl_allocator_acquire_partly_full_block(alloc, space);
+    size_t granules =
+      nofl_allocator_next_hole_in_block_of_size(alloc, space, min_granules);
     if (granules)
       return granules;
   }
 
-  // We are done sweeping for blocks.  Now take from the empties list.
-  if (nofl_allocator_acquire_empty_block(alloc, space))
-    return NOFL_GRANULES_PER_BLOCK;
+  // Current block
+  size_t blocks_to_sweep = nofl_blocks_to_sweep_for_size(min_granules);
+  while (1) {
+    size_t blocks_swept = 0;
+    for (;
+         blocks_swept < blocks_to_sweep
+           && nofl_allocator_acquire_block_to_sweep(alloc, space);
+         blocks_swept++) {
+      // This block was marked in the last GC and needs sweeping.
+      // As we sweep we'll want to record how many bytes were live
+      // at the last collection.  As we allocate we'll record how
+      // many granules were wasted because of fragmentation.
+      alloc->block.summary->hole_count = 0;
+      alloc->block.summary->hole_granules = 0;
+      alloc->block.summary->holes_with_fragmentation = 0;
+      alloc->block.summary->fragmentation_granules = 0;
+      size_t granules =
+        nofl_allocator_next_hole_in_block_of_size(alloc, space, min_granules);
+      if (granules)
+        return granules;
+    }
 
-  // Couldn't acquire another block; return 0 to cause collection.
-  return 0;
+    while (1) {
+      size_t granules = nofl_allocator_acquire_partly_full_block(alloc, space);
+      if (!granules)
+        break;
+      if (min_granules <= granules)
+        return granules;
+      nofl_allocator_release_full_block(alloc, space);
+    }
+
+    // We are done sweeping for blocks.  Now take from the empties list.
+    if (nofl_allocator_acquire_empty_block(alloc, space))
+      return NOFL_GRANULES_PER_BLOCK;
+
+    // Couldn't acquire another block; return 0 to cause collection.
+    if (blocks_swept == 0)
+      return 0;
+  }
 }
 
 static struct gc_ref
@@ -889,14 +934,8 @@ nofl_allocate(struct nofl_allocator *alloc, struct nofl_space *space,
 
   if (alloc->alloc + size > alloc->sweep) {
     size_t granules = size >> NOFL_GRANULE_SIZE_LOG_2;
-    while (1) {
-      size_t hole = nofl_allocator_next_hole(alloc, space);
-      if (hole >= granules) {
-        break;
-      }
-      if (!hole)
-        return gc_ref_null();
-    }
+    if (!nofl_allocator_next_hole(alloc, space, granules))
+      return gc_ref_null();
   }
 
   struct gc_ref ret = gc_ref(alloc->alloc);
@@ -929,7 +968,7 @@ nofl_evacuation_allocate(struct nofl_allocator* alloc, struct nofl_space *space,
 static void
 nofl_finish_sweeping(struct nofl_allocator *alloc,
                      struct nofl_space *space) {
-  while (nofl_allocator_next_hole(alloc, space)) {}
+  while (nofl_allocator_next_hole(alloc, space, 0)) {}
 }
 
 static inline int
@@ -1067,14 +1106,15 @@ nofl_space_estimate_live_bytes_after_gc(struct nofl_space *space,
     nofl_block_count(&space->to_sweep) * NOFL_BLOCK_SIZE * (1 - last_yield);
 
   DEBUG("--- nofl estimate before adjustment: %zu\n", bytes);
-/*
+
   // Assume that if we have pending unavailable bytes after GC that there is a
-  // large object waiting to be allocated, and that probably it survives this GC
-  // cycle.
-  bytes += atomic_load_explicit(&space->pending_unavailable_bytes,
-                                memory_order_acquire);
+  // large object waiting to be allocated, so it is practically in the live set.
+  ssize_t pending = atomic_load_explicit(&space->pending_unavailable_bytes,
+                                         memory_order_acquire);
+  if (pending > 0)
+    bytes += pending;
   DEBUG("--- nofl estimate after adjustment: %zu\n", bytes);
-*/
+
   return bytes;
 }
 
@@ -1806,7 +1846,7 @@ nofl_space_add_slabs(struct nofl_space *space, struct nofl_slab *slabs,
     space->slabs[space->nslabs++] = slabs++;
 }
 
-static int
+static size_t
 nofl_space_shrink(struct nofl_space *space, size_t bytes) {
   ssize_t pending = nofl_space_request_release_memory(space, bytes);
   struct gc_lock lock = nofl_space_lock(space);
@@ -1831,7 +1871,7 @@ nofl_space_shrink(struct nofl_space *space, size_t bytes) {
     size_t active = nofl_active_block_count(space);
     size_t target = space->evacuation_minimum_reserve * active;
     ssize_t avail = nofl_block_count(&space->evacuation_targets);
-    while (avail > target && pending > 0) {
+    while (avail-- > target && pending > 0) {
       struct nofl_block_ref block =
         nofl_block_list_pop(&space->evacuation_targets);
       GC_ASSERT(!nofl_block_is_null(block));
@@ -1846,7 +1886,7 @@ nofl_space_shrink(struct nofl_space *space, size_t bytes) {
 
   // It still may be the case we need to page out more blocks.  Only evacuation
   // can help us then!
-  return pending <= 0;
+  return pending <= 0 ? 0 : pending;
 }
       
 static void
@@ -1928,7 +1968,7 @@ nofl_space_init(struct nofl_space *space, size_t size, int atomic,
   space->extents = extents_allocate(10);
   nofl_space_add_slabs(space, slabs, nslabs);
   pthread_mutex_init(&space->lock, NULL);
-  space->evacuation_minimum_reserve = 0.02;
+  space->evacuation_minimum_reserve = GC_CONSERVATIVE_TRACE ? 0.0 : 0.02;
   space->evacuation_reserve = space->evacuation_minimum_reserve;
   space->promotion_threshold = promotion_threshold;
   struct gc_lock lock = nofl_space_lock(space);
