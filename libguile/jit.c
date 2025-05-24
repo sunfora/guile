@@ -2287,11 +2287,35 @@ compile_bind_optionals_slow (scm_jit_state *j, uint32_t nlocals)
 
 static void
 emit_update_alloc_table(scm_jit_state *j, jit_gpr_t obj, size_t size,
-                        enum gc_allocation_kind kind)
+                        enum gc_allocation_kind kind,
+                        jit_gpr_t tmp1, jit_gpr_t tmp2)
 {
   size_t alignment = gc_allocator_alloc_table_alignment();
   if (!alignment) return;
-  DIE ("allocation table unimplemented");
+  if (alignment & (alignment - 1))
+    DIE ("allocation table should be power-of-two aligned");
+  int granule_size_log2 = __builtin_ctzll (gc_allocator_small_granule_size ());
+
+  jit_gpr_t alloc = tmp1;
+  emit_andi (j, alloc, obj, ~(alignment - 1));
+  emit_andi (j, tmp2, obj, (alignment - 1));
+  emit_rshi (j, tmp2, tmp2, granule_size_log2);
+  emit_addr (j, alloc, alloc, tmp2);
+
+  size_t granules = size >> granule_size_log2;
+  uint8_t begin_pattern = gc_allocator_alloc_table_begin_pattern (kind);
+  uint8_t end_pattern = gc_allocator_alloc_table_end_pattern();
+  if (granules == 1) {
+    emit_movi (j, tmp2, begin_pattern | end_pattern);
+    jit_str_c (j->jit, alloc, tmp2);
+  } else {
+    emit_movi (j, tmp2, begin_pattern);
+    jit_str_c (j->jit, alloc, tmp2);
+    if (end_pattern) {
+      emit_movi (j, tmp2, end_pattern);
+      jit_stxi_c (j->jit, granules - 1, alloc, tmp2);
+    }
+  }
 }
 
 static inline void
@@ -2307,7 +2331,28 @@ emit_allocate_bytes_fast_freelist (scm_jit_state *j, jit_gpr_t dst, size_t bytes
   jit_gpr_t new_freelist = tmp2;
   emit_ldr (j, new_freelist, dst);
   jit_stxi (j->jit, offset, mut, new_freelist);
-  emit_update_alloc_table(j, dst, bytes, kind);
+  emit_update_alloc_table(j, dst, bytes, kind, tmp1, tmp2);
+}
+
+static inline void
+emit_allocate_bytes_fast_bump_pointer (scm_jit_state *j, jit_gpr_t dst, size_t bytes,
+                                       enum gc_allocation_kind kind,
+                                       jit_gpr_t tmp1, jit_gpr_t tmp2)
+{
+  jit_gpr_t mut = tmp1;
+  jit_gpr_t limit = tmp2;
+  emit_ldxi (j, mut, THREAD, offsetof(struct scm_thread, mutator));
+  emit_ldxi (j, dst, mut, gc_allocator_allocation_pointer_offset ());
+  emit_ldxi (j, limit, mut, gc_allocator_allocation_limit_offset ());
+
+  size_t granule_size = gc_allocator_small_granule_size ();
+  bytes = (bytes + granule_size - 1) & ~(granule_size - 1);
+  emit_addi (j, dst, dst, bytes);
+  add_slow_path_patch (j, jit_bgtr (j->jit, dst, limit));
+  jit_stxi (j->jit, gc_allocator_allocation_pointer_offset (), mut, dst);
+  emit_subi (j, dst, dst, bytes);
+
+  emit_update_alloc_table (j, dst, bytes, kind, tmp1, tmp2);
 }
 
 static inline void
@@ -2346,37 +2391,78 @@ compile_allocate_words_slow (scm_jit_state *j, uint32_t dst, uint32_t nwords)
 }
 
 static void
-compile_allocate_words_immediate (scm_jit_state *j, uint32_t dst, uint32_t nwords)
+compile_allocate_words_immediate_with_kind (scm_jit_state *j, uint32_t dst,
+                                            uint32_t nwords,
+                                            enum gc_allocation_kind alloc_kind)
 {
   size_t bytes = nwords * sizeof(SCM);
+  int fast_path = 0;
 
-  if ((gc_inline_allocator_kind(GC_ALLOCATION_TAGGED)
-       == GC_INLINE_ALLOCATOR_FREELIST) &&
-      bytes <= gc_allocator_large_threshold ())
-    emit_allocate_bytes_fast_freelist (j, T0, bytes, GC_ALLOCATION_TAGGED,
-                                       T1, T2);
-  else
+  switch (gc_inline_allocator_kind (alloc_kind))
+    {
+    case GC_INLINE_ALLOCATOR_FREELIST:
+      if (bytes <= gc_allocator_large_threshold ())
+        {
+          fast_path = 1;
+          emit_allocate_bytes_fast_freelist (j, T0, bytes, alloc_kind, T1, T2);
+        }
+      break;
+    case GC_INLINE_ALLOCATOR_BUMP_POINTER:
+      if (bytes <= gc_allocator_large_threshold ())
+        {
+          fast_path = 1;
+          emit_allocate_bytes_fast_bump_pointer (j, T0, bytes, alloc_kind, T1,
+                                                 T2);
+        }
+      break;
+    default:
+      break;
+    }
+
+  if (!fast_path)
     emit_allocate_words_slow (j, T0,
                               jit_operand_imm (JIT_OPERAND_ABI_WORD, nwords),
-                              GC_ALLOCATION_TAGGED);
+                              alloc_kind);
+
   emit_sp_set_scm (j, dst, T0);
 }
 static void
-compile_allocate_words_immediate_slow (scm_jit_state *j, uint32_t dst, uint32_t nwords)
+compile_allocate_words_immediate_slow_with_kind (scm_jit_state *j, uint32_t dst,
+                                                 uint32_t nwords,
+                                                 enum gc_allocation_kind alloc_kind)
 {
   size_t bytes = nwords * sizeof(SCM);
 
   /* Only emit a slow path if there is a fast path.  */
-  if ((gc_inline_allocator_kind(GC_ALLOCATION_TAGGED)
-       == GC_INLINE_ALLOCATOR_FREELIST) &&
-      bytes <= gc_allocator_large_threshold ())
+  switch (gc_inline_allocator_kind (alloc_kind))
     {
-      emit_allocate_words_slow (j, T0,
-                                jit_operand_imm (JIT_OPERAND_ABI_WORD, nwords),
-                                GC_ALLOCATION_TAGGED);
-      emit_sp_set_scm (j, dst, T0);
-      continue_after_slow_path (j, j->next_ip);
+    case GC_INLINE_ALLOCATOR_FREELIST:
+    case GC_INLINE_ALLOCATOR_BUMP_POINTER:
+      if (bytes <= gc_allocator_large_threshold ())
+        {
+          emit_allocate_words_slow (j, T0,
+                                    jit_operand_imm (JIT_OPERAND_ABI_WORD, nwords),
+                                    alloc_kind);
+          emit_sp_set_scm (j, dst, T0);
+          continue_after_slow_path (j, j->next_ip);
+        }
+      break;
+    default:
+      break;
     }
+}
+
+static void
+compile_allocate_words_immediate (scm_jit_state *j, uint32_t dst, uint32_t nwords)
+{
+  compile_allocate_words_immediate_with_kind (j, dst, nwords,
+                                              GC_ALLOCATION_TAGGED);
+}
+static void
+compile_allocate_words_immediate_slow (scm_jit_state *j, uint32_t dst, uint32_t nwords)
+{
+  compile_allocate_words_immediate_slow_with_kind (j, dst, nwords,
+                                                   GC_ALLOCATION_TAGGED);
 }
 
 static void
@@ -2394,36 +2480,14 @@ compile_allocate_pointerless_words_slow (scm_jit_state *j, uint32_t dst, uint32_
 static void
 compile_allocate_pointerless_words_immediate (scm_jit_state *j, uint32_t dst, uint32_t nwords)
 {
-  size_t bytes = nwords * sizeof(SCM);
-
-  if ((gc_inline_allocator_kind(GC_ALLOCATION_UNTAGGED_POINTERLESS)
-       == GC_INLINE_ALLOCATOR_FREELIST) &&
-      bytes <= gc_allocator_large_threshold ())
-    emit_allocate_bytes_fast_freelist (j, T0, bytes,
-                                       GC_ALLOCATION_UNTAGGED_POINTERLESS,
-                                       T1, T2);
-  else
-    emit_allocate_words_slow (j, T0,
-                              jit_operand_imm (JIT_OPERAND_ABI_WORD, nwords),
-                              GC_ALLOCATION_UNTAGGED_POINTERLESS);
-  emit_sp_set_scm (j, dst, T0);
+  compile_allocate_words_immediate_with_kind (j, dst, nwords,
+                                              GC_ALLOCATION_UNTAGGED_POINTERLESS);
 }
 static void
 compile_allocate_pointerless_words_immediate_slow (scm_jit_state *j, uint32_t dst, uint32_t nwords)
 {
-  size_t bytes = nwords * sizeof(SCM);
-
-  /* Only emit a slow path if there is a fast path.  */
-  if ((gc_inline_allocator_kind(GC_ALLOCATION_UNTAGGED_POINTERLESS)
-       == GC_INLINE_ALLOCATOR_FREELIST) &&
-      bytes <= gc_allocator_large_threshold ())
-    {
-      emit_allocate_words_slow (j, T0,
-                                jit_operand_imm (JIT_OPERAND_ABI_WORD, nwords),
-                                GC_ALLOCATION_UNTAGGED_POINTERLESS);
-      emit_sp_set_scm (j, dst, T0);
-      continue_after_slow_path (j, j->next_ip);
-    }
+  compile_allocate_words_immediate_slow_with_kind (j, dst, nwords,
+                                                   GC_ALLOCATION_UNTAGGED_POINTERLESS);
 }
 
 static void
