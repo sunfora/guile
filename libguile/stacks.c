@@ -1,4 +1,4 @@
-/* Copyright 1996-1997,2000-2001,2006-2015,2017-2019
+/* Copyright 1996-1997,2000-2001,2006-2015,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -324,12 +324,7 @@ SCM_DEFINE (scm_make_stack, "make-stack", 1, 0, 1,
      scm_make_stack was given.  */
   if (scm_is_eq (obj, SCM_BOOL_T))
     {
-      SCM cont;
-      struct scm_vm_cont *c;
-
-      cont = scm_i_capture_current_stack ();
-      c = SCM_VM_CONT_DATA (cont);
-
+      struct scm_vm_cont *c = scm_i_capture_current_stack ();
       kind = SCM_VM_FRAME_KIND_CONT;
       frame.stack_holder = c;
       frame.fp_offset = c->fp_offset;

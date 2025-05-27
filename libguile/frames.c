@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2015,2018,2021
+/* Copyright 2001,2009-2015,2018,2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -81,7 +81,7 @@ frame_stack_top (enum scm_vm_frame_kind kind, const struct scm_frame *frame)
       case SCM_VM_FRAME_KIND_CONT: 
         {
           struct scm_vm_cont *cont = frame->stack_holder;
-          return cont->stack_bottom + cont->stack_size;
+          return &cont->stack_slice[cont->stack_size];
         }
 
       case SCM_VM_FRAME_KIND_VM:

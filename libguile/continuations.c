@@ -183,7 +183,7 @@ restore_auxiliary_stack (scm_thread *thread, scm_t_contregs *continuation)
 }
 
 SCM 
-scm_i_make_continuation (scm_thread *thread, SCM vm_cont)
+scm_i_make_continuation (scm_thread *thread, struct scm_vm_cont *vm_cont)
 {
   SCM cont;
   scm_t_contregs *continuation;
@@ -221,9 +221,9 @@ scm_i_continuation_to_frame (SCM continuation, struct scm_frame *frame)
   contregs = SCM_PROGRAM_FREE_VARIABLE_REF (continuation, 0);
   cont = SCM_CONTREGS (contregs);
 
-  if (scm_is_true (cont->vm_cont))
+  if (cont->vm_cont)
     {
-      struct scm_vm_cont *data = SCM_VM_CONT_DATA (cont->vm_cont);
+      struct scm_vm_cont *data = cont->vm_cont;
 
       frame->stack_holder = data;
       frame->fp_offset = data->fp_offset;
@@ -295,7 +295,7 @@ copy_stack_and_call (scm_t_contregs *continuation,
   scm_t_bits *joint;
   scm_thread *thread = SCM_I_CURRENT_THREAD;
 
-  dynstack = SCM_VM_CONT_DATA (continuation->vm_cont)->dynstack;
+  dynstack = continuation->vm_cont->dynstack;
 
   joint = scm_dynstack_unwind_fork (&thread->dynstack, dynstack);
 

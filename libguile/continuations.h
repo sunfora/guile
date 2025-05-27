@@ -1,7 +1,7 @@
 #ifndef SCM_CONTINUATIONS_H
 #define SCM_CONTINUATIONS_H
 
-/* Copyright 1995-1996,2000-2001,2006,2008-2010,2012-2014,2018
+/* Copyright 1995-1996,2000-2001,2006,2008-2010,2012-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -44,6 +44,8 @@
 	   in the num_stack_items field of the structure.
 */
 
+struct scm_vm_cont;
+
 typedef struct 
 {
   jmp_buf jmpbuf;
@@ -53,7 +55,7 @@ typedef struct
 #endif
   size_t num_stack_items;   /* size of the saved stack.  */
   SCM root;                 /* continuation root identifier.  */
-  SCM vm_cont;              /* vm's stack and regs */
+  struct scm_vm_cont *vm_cont; /* vm's stack and regs */
 
   /* The offset from the live stack location to this copy.  This is
      used to adjust pointers from within the copied stack to the stack
@@ -71,7 +73,8 @@ typedef struct
 
 
 
-SCM_INTERNAL SCM scm_i_make_continuation (scm_thread *thread, SCM vm_cont);
+SCM_INTERNAL SCM scm_i_make_continuation (scm_thread *thread,
+                                          struct scm_vm_cont *vm_cont);
 SCM_INTERNAL void scm_i_reinstate_continuation (SCM cont,
                                                 uint8_t *mra) SCM_NORETURN;
 

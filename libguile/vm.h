@@ -27,6 +27,7 @@
 #endif
 
 #include <libguile/gc.h>
+#include <libguile/frames.h>
 #include <libguile/programs.h>
 
 #define SCM_VM_REGULAR_ENGINE 0
@@ -90,10 +91,17 @@ SCM_API void scm_c_set_default_vm_engine_x (int engine);
 SCM_INTERNAL void scm_i_vm_prepare_stack (struct scm_vm *vp);
 SCM_INTERNAL void scm_i_vm_free_stack (struct scm_vm *vp);
 
-#define SCM_F_VM_CONT_PARTIAL 0x1
-#define SCM_F_VM_CONT_REWINDABLE 0x2
+#ifdef BUILDING_LIBGUILE
+
+#define SCM_F_VM_CONT_PARTIAL 0x100
+#define SCM_F_VM_CONT_REWINDABLE 0x200
 
 struct scm_vm_cont {
+  /* vmcont tc7 in low 8 bits, partial and/or rewindable flags above.  */
+  scm_t_bits tag_and_flags;
+  /* Saved dynamic stack, with prompts relocated to record saved SP/FP
+     offsets from the stack top of this scm_vm_cont.  */
+  scm_t_dynstack *dynstack;
   /* IP of newest frame.  */
   uint32_t *vra;
   /* Machine code corresponding to IP.  */
@@ -104,28 +112,52 @@ struct scm_vm_cont {
      the newest frame.  */
   ptrdiff_t stack_size;
   /* Stack bottom, which also keeps saved stack alive for GC.  */
-  union scm_vm_stack_element *stack_bottom;
-  /* Saved dynamic stack, with prompts relocated to record saved SP/FP
-     offsets from the stack top of this scm_vm_cont.  */
-  scm_t_dynstack *dynstack;
-  /* See the continuation is partial and/or rewindable.  */
-  uint32_t flags;
+  union scm_vm_stack_element stack_slice[];
 };
 
-#define SCM_VM_CONT_P(OBJ)	(SCM_HAS_TYP7 (OBJ, scm_tc7_vm_cont))
-#define SCM_VM_CONT_DATA(CONT)	((struct scm_vm_cont *) SCM_CELL_WORD_1 (CONT))
-#define SCM_VM_CONT_PARTIAL_P(CONT) (SCM_VM_CONT_DATA (CONT)->flags & SCM_F_VM_CONT_PARTIAL)
-#define SCM_VM_CONT_REWINDABLE_P(CONT) (SCM_VM_CONT_DATA (CONT)->flags & SCM_F_VM_CONT_REWINDABLE)
+static inline int
+scm_is_vm_cont (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_vm_cont);
+}
 
-SCM_API SCM scm_load_compiled_with_vm (SCM file);
+static inline struct scm_vm_cont *
+scm_to_vm_cont (SCM cont)
+{
+  if (!scm_is_vm_cont (cont)) abort ();
+  return (struct scm_vm_cont *) SCM_UNPACK_POINTER (cont);
+}
 
-SCM_INTERNAL SCM scm_i_call_with_current_continuation (SCM proc);
-SCM_INTERNAL SCM scm_i_capture_current_stack (void);
-SCM_INTERNAL void scm_i_vm_abort (SCM *tag_and_argv, size_t n) SCM_NORETURN;
-SCM_INTERNAL void scm_i_vm_emergency_abort (SCM *tag_and_argv, size_t n) SCM_NORETURN;
+static inline SCM
+scm_from_vm_cont (struct scm_vm_cont *cont)
+{
+  return SCM_PACK_POINTER (cont);
+}
+
+static inline int
+scm_vm_cont_is_partial (SCM cont)
+{
+  return scm_to_vm_cont (cont)->tag_and_flags & SCM_F_VM_CONT_PARTIAL;
+}
+
+static inline int
+scm_vm_cont_is_rewindable (SCM cont)
+{
+  return scm_to_vm_cont (cont)->tag_and_flags & SCM_F_VM_CONT_REWINDABLE;
+}
+
+SCM_INTERNAL struct scm_vm_cont *scm_i_capture_current_stack (void);
 SCM_INTERNAL int scm_i_vm_cont_to_frame (SCM cont, struct scm_frame *frame);
 SCM_INTERNAL void scm_i_vm_cont_print (SCM x, SCM port,
                                        scm_print_state *pstate);
+
+#endif /* BUILDING_LIBGUILE */
+
+SCM_INTERNAL void scm_i_vm_abort (SCM *tag_and_argv, size_t n) SCM_NORETURN;
+SCM_INTERNAL void scm_i_vm_emergency_abort (SCM *tag_and_argv, size_t n) SCM_NORETURN;
+SCM_API SCM scm_load_compiled_with_vm (SCM file);
+
+SCM_INTERNAL SCM scm_i_call_with_current_continuation (SCM proc);
 SCM_INTERNAL int scm_i_vm_is_boot_continuation_code (uint32_t *ip);
 SCM_INTERNAL void scm_bootstrap_vm (void);
 SCM_INTERNAL void scm_init_vm (void);

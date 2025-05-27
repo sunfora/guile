@@ -145,7 +145,7 @@ scm_i_vm_cont_print (SCM x, SCM port, scm_print_state *pstate)
 int
 scm_i_vm_cont_to_frame (SCM cont, struct scm_frame *frame)
 {
-  struct scm_vm_cont *data = SCM_VM_CONT_DATA (cont);
+  struct scm_vm_cont *data = scm_to_vm_cont (cont);
 
   frame->stack_holder = data;
   frame->fp_offset = data->fp_offset;
@@ -158,8 +158,9 @@ scm_i_vm_cont_to_frame (SCM cont, struct scm_frame *frame)
 /* Ideally we could avoid copying the C stack if the continuation root
    is inside VM code, and call/cc was invoked within that same call to
    vm_run.  That's currently not implemented.  */
-static SCM
-capture_stack (union scm_vm_stack_element *stack_top,
+static struct scm_vm_cont*
+capture_stack (scm_thread *thread,
+               union scm_vm_stack_element *stack_top,
                union scm_vm_stack_element *fp,
                union scm_vm_stack_element *sp,
                uint32_t *vra,
@@ -171,24 +172,31 @@ capture_stack (union scm_vm_stack_element *stack_top,
 
   stack_size = stack_top - sp;
 
-  /* Allocate the 'scm_vm_cont' struct and the stack at once.  That way,
-     keeping a pointer to 'p->stack_bottom' around won't retain it.
-     See <https://bugs.gnu.org/59021>.  */
-  p = scm_gc_malloc (sizeof (*p) + stack_size * sizeof (*p->stack_bottom),
+  p = scm_gc_malloc (sizeof (*p) + stack_size * sizeof (p->stack_slice[0]),
                      "capture_vm_cont");
-
-  p->stack_size = stack_size;
-  p->stack_bottom = (void *) ((char *) p + sizeof (*p));
+  p->tag_and_flags = scm_tc7_vm_cont | flags;
+  p->dynstack = dynstack;
   p->vra = vra;
   p->mra = mra;
   p->fp_offset = stack_top - fp;
-  memcpy (p->stack_bottom, sp, p->stack_size * sizeof (*p->stack_bottom));
-  p->dynstack = dynstack;
-  p->flags = flags;
-  return scm_cell (scm_tc7_vm_cont, (scm_t_bits) p);
+  p->stack_size = stack_size;
+
+  struct gc_mutator *mut = thread->mutator;
+  struct gc_heap *heap = gc_mutator_heap (mut);
+  for (size_t i = 0; i < stack_size; i++)
+    {
+      union scm_vm_stack_element elt = sp[i];
+      p->stack_slice[i] = elt;
+      struct gc_conservative_ref maybe_ref = gc_conservative_ref (elt.as_bits);
+      struct gc_ref ref = gc_resolve_conservative_ref (heap, maybe_ref, 0);
+      if (!gc_ref_is_null (ref))
+        gc_pin_object (mut, ref);
+    }
+
+  return p;
 }
 
-SCM
+struct scm_vm_cont *
 scm_i_capture_current_stack (void)
 {
   scm_thread *thread;
@@ -197,7 +205,7 @@ scm_i_capture_current_stack (void)
   thread = SCM_I_CURRENT_THREAD;
   vp = &thread->vm;
 
-  return capture_stack (vp->stack_top, vp->fp, vp->sp, vp->ip, NULL,
+  return capture_stack (thread, vp->stack_top, vp->fp, vp->sp, vp->ip, NULL,
                         scm_dynstack_capture_all (&thread->dynstack),
                         0);
 }
@@ -1089,7 +1097,7 @@ reinstate_continuation_x (scm_thread *thread, SCM cont)
   argv = alloca (n * sizeof (*argv));
   memcpy (argv, vp->sp, n * sizeof (*argv));
 
-  cp = SCM_VM_CONT_DATA (continuation->vm_cont);
+  cp = continuation->vm_cont;
 
   gc_inhibit_preemption (thread->mutator);
   /* We know that there is enough space for the continuation, because we
@@ -1097,8 +1105,8 @@ reinstate_continuation_x (scm_thread *thread, SCM cont)
      since the capture, so we may have to re-link the frame
      pointers.  */
   memcpy (vp->stack_top - cp->stack_size,
-          cp->stack_bottom,
-          cp->stack_size * sizeof (*cp->stack_bottom));
+          cp->stack_slice,
+          cp->stack_size * sizeof (cp->stack_slice[0]));
   vp->fp = vp->stack_top - cp->fp_offset;
   vm_restore_sp (vp, vp->stack_top - cp->stack_size);
   gc_reallow_preemption (thread->mutator);
@@ -1125,14 +1133,16 @@ capture_continuation (scm_thread *thread)
   if (mra == scm_jit_return_to_interpreter_trampoline)
     mra = NULL;
 #endif
-  SCM vm_cont = capture_stack (vp->stack_top,
-                               SCM_FRAME_DYNAMIC_LINK (vp->fp),
-                               SCM_FRAME_PREVIOUS_SP (vp->fp),
-                               SCM_FRAME_VIRTUAL_RETURN_ADDRESS (vp->fp),
-                               mra,
-                               scm_dynstack_capture_all (&thread->dynstack),
-                               0);
-  return scm_i_make_continuation (thread, vm_cont);
+  struct scm_vm_cont *cont =
+    capture_stack (thread,
+                   vp->stack_top,
+                   SCM_FRAME_DYNAMIC_LINK (vp->fp),
+                   SCM_FRAME_PREVIOUS_SP (vp->fp),
+                   SCM_FRAME_VIRTUAL_RETURN_ADDRESS (vp->fp),
+                   mra,
+                   scm_dynstack_capture_all (&thread->dynstack),
+                   0);
+  return scm_i_make_continuation (thread, cont);
 }
 
 static uint8_t*
@@ -1140,11 +1150,11 @@ compose_continuation (scm_thread *thread, SCM cont)
 {
   struct scm_vm *vp = &thread->vm;
   size_t nargs;
-  struct scm_vm_cont *cp;
+  struct scm_vm_cont *cp = scm_to_vm_cont (cont);
   union scm_vm_stack_element *args;
   ptrdiff_t old_fp_offset;
 
-  if (SCM_UNLIKELY (! SCM_VM_CONT_REWINDABLE_P (cont)))
+  if (SCM_UNLIKELY (!scm_vm_cont_is_rewindable (cont)))
     scm_wrong_type_arg_msg (NULL, 0, cont, "resumable continuation");
 
 #if ENABLE_JIT
@@ -1157,7 +1167,7 @@ compose_continuation (scm_thread *thread, SCM cont)
   args = alloca (nargs * sizeof (*args));
   memcpy (args, vp->sp, nargs * sizeof (*args));
 
-  cp = SCM_VM_CONT_DATA (cont);
+  cp = scm_to_vm_cont (cont);
 
   old_fp_offset = vp->stack_top - vp->fp;
 
@@ -1165,8 +1175,8 @@ compose_continuation (scm_thread *thread, SCM cont)
 
   gc_inhibit_preemption (thread->mutator);
   memcpy (vp->fp - cp->stack_size,
-          cp->stack_bottom,
-          cp->stack_size * sizeof (*cp->stack_bottom));
+          cp->stack_slice,
+          cp->stack_size * sizeof (cp->stack_slice[0]));
   vp->fp -= cp->fp_offset;
   vp->ip = cp->vra;
   gc_reallow_preemption (thread->mutator);
@@ -1242,14 +1252,14 @@ foreign_call (scm_thread *thread, SCM cif, SCM pointer)
 }
 
 static SCM
-capture_delimited_continuation (struct scm_vm *vp,
+capture_delimited_continuation (scm_thread *thread,
+                                struct scm_vm *vp,
                                 union scm_vm_stack_element *saved_fp,
                                 uint8_t *saved_mra,
                                 jmp_buf *saved_registers,
                                 scm_t_dynstack *dynstack,
                                 jmp_buf *current_registers)
 {
-  SCM vm_cont;
   uint32_t flags;
   union scm_vm_stack_element *base_fp;
 
@@ -1278,10 +1288,11 @@ capture_delimited_continuation (struct scm_vm *vp,
   /* Capture from the base_fp to the top thunk application frame.  Don't
      capture values from the most recent frame, as they are the abort
      args.  */
-  vm_cont = capture_stack (base_fp, vp->fp, vp->fp, vp->ip,
-                           saved_mra, dynstack, flags);
+  struct scm_vm_cont *vm_cont =
+    capture_stack (thread, base_fp, vp->fp, vp->fp, vp->ip, saved_mra,
+                   dynstack, flags);
 
-  return scm_i_make_composable_continuation (vm_cont);
+  return scm_i_make_composable_continuation (scm_from_vm_cont (vm_cont));
 }
 
 void
@@ -1401,8 +1412,9 @@ abort_to_prompt (scm_thread *thread, uint8_t *saved_mra)
       scm_t_dynstack *captured;
 
       captured = scm_dynstack_capture (dynstack, SCM_DYNSTACK_NEXT (prompt));
-      cont = capture_delimited_continuation (vp, fp, saved_mra, registers,
-                                             captured, thread->vm.registers);
+      cont = capture_delimited_continuation (thread, vp, fp, saved_mra,
+                                             registers, captured,
+                                             thread->vm.registers);
     }
 
   /* Unwind.  */
