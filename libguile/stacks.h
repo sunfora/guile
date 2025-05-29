@@ -1,7 +1,7 @@
 #ifndef SCM_STACKS_H
 #define SCM_STACKS_H
 
-/* Copyright 1995-1996,2000-2001,2004,2006,2008,2018
+/* Copyright 1995-1996,2000-2001,2004,2006,2008,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -43,7 +43,7 @@ SCM_API SCM scm_stack_type;
 #define SCM_STACK_FRAME(obj) (SCM_STRUCT_SLOT_REF (obj,2))
 #define SCM_SET_STACK_FRAME(obj,f) (SCM_STRUCT_SLOT_SET (obj,2,f))
 
-#define SCM_FRAMEP(obj) (SCM_VM_FRAME_P (obj))
+#define SCM_FRAMEP(obj) (scm_is_vm_frame (obj))
 
 #define SCM_VALIDATE_STACK(pos, v) \
   SCM_MAKE_VALIDATE_MSG (pos, v, STACKP, "stack")

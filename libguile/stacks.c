@@ -333,8 +333,9 @@ SCM_DEFINE (scm_make_stack, "make-stack", 1, 0, 1,
     }
   else if (SCM_VM_FRAME_P (obj))
     {
-      kind = SCM_VM_FRAME_KIND (obj);
-      memcpy (&frame, SCM_VM_FRAME_DATA (obj), sizeof frame);
+      struct scm_vm_frame *f = scm_vm_frame (obj);
+      kind = scm_vm_frame_kind (f);
+      scm_frame_init_from_vm_frame (&frame, f);
     }
   else if (SCM_CONTINUATIONP (obj))
     /* FIXME: Narrowing to prompt tags should narrow with respect to the prompts

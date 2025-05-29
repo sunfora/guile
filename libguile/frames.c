@@ -93,13 +93,10 @@ frame_stack_top (enum scm_vm_frame_kind kind, const struct scm_frame *frame)
 }
 
 union scm_vm_stack_element*
-scm_i_frame_stack_top (SCM frame)
+scm_vm_frame_stack_top (struct scm_vm_frame *frame)
 #define FUNC_NAME "frame-stack-top"
 {
-  SCM_VALIDATE_VM_FRAME (1, frame);
-
-  return frame_stack_top (SCM_VM_FRAME_KIND (frame),
-                          SCM_VM_FRAME_DATA (frame));
+  return frame_stack_top (scm_vm_frame_kind (frame), &frame->frame);
 }
 #undef FUNC_NAME
 
@@ -111,7 +108,7 @@ SCM_DEFINE (scm_frame_p, "frame?", 1, 0, 0,
 	    "")
 #define FUNC_NAME s_scm_frame_p
 {
-  return scm_from_bool (SCM_VM_FRAME_P (obj));
+  return scm_from_bool (scm_is_vm_frame (obj));
 }
 #undef FUNC_NAME
 
@@ -218,9 +215,10 @@ scm_frame_num_locals (SCM frame)
   union scm_vm_stack_element *fp, *sp;
 
   SCM_VALIDATE_VM_FRAME (1, frame);
+  struct scm_vm_frame *f = scm_vm_frame (frame);
 
-  fp = SCM_VM_FRAME_FP (frame);
-  sp = SCM_VM_FRAME_SP (frame);
+  fp = scm_vm_frame_fp (f);
+  sp = scm_vm_frame_sp (f);
 
   return scm_from_ptrdiff_t (SCM_FRAME_NUM_LOCALS (fp, sp));
 }
@@ -263,11 +261,12 @@ scm_frame_local_ref (SCM frame, SCM index, SCM representation)
   enum stack_item_representation repr;
 
   SCM_VALIDATE_VM_FRAME (1, frame);
+  struct scm_vm_frame *f = scm_vm_frame (frame);
   SCM_VALIDATE_UINT_COPY (2, index, i);
   repr = scm_to_stack_item_representation (representation, FUNC_NAME, SCM_ARG3);
 
-  fp = SCM_VM_FRAME_FP (frame);
-  sp = SCM_VM_FRAME_SP (frame);
+  fp = scm_vm_frame_fp (f);
+  sp = scm_vm_frame_sp (f);
 
   if (i < SCM_FRAME_NUM_LOCALS (fp, sp))
     {
@@ -306,8 +305,9 @@ scm_frame_local_set_x (SCM frame, SCM index, SCM val, SCM representation)
   SCM_VALIDATE_UINT_COPY (2, index, i);
   repr = scm_to_stack_item_representation (representation, FUNC_NAME, SCM_ARG3);
 
-  fp = SCM_VM_FRAME_FP (frame);
-  sp = SCM_VM_FRAME_SP (frame);
+  struct scm_vm_frame *f = scm_vm_frame (frame);
+  fp = scm_vm_frame_fp (f);
+  sp = scm_vm_frame_sp (f);
 
   if (i < SCM_FRAME_NUM_LOCALS (fp, sp))
     {
@@ -349,10 +349,11 @@ scm_frame_return_values (SCM frame)
   size_t n;
 
   SCM_VALIDATE_VM_FRAME (1, frame);
+  struct scm_vm_frame *f = scm_vm_frame (frame);
 
-  ip = SCM_VM_FRAME_IP (frame);
-  fp = SCM_VM_FRAME_FP (frame);
-  sp = SCM_VM_FRAME_SP (frame);
+  ip = scm_vm_frame_ip (f);
+  fp = scm_vm_frame_fp (f);
+  sp = scm_vm_frame_sp (f);
 
   if ((*ip & 0xff) != scm_op_return_values)
     scm_wrong_type_arg_msg (FUNC_NAME, 1, frame, "not a return frame");
@@ -371,7 +372,7 @@ SCM_DEFINE (scm_frame_address, "frame-address", 1, 0, 0,
 #define FUNC_NAME s_scm_frame_address
 {
   SCM_VALIDATE_VM_FRAME (1, frame);
-  return scm_from_ptrdiff_t (SCM_VM_FRAME_FP_OFFSET (frame));
+  return scm_from_ptrdiff_t (scm_vm_frame (frame)->frame.fp_offset);
 }
 #undef FUNC_NAME
 
@@ -382,7 +383,7 @@ SCM_DEFINE (scm_frame_stack_pointer, "frame-stack-pointer", 1, 0, 0,
 {
   SCM_VALIDATE_VM_FRAME (1, frame);
 
-  return scm_from_ptrdiff_t (SCM_VM_FRAME_SP_OFFSET (frame));
+  return scm_from_ptrdiff_t (scm_vm_frame (frame)->frame.sp_offset);
 }
 #undef FUNC_NAME
 
@@ -393,7 +394,7 @@ SCM_DEFINE (scm_frame_instruction_pointer, "frame-instruction-pointer", 1, 0, 0,
 {
   SCM_VALIDATE_VM_FRAME (1, frame);
 
-  return scm_from_uintptr_t ((uintptr_t) SCM_VM_FRAME_IP (frame));
+  return scm_from_uintptr_t ((uintptr_t) scm_vm_frame (frame)->frame.ip);
 }
 #undef FUNC_NAME
 
@@ -403,8 +404,9 @@ SCM_DEFINE (scm_frame_return_address, "frame-return-address", 1, 0, 0,
 #define FUNC_NAME s_scm_frame_return_address
 {
   SCM_VALIDATE_VM_FRAME (1, frame);
+  struct scm_vm_frame *f = scm_vm_frame (frame);
   return scm_from_uintptr_t ((uintptr_t) (SCM_FRAME_VIRTUAL_RETURN_ADDRESS
-                                          (SCM_VM_FRAME_FP (frame))));
+                                          (scm_vm_frame_fp (f))));
 }
 #undef FUNC_NAME
 
@@ -417,7 +419,7 @@ SCM_DEFINE (scm_frame_dynamic_link, "frame-dynamic-link", 1, 0, 0,
   /* fixme: munge fp if holder is a continuation */
   return scm_from_uintptr_t
     ((uintptr_t)
-     SCM_FRAME_DYNAMIC_LINK (SCM_VM_FRAME_FP (frame)));
+     SCM_FRAME_DYNAMIC_LINK (scm_vm_frame_fp (scm_vm_frame (frame))));
 }
 #undef FUNC_NAME
 
@@ -454,15 +456,14 @@ SCM_DEFINE (scm_frame_previous, "frame-previous", 1, 0, 0,
 	    "")
 #define FUNC_NAME s_scm_frame_previous
 {
-  enum scm_vm_frame_kind kind;
-  struct scm_frame tmp;
-
   SCM_VALIDATE_VM_FRAME (1, frame);
 
-  kind = SCM_VM_FRAME_KIND (frame);
-  memcpy (&tmp, SCM_VM_FRAME_DATA (frame), sizeof tmp);
+  struct scm_vm_frame *vm_frame = scm_vm_frame (frame);
+  enum scm_vm_frame_kind kind = scm_vm_frame_kind (vm_frame);
+  struct scm_frame tmp;
+  scm_frame_init_from_vm_frame (&tmp, vm_frame);
 
-  if (!scm_c_frame_previous (SCM_VM_FRAME_KIND (frame), &tmp))
+  if (!scm_c_frame_previous (kind, &tmp))
     return SCM_BOOL_F;
 
   return scm_c_make_frame (kind, &tmp);
