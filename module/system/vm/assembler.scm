@@ -131,6 +131,8 @@
             emit-program?
             emit-vm-continuation?
             emit-bytevector?
+            emit-mutable-bytevector?
+            emit-immutable-bytevector?
             emit-thread?
             emit-array?
             emit-bitvector?
@@ -1864,7 +1866,7 @@ should be .data or .rodata), and return the resulting linker object.
   (define tc7-program #x45)
 
   (define tc7-bytevector #x4d)
-  (define bytevector-immutable-flag #x200)
+  (define bytevector-immutable-flag #x80)
 
   (define tc7-array #x5d)
 

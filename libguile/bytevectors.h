@@ -122,10 +122,9 @@ SCM_API SCM scm_utf32_to_string (SCM, SCM);
 /* Internal API.  */
 
 #define SCM_BYTEVECTOR_P(x) (SCM_HAS_TYP7 (x, scm_tc7_bytevector))
-#define SCM_BYTEVECTOR_FLAGS(_bv) (SCM_CELL_TYPE (_bv) & 0xff00)
 
+#define SCM_F_BYTEVECTOR_IMMUTABLE 0x80UL
 #define SCM_F_BYTEVECTOR_CONTIGUOUS 0x100UL
-#define SCM_F_BYTEVECTOR_IMMUTABLE 0x200UL
 
 #define SCM_MUTABLE_BYTEVECTOR_P(x)                                     \
   (SCM_NIMP (x) &&                                                      \
@@ -135,7 +134,7 @@ SCM_API SCM scm_utf32_to_string (SCM, SCM);
 #define SCM_BYTEVECTOR_ELEMENT_TYPE(_bv)	\
   (SCM_CELL_TYPE (_bv) >> 16)
 #define SCM_BYTEVECTOR_CONTIGUOUS_P(_bv)	\
-  (SCM_BYTEVECTOR_FLAGS (_bv) & SCM_F_BYTEVECTOR_CONTIGUOUS)
+  (SCM_CELL_TYPE (_bv) & SCM_F_BYTEVECTOR_CONTIGUOUS)
 
 #define SCM_BYTEVECTOR_TYPE_SIZE(var)                           \
   (scm_i_array_element_type_sizes[SCM_BYTEVECTOR_ELEMENT_TYPE (var)]/8)

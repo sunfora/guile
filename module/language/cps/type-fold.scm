@@ -1,5 +1,5 @@
 ;;; Abstract constant folding on CPS
-;;; Copyright (C) 2014-2020, 2023 Free Software Foundation, Inc.
+;;; Copyright (C) 2014-2020, 2023, 2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -137,7 +137,8 @@
 ;; All the cases that are in compile-bytecode.
 (define-unary-type-predicate-folder bignum? &bignum)
 (define-unary-type-predicate-folder bitvector? &bitvector)
-(define-unary-type-predicate-folder bytevector? &bytevector)
+(define-unary-type-predicate-folder mutable-bytevector? &mutable-bytevector)
+(define-unary-type-predicate-folder immutable-bytevector? &immutable-bytevector)
 (define-unary-type-predicate-folder char? &char)
 (define-unary-type-predicate-folder compnum? &complex)
 (define-unary-type-predicate-folder fixnum? &fixnum)
@@ -160,6 +161,12 @@
   (cond
    ((zero? (logand type &vector)) (values #t #f))
    ((type<=? type &vector) (values #t #t))
+   (else (values #f #f))))
+
+(define-unary-branch-folder (bytevector? type min max)
+  (cond
+   ((zero? (logand type &bytevector)) (values #t #f))
+   ((type<=? type &bytevector) (values #t #t))
    (else (values #f #f))))
 
 (define-unary-branch-folder (procedure? type min max)

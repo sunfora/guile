@@ -50,6 +50,8 @@
             %tc7-program
             %tc7-vm-continuation
             %tc7-bytevector
+            %tc8-immutable-bytevector
+            %tc8-mutable-bytevector
             %tc7-thread
             %tc7-array
             %tc7-bitvector
@@ -145,6 +147,10 @@
   (program          program?               #b1111111       #b1000101)
   (vm-continuation  vm-continuation?       #b1111111       #b1000111)
   (bytevector       bytevector?            #b1111111       #b1001101)
+  (immutable-bytevector
+                    immutable-bytevector? #b11111111      #b11001101)
+  (mutable-bytevector
+                    mutable-bytevector?   #b11111111      #b01001101)
   (thread           thread?                #b1111111       #b1001111)
   ;;(unused         unused                 #b1111111       #b1010101)
   ;;(unused         unused                 #b1111111       #b1010111)

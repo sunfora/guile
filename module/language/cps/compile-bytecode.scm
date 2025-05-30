@@ -504,6 +504,8 @@
         (#('program? #f (a)) (unary emit-program? a))
         (#('vm-continuation? #f (a)) (unary emit-vm-continuation? a))
         (#('bytevector? #f (a)) (unary emit-bytevector? a))
+        (#('immutable-bytevector? #f (a)) (unary emit-immutable-bytevector? a))
+        (#('mutable-bytevector? #f (a)) (unary emit-mutable-bytevector? a))
         (#('thread? #f (a)) (unary emit-thread? a))
         (#('array? #f (a)) (unary emit-array? a))
         (#('bitvector? #f (a)) (unary emit-bitvector? a))

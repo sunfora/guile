@@ -1,6 +1,6 @@
 ;;; Effects analysis on CPS
 
-;; Copyright (C) 2011-2015,2017-2021,2023 Free Software Foundation, Inc.
+;; Copyright (C) 2011-2015,2017-2021,2023,2025 Free Software Foundation, Inc.
 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -408,6 +408,8 @@ the LABELS that are clobbered by the effects of LABEL."
   ((bignum? arg))
   ((bitvector? arg))
   ((bytevector? arg))
+  ((mutable-bytevector? arg))
+  ((immutable-bytevector? arg))
   ((char? arg))
   ((compnum? arg))
   ((eq-constant? arg))
