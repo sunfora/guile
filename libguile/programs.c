@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2014,2017-2019
+/* Copyright 2001,2009-2014,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -43,10 +43,10 @@
 
 static SCM write_program = SCM_BOOL_F;
 
-SCM_DEFINE (scm_program_code, "program-code", 1, 0, 0,
-            (SCM program),
-            "")
-#define FUNC_NAME s_scm_program_code
+SCM_DEFINE_STATIC (program_code, "program-code", 1, 0, 0,
+                   (SCM program),
+                   "")
+#define FUNC_NAME s_program_code
 {
   SCM_VALIDATE_PROGRAM (1, program);
 
@@ -148,19 +148,19 @@ scm_i_program_print (SCM program, SCM port, scm_print_state *pstate)
  * Scheme interface
  */
 
-SCM_DEFINE (scm_program_p, "program?", 1, 0, 0,
-	    (SCM obj),
-	    "")
-#define FUNC_NAME s_scm_program_p
+SCM_DEFINE_STATIC (program_p, "program?", 1, 0, 0,
+                   (SCM obj),
+                   "")
+#define FUNC_NAME s_program_p
 {
   return scm_from_bool (SCM_PROGRAM_P (obj));
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_primitive_code_p, "primitive-code?", 1, 0, 0,
-	    (SCM code),
-	    "")
-#define FUNC_NAME s_scm_primitive_code_p
+SCM_DEFINE_STATIC (primitive_code_p, "primitive-code?", 1, 0, 0,
+                   (SCM code),
+                   "")
+#define FUNC_NAME s_primitive_code_p
 {
   const uint32_t * ptr = (const uint32_t *) scm_to_uintptr_t (code);
 
@@ -168,10 +168,10 @@ SCM_DEFINE (scm_primitive_code_p, "primitive-code?", 1, 0, 0,
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_primitive_call_ip, "primitive-call-ip", 1, 0, 0,
-	    (SCM prim),
-	    "")
-#define FUNC_NAME s_scm_primitive_call_ip
+SCM_DEFINE_STATIC (primitive_call_ip, "primitive-call-ip", 1, 0, 0,
+                   (SCM prim),
+                   "")
+#define FUNC_NAME s_primitive_call_ip
 {
   uintptr_t ip;
 
@@ -182,10 +182,10 @@ SCM_DEFINE (scm_primitive_call_ip, "primitive-call-ip", 1, 0, 0,
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_primitive_code_name, "primitive-code-name", 1, 0, 0,
-	    (SCM code),
-	    "")
-#define FUNC_NAME s_scm_primitive_code_name
+SCM_DEFINE_STATIC (primitive_code_name, "primitive-code-name", 1, 0, 0,
+                   (SCM code),
+                   "")
+#define FUNC_NAME s_primitive_code_name
 {
   const uint32_t * ptr = (const uint32_t *) scm_to_uintptr_t (code);
 
@@ -224,10 +224,10 @@ scm_program_address_range (SCM program)
   return scm_call_1 (scm_variable_ref (program_address_range), program);
 }
 
-SCM_DEFINE (scm_program_num_free_variables, "program-num-free-variables", 1, 0, 0,
-	    (SCM program),
-	    "")
-#define FUNC_NAME s_scm_program_num_free_variables
+SCM_DEFINE_STATIC (program_num_free_variables, "program-num-free-variables",
+                   1, 0, 0, (SCM program),
+                   "")
+#define FUNC_NAME s_program_num_free_variables
 {
   SCM_VALIDATE_PROGRAM (1, program);
 
@@ -235,10 +235,10 @@ SCM_DEFINE (scm_program_num_free_variables, "program-num-free-variables", 1, 0, 
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_program_free_variable_ref, "program-free-variable-ref", 2, 0, 0,
-	    (SCM program, SCM i),
-	    "")
-#define FUNC_NAME s_scm_program_free_variable_ref
+SCM_DEFINE_STATIC (program_free_variable_ref, "program-free-variable-ref",
+                   2, 0, 0, (SCM program, SCM i),
+                   "")
+#define FUNC_NAME s_program_free_variable_ref
 {
   unsigned long idx;
 
@@ -250,10 +250,10 @@ SCM_DEFINE (scm_program_free_variable_ref, "program-free-variable-ref", 2, 0, 0,
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_program_free_variable_set_x, "program-free-variable-set!", 3, 0, 0,
-	    (SCM program, SCM i, SCM x),
-	    "")
-#define FUNC_NAME s_scm_program_free_variable_set_x
+SCM_DEFINE_STATIC (program_free_variable_set_x, "program-free-variable-set!",
+                   3, 0, 0, (SCM program, SCM i, SCM x),
+                   "")
+#define FUNC_NAME s_program_free_variable_set_x
 {
   unsigned long idx;
 

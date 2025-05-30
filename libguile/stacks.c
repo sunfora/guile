@@ -122,13 +122,13 @@ narrow_stack (long len, enum scm_vm_frame_kind kind, struct scm_frame *frame,
   /* Resolve procedure cuts to address ranges, if possible.  If the
      debug information has been stripped, this might not be
      possible.  */
-  if (scm_is_true (scm_program_p (inner_cut)))
+  if (scm_is_program (inner_cut))
     {
       SCM addr_range = scm_program_address_range (inner_cut);
       if (scm_is_pair (addr_range))
         inner_cut = addr_range;
     }
-  if (scm_is_true (scm_program_p (outer_cut)))
+  if (scm_is_program (outer_cut))
     {
       SCM addr_range = scm_program_address_range (outer_cut);
       if (scm_is_pair (addr_range))

@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2014,2018
+/* Copyright 2001,2009-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -54,26 +54,20 @@ scm_i_make_program (const uint32_t *code)
 {
   return scm_cell (scm_tc7_program, (scm_t_bits)code);
 }
+
+static inline int
+scm_is_program (SCM x)
+{
+  return SCM_PROGRAM_P (x);
+}
 #endif
-
-SCM_INTERNAL SCM scm_program_p (SCM obj);
-SCM_INTERNAL SCM scm_program_code (SCM program);
-
-SCM_INTERNAL SCM scm_primitive_code_p (SCM code);
-SCM_INTERNAL SCM scm_primitive_code_name (SCM code);
-SCM_INTERNAL SCM scm_primitive_call_ip (SCM prim);
 
 SCM_INTERNAL SCM scm_i_program_name (SCM program);
 SCM_INTERNAL SCM scm_i_program_documentation (SCM program);
 SCM_INTERNAL SCM scm_i_program_properties (SCM program);
 
 SCM_INTERNAL SCM scm_find_source_for_addr (SCM ip);
-
 SCM_INTERNAL SCM scm_program_address_range (SCM program);
-
-SCM_API SCM scm_program_num_free_variables (SCM program);
-SCM_API SCM scm_program_free_variable_ref (SCM program, SCM i);
-SCM_API SCM scm_program_free_variable_set_x (SCM program, SCM i, SCM x);
 
 SCM_INTERNAL int scm_i_program_arity (SCM program, int *req, int *opt, int *rest);
 SCM_INTERNAL void scm_i_program_print (SCM program, SCM port,
