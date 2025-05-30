@@ -1864,7 +1864,6 @@ should be .data or .rodata), and return the resulting linker object.
   (define tc7-program #x45)
 
   (define tc7-bytevector #x4d)
-  ;; This flag is intended to be left-shifted by 7 bits.
   (define bytevector-immutable-flag #x200)
 
   (define tc7-array #x5d)
@@ -2029,11 +2028,8 @@ should be .data or .rodata), and return the resulting linker object.
                        (logior tc7-bitvector
                                bitvector-immutable-flag)
                        (logior tc7-bytevector
-                               ;; Bytevector immutable flag also shifted
-                               ;; left.
-                               (ash (logior bytevector-immutable-flag
-                                            (array-type-code obj))
-                                    7)))))
+                               bytevector-immutable-flag
+                               (ash (array-type-code obj) 16)))))
           (case word-size
             ((4)
              (bytevector-u32-set! buf pos tag endianness)

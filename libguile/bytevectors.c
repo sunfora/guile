@@ -196,8 +196,6 @@
 #define SCM_BYTEVECTOR_HEADER_BYTES		\
   (SCM_BYTEVECTOR_HEADER_SIZE * sizeof (scm_t_bits))
 
-#define SCM_BYTEVECTOR_SET_FLAG(bv, flag) \
-  SCM_SET_BYTEVECTOR_FLAGS ((bv), SCM_BYTEVECTOR_FLAGS (bv) | flag)
 #define SCM_BYTEVECTOR_SET_LENGTH(_bv, _len)            \
   SCM_SET_CELL_WORD_1 ((_bv), (scm_t_bits) (_len))
 #define SCM_BYTEVECTOR_SET_CONTENTS(_bv, _contents)	\
@@ -212,6 +210,12 @@
 /* The empty bytevector.  */
 SCM scm_null_bytevector = SCM_UNSPECIFIED;
 
+
+static scm_t_bits
+make_bytevector_tag (scm_t_bits flags, scm_t_array_element_type element_type)
+{
+  return scm_tc7_bytevector | flags | (element_type << 16);
+}
 
 static inline SCM
 make_bytevector (size_t len, scm_t_array_element_type element_type)
@@ -245,8 +249,8 @@ make_bytevector (size_t len, scm_t_array_element_type element_type)
       ret = SCM_PACK_POINTER (contents);
       contents += SCM_BYTEVECTOR_HEADER_BYTES;
 
-      SCM_SET_BYTEVECTOR_FLAGS (ret,
-                                element_type | SCM_F_BYTEVECTOR_CONTIGUOUS);
+      scm_t_bits flags = SCM_F_BYTEVECTOR_CONTIGUOUS;
+      SCM_SET_CELL_TYPE (ret, make_bytevector_tag (flags, element_type));
       SCM_BYTEVECTOR_SET_LENGTH (ret, c_len);
       SCM_BYTEVECTOR_SET_CONTENTS (ret, contents);
       SCM_BYTEVECTOR_SET_PARENT (ret, SCM_BOOL_F);
@@ -260,7 +264,8 @@ make_bytevector (size_t len, scm_t_array_element_type element_type)
    automatically reclaimed when it becomes unreachable.  */
 static inline SCM
 make_bytevector_from_buffer (size_t len, void *contents,
-			     scm_t_array_element_type element_type)
+			     scm_t_array_element_type element_type,
+                             SCM parent, int is_immutable)
 {
   SCM ret;
 
@@ -275,10 +280,11 @@ make_bytevector_from_buffer (size_t len, void *contents,
 
       c_len = len * (scm_i_array_element_type_sizes[element_type] / 8);
 
-      SCM_SET_BYTEVECTOR_FLAGS (ret, element_type);
+      scm_t_bits flags = is_immutable ? SCM_F_BYTEVECTOR_IMMUTABLE : 0;
+      SCM_SET_CELL_TYPE (ret, make_bytevector_tag (flags, element_type));
       SCM_BYTEVECTOR_SET_LENGTH (ret, c_len);
       SCM_BYTEVECTOR_SET_CONTENTS (ret, contents);
-      SCM_BYTEVECTOR_SET_PARENT (ret, SCM_BOOL_F);
+      SCM_BYTEVECTOR_SET_PARENT (ret, parent);
     }
 
   return ret;
@@ -306,24 +312,15 @@ scm_i_make_typed_bytevector (size_t len, scm_t_array_element_type element_type)
 SCM
 scm_c_take_gc_bytevector (signed char *contents, size_t len, SCM parent)
 {
-  SCM ret;
-
-  ret = make_bytevector_from_buffer (len, contents, SCM_ARRAY_ELEMENT_TYPE_VU8);
-  SCM_BYTEVECTOR_SET_PARENT (ret, parent);
-
-  return ret;
+  return make_bytevector_from_buffer (len, contents, SCM_ARRAY_ELEMENT_TYPE_VU8,
+                                      parent, 0);
 }
 
 SCM
 scm_c_take_typed_bytevector (signed char *contents, size_t len,
                              scm_t_array_element_type element_type, SCM parent)
 {
-  SCM ret;
-
-  ret = make_bytevector_from_buffer (len, contents, element_type);
-  SCM_BYTEVECTOR_SET_PARENT (ret, parent);
-
-  return ret;
+  return make_bytevector_from_buffer (len, contents, element_type, parent, 0);
 }
 
 SCM_DEFINE (scm_bytevector_slice, "bytevector-slice", 2, 1, 0,
@@ -339,7 +336,6 @@ SCM_DEFINE (scm_bytevector_slice, "bytevector-slice", 2, 1, 0,
             "on its element type size.\n")
 #define FUNC_NAME s_scm_bytevector_slice
 {
-  SCM ret;
   size_t c_offset, c_size;
   scm_t_array_element_type element_type;
 
@@ -373,19 +369,11 @@ SCM_DEFINE (scm_bytevector_slice, "bytevector-slice", 2, 1, 0,
   else
     c_size /= (scm_i_array_element_type_sizes[element_type] / 8);
 
-  ret = make_bytevector_from_buffer (c_size,
-                                     SCM_BYTEVECTOR_CONTENTS (bv) + c_offset,
-                                     element_type);
-  if (!SCM_MUTABLE_BYTEVECTOR_P (bv))
-    {
-      /* Preserve the immutability property.  */
-      scm_t_bits flags = SCM_BYTEVECTOR_FLAGS (ret);
-      SCM_SET_BYTEVECTOR_FLAGS (ret, flags | SCM_F_BYTEVECTOR_IMMUTABLE);
-    }
-
-  SCM_BYTEVECTOR_SET_PARENT (ret, bv);
-
-  return ret;
+  return make_bytevector_from_buffer (c_size,
+                                      SCM_BYTEVECTOR_CONTENTS (bv) + c_offset,
+                                      element_type,
+                                      bv,
+                                      !SCM_MUTABLE_BYTEVECTOR_P (bv));
 }
 #undef FUNC_NAME
 

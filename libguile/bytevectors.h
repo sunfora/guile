@@ -1,7 +1,7 @@
 #ifndef SCM_BYTEVECTORS_H
 #define SCM_BYTEVECTORS_H
 
-/* Copyright 2009, 2011, 2018, 2023
+/* Copyright 2009, 2011, 2018, 2023, 2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -121,24 +121,19 @@ SCM_API SCM scm_utf32_to_string (SCM, SCM);
 
 /* Internal API.  */
 
-#define SCM_BYTEVECTOR_P(x)				\
-  (SCM_HAS_TYP7 (x, scm_tc7_bytevector))
-#define SCM_BYTEVECTOR_FLAGS(_bv)		\
-  (SCM_CELL_TYPE (_bv) >> 7UL)
-#define SCM_SET_BYTEVECTOR_FLAGS(_bv, _f)				\
-  SCM_SET_CELL_TYPE ((_bv),						\
-		     scm_tc7_bytevector | ((scm_t_bits)(_f) << 7UL))
+#define SCM_BYTEVECTOR_P(x) (SCM_HAS_TYP7 (x, scm_tc7_bytevector))
+#define SCM_BYTEVECTOR_FLAGS(_bv) (SCM_CELL_TYPE (_bv) & 0xff00)
 
 #define SCM_F_BYTEVECTOR_CONTIGUOUS 0x100UL
 #define SCM_F_BYTEVECTOR_IMMUTABLE 0x200UL
 
 #define SCM_MUTABLE_BYTEVECTOR_P(x)                                     \
   (SCM_NIMP (x) &&                                                      \
-   ((SCM_CELL_TYPE (x) & (0x7fUL | (SCM_F_BYTEVECTOR_IMMUTABLE << 7UL)))  \
+   ((SCM_CELL_TYPE (x) & (0x7fUL | SCM_F_BYTEVECTOR_IMMUTABLE))  \
     == scm_tc7_bytevector))
 
 #define SCM_BYTEVECTOR_ELEMENT_TYPE(_bv)	\
-  (SCM_BYTEVECTOR_FLAGS (_bv) & 0xffUL)
+  (SCM_CELL_TYPE (_bv) >> 16)
 #define SCM_BYTEVECTOR_CONTIGUOUS_P(_bv)	\
   (SCM_BYTEVECTOR_FLAGS (_bv) & SCM_F_BYTEVECTOR_CONTIGUOUS)
 
