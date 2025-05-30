@@ -788,7 +788,7 @@ two_valued_wta_dispatch_2 (SCM gf, SCM a1, SCM a2, int pos,
 {
   SCM vals = scm_wta_dispatch_2 (gf, a1, a2, pos, subr);
   
-  scm_i_extract_values_2 (vals, rp1, rp2);
+  scm_values_extract_2 (vals, rp1, rp2);
 }
 
 SCM_DEFINE (scm_euclidean_quotient, "euclidean-quotient", 2, 0, 0,

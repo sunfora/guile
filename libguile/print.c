@@ -707,8 +707,8 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	  break;
         case scm_tc7_values:
           scm_puts ("#<values (", port);
-          print_vector (exp, scm_i_nvalues (exp), scm_c_value_ref, port,
-                        pstate);
+          print_vector (exp, scm_values_count (scm_to_values (exp)),
+                        scm_c_value_ref, port, pstate);
           scm_puts (">", port);
           break;
 	case scm_tc7_program:

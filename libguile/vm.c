@@ -1228,10 +1228,11 @@ expand_apply_argument (scm_thread *thread)
 static void
 unpack_values_object (scm_thread *thread, SCM obj)
 {
-  size_t n, nvals = scm_i_nvalues (obj);
+  struct scm_values *values = scm_to_values (obj);
+  size_t n, nvals = scm_values_count (values);
   alloc_frame (thread, nvals);
   for (n = 0; n < nvals; n++)
-    SCM_FRAME_LOCAL (thread->vm.fp, n) = scm_i_value_ref (obj, n);
+    SCM_FRAME_LOCAL (thread->vm.fp, n) = scm_values_ref (values, n);
 }
 
 static void

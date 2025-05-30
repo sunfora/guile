@@ -228,8 +228,9 @@ truncate_values (SCM x)
     return x;
   else
     {
-      if (SCM_LIKELY (scm_i_nvalues (x) > 0))
-        return scm_i_value_ref (x, 0);
+      struct scm_values *values = scm_to_values (x);
+      if (SCM_LIKELY (scm_values_count (values) > 0))
+        return scm_values_ref (values, 0);
       else
         {
           scm_ithrow (scm_from_utf8_symbol ("vm-run"),
@@ -369,10 +370,11 @@ eval (SCM x, SCM env)
         v = scm_call_0 (producer);
         if (scm_is_values (v))
           {
-            size_t i = scm_i_nvalues (v);
+            struct scm_values *values = scm_to_values (v);
+            size_t i = scm_values_count (values);
             args = SCM_EOL;
             while (i--)
-              args = scm_cons (scm_i_value_ref (v, i), args);
+              args = scm_cons (scm_values_ref (values, i), args);
           }
         else
           args = scm_list_1 (v);

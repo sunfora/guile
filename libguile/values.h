@@ -1,7 +1,7 @@
 #ifndef SCM_VALUES_H
 #define SCM_VALUES_H
 
-/* Copyright 2000-2001,2006,2008,2012,2018
+/* Copyright 2000-2001,2006,2008,2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -31,22 +31,42 @@ scm_is_values (SCM x)
 }
 
 #ifdef BUILDING_LIBGUILE
-static inline size_t
-scm_i_nvalues (SCM x)
+struct scm_values
 {
-  return SCM_CELL_WORD_0 (x) >> 8;
+  scm_t_bits tag_and_count;
+  SCM values[];
+};
+
+static inline struct scm_values*
+scm_to_values (SCM x)
+{
+  if (!scm_is_values (x))
+    abort ();
+  return (struct scm_values*) SCM_UNPACK_POINTER (x);
 }
 
 static inline SCM
-scm_i_value_ref (SCM x, size_t n)
+scm_from_values (struct scm_values *values)
 {
-  return SCM_CELL_OBJECT (x, n+1);
+  return SCM_PACK_POINTER (values);
+}
+
+static inline size_t
+scm_values_count (struct scm_values *x)
+{
+  return x->tag_and_count >> 8;
+}
+
+static inline SCM
+scm_values_ref (struct scm_values *values, size_t n)
+{
+  return values->values[n];
 }
 #endif
 
 #define SCM_VALUESP(x) (scm_is_values (x))
 
-SCM_INTERNAL void scm_i_extract_values_2 (SCM obj, SCM *p1, SCM *p2);
+SCM_INTERNAL void scm_values_extract_2 (SCM obj, SCM *p1, SCM *p2);
 
 SCM_API SCM scm_values (SCM args);
 SCM_API SCM scm_c_values (SCM *base, size_t n);
