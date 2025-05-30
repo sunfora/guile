@@ -1,4 +1,4 @@
-/* Copyright 2010-2013,2018
+/* Copyright 2010-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -95,13 +95,16 @@ scm_i_make_composable_continuation (SCM vmcont)
 {
   scm_t_bits nfree = 1;
   scm_t_bits flags = SCM_F_PROGRAM_IS_PARTIAL_CONTINUATION;
-  SCM ret;
+  scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
 
-  ret = scm_words (scm_tc7_program | (nfree << 16) | flags, nfree + 2);
-  SCM_SET_CELL_WORD_1 (ret, compose_continuation_code.code);
-  SCM_PROGRAM_FREE_VARIABLE_SET (ret, 0, vmcont);
+  struct scm_program *ret =
+    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
+                   "foreign procedure");
+  ret->tag_flags_and_free_variable_count = tag;
+  ret->code = compose_continuation_code.code;
+  ret->free_variables[0] = vmcont;
 
-  return ret;
+  return scm_from_program (ret);
 }
 
 SCM_DEFINE (scm_abort_to_prompt_star, "abort-to-prompt*", 2, 0, 0,

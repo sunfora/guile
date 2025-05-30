@@ -92,7 +92,7 @@ typedef void (*scm_t_thread_u8_scm_sp_vra_mra_intrinsic) (scm_thread*,
                                                           const union scm_vm_stack_element*,
                                                           uint32_t*, uint8_t*);
 typedef void (*scm_t_thread_mra_intrinsic) (scm_thread*, uint8_t*);
-typedef uint32_t* (*scm_t_vra_from_thread_intrinsic) (scm_thread*);
+typedef const uint32_t* (*scm_t_vra_from_thread_intrinsic) (scm_thread*);
 typedef uint8_t* (*scm_t_mra_from_thread_scm_intrinsic) (scm_thread*, SCM);
 typedef uint8_t* (*scm_t_mra_from_thread_mra_intrinsic) (scm_thread*, uint8_t*);
 typedef SCM (*scm_t_scm_from_ptr_intrinsic) (SCM*);

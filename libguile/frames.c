@@ -33,6 +33,7 @@
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
+#include "programs.h"
 #include "symbols.h"
 #include "threads.h"
 #include "variable.h"

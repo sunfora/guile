@@ -485,9 +485,12 @@ define_vm_builtins (void)
   {                                                                     \
     size_t sz = sizeof (builtin##_code);                                \
     vm_builtin_##builtin##_code = instrumented_code (builtin##_code, sz); \
-    vm_builtin_##builtin =                                              \
-      scm_cell (scm_tc7_program | SCM_F_PROGRAM_IS_PRIMITIVE,           \
-                (scm_t_bits)vm_builtin_##builtin##_code);               \
+    struct scm_program *p =                                             \
+      scm_gc_malloc_pointerless (sizeof (struct scm_program), "builtin"); \
+    scm_t_bits tag = scm_tc7_program | SCM_F_PROGRAM_IS_PRIMITIVE;      \
+    p->tag_flags_and_free_variable_count = tag;                         \
+    p->code = vm_builtin_##builtin##_code;                              \
+    vm_builtin_##builtin = scm_from_program (p);                        \
   }
   FOR_EACH_VM_BUILTIN (DEFINE_BUILTIN);
 #undef INDEX_TO_NAME
@@ -1453,23 +1456,23 @@ abort_to_prompt (scm_thread *thread, uint8_t *saved_mra)
   return mra;
 }
 
-static uint32_t *
+static const uint32_t *
 get_callee_vcode (scm_thread *thread)
 {
   struct scm_vm *vp = &thread->vm;
 
   SCM proc = SCM_FRAME_LOCAL (vp->fp, 0);
 
-  if (SCM_LIKELY (SCM_PROGRAM_P (proc)))
-    return SCM_PROGRAM_CODE (proc);
+  if (SCM_LIKELY (scm_is_program (proc)))
+    return scm_program_code (scm_to_program (proc));
 
   while (SCM_STRUCTP (proc) && SCM_STRUCT_APPLICABLE_P (proc))
     {
       proc = SCM_STRUCT_PROCEDURE (proc);
       SCM_FRAME_LOCAL (vp->fp, 0) = proc;
 
-      if (SCM_PROGRAM_P (proc))
-        return SCM_PROGRAM_CODE (proc);
+      if (scm_is_program (proc))
+        return scm_program_code (scm_to_program (proc));
     }
 
   if (SCM_HAS_TYP7 (proc, scm_tc7_smob) && SCM_SMOB_APPLICABLE_P (proc))
@@ -1486,7 +1489,7 @@ get_callee_vcode (scm_thread *thread)
 
       proc = SCM_SMOB_DESCRIPTOR (proc).apply_trampoline;
       SCM_FRAME_LOCAL (vp->fp, 0) = proc;
-      return SCM_PROGRAM_CODE (proc);
+      return scm_program_code (scm_to_program (proc));
     }
 
   vp->ip = SCM_FRAME_VIRTUAL_RETURN_ADDRESS (vp->fp);
@@ -1567,7 +1570,8 @@ scm_call_n (SCM proc, SCM *argv, size_t nargs)
 #endif
       }
     else
-      vp->ip = get_callee_vcode (thread);
+      /* FIXME: Don't strip const qualifier.  */
+      vp->ip = (uint32_t *) get_callee_vcode (thread);
 
     ret = vm_engines[vp->engine](thread);
     thread->vm.registers = prev_registers;

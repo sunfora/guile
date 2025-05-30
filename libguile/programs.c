@@ -40,6 +40,13 @@
 
 #include "programs.h"
 
+
+
+
+#define SCM_PROGRAM_P(x) (scm_is_program (x))
+#define SCM_VALIDATE_PROGRAM(p,x) SCM_MAKE_VALIDATE (p, x, PROGRAM_P)
+
+
 
 static SCM write_program = SCM_BOOL_F;
 
@@ -49,8 +56,9 @@ SCM_DEFINE_STATIC (program_code, "program-code", 1, 0, 0,
 #define FUNC_NAME s_program_code
 {
   SCM_VALIDATE_PROGRAM (1, program);
+  struct scm_program *p = scm_to_program (program);
 
-  return scm_from_uintptr_t ((uintptr_t) SCM_PROGRAM_CODE (program));
+  return scm_from_uintptr_t ((uintptr_t) scm_program_code (p));
 }
 #undef FUNC_NAME
 
@@ -60,7 +68,7 @@ scm_i_program_name (SCM program)
   static SCM program_name = SCM_BOOL_F;
 
   if (SCM_PRIMITIVE_P (program))
-    return scm_i_primitive_name (SCM_PROGRAM_CODE (program));
+    return scm_i_primitive_name (scm_to_program (program)->code);
 
   if (scm_is_false (program_name) && scm_module_system_booted_p)
     program_name =
@@ -113,14 +121,15 @@ scm_i_program_print (SCM program, SCM port, scm_print_state *pstate)
     write_program = scm_c_private_variable ("system vm program",
                                             "write-program");
   
-  if (SCM_PROGRAM_IS_CONTINUATION (program))
+  struct scm_program *p = scm_to_program (program);
+  if (scm_program_is_continuation (p))
     {
       /* twingliness */
       scm_puts ("#<continuation ", port);
       scm_uintprint (SCM_UNPACK (program), 16, port);
       scm_putc ('>', port);
     }
-  else if (SCM_PROGRAM_IS_PARTIAL_CONTINUATION (program))
+  else if (scm_program_is_partial_continuation (p))
     {
       /* twingliness */
       scm_puts ("#<partial-continuation ", port);
@@ -132,7 +141,7 @@ scm_i_program_print (SCM program, SCM port, scm_print_state *pstate)
       scm_puts ("#<program ", port);
       scm_uintprint (SCM_UNPACK (program), 16, port);
       scm_putc (' ', port);
-      scm_uintprint ((uintptr_t) SCM_PROGRAM_CODE (program), 16, port);
+      scm_uintprint ((uintptr_t) p->code, 16, port);
       scm_putc ('>', port);
     }
   else
@@ -153,7 +162,7 @@ SCM_DEFINE_STATIC (program_p, "program?", 1, 0, 0,
                    "")
 #define FUNC_NAME s_program_p
 {
-  return scm_from_bool (SCM_PROGRAM_P (obj));
+  return scm_from_bool (scm_is_program (obj));
 }
 #undef FUNC_NAME
 
@@ -177,7 +186,7 @@ SCM_DEFINE_STATIC (primitive_call_ip, "primitive-call-ip", 1, 0, 0,
 
   SCM_MAKE_VALIDATE (1, prim, PRIMITIVE_P);
 
-  ip = scm_i_primitive_call_ip (prim);
+  ip = scm_i_primitive_call_ip (scm_to_program (prim));
   return ip ? scm_from_uintptr_t (ip) : SCM_BOOL_F;
 }
 #undef FUNC_NAME
@@ -230,8 +239,9 @@ SCM_DEFINE_STATIC (program_num_free_variables, "program-num-free-variables",
 #define FUNC_NAME s_program_num_free_variables
 {
   SCM_VALIDATE_PROGRAM (1, program);
+  struct scm_program *p = scm_to_program (program);
 
-  return scm_from_ulong (SCM_PROGRAM_NUM_FREE_VARIABLES (program));
+  return scm_from_ulong (scm_program_free_variable_count (p));
 }
 #undef FUNC_NAME
 
@@ -244,9 +254,10 @@ SCM_DEFINE_STATIC (program_free_variable_ref, "program-free-variable-ref",
 
   SCM_VALIDATE_PROGRAM (1, program);
   SCM_VALIDATE_ULONG_COPY (2, i, idx);
-  if (idx >= SCM_PROGRAM_NUM_FREE_VARIABLES (program))
+  struct scm_program *p = scm_to_program (program);
+  if (idx >= scm_program_free_variable_count (p))
     SCM_OUT_OF_RANGE (2, i);
-  return SCM_PROGRAM_FREE_VARIABLE_REF (program, idx);
+  return scm_program_free_variable_ref (p, idx);
 }
 #undef FUNC_NAME
 
@@ -259,9 +270,11 @@ SCM_DEFINE_STATIC (program_free_variable_set_x, "program-free-variable-set!",
 
   SCM_VALIDATE_PROGRAM (1, program);
   SCM_VALIDATE_ULONG_COPY (2, i, idx);
-  if (idx >= SCM_PROGRAM_NUM_FREE_VARIABLES (program))
+  struct scm_program *p = scm_to_program (program);
+  if (idx >= scm_program_free_variable_count (p))
     SCM_OUT_OF_RANGE (2, i);
-  SCM_PROGRAM_FREE_VARIABLE_SET (program, idx, x);
+
+  scm_program_free_variable_set_x (p, idx, x);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
@@ -270,7 +283,7 @@ SCM_DEFINE_STATIC (program_free_variable_set_x, "program-free-variable-set!",
 static int
 try_parse_arity (SCM program, int *req, int *opt, int *rest)
 {
-  uint32_t *code = SCM_PROGRAM_CODE (program);
+  const uint32_t *code = scm_program_code (scm_to_program (program));
   uint32_t slots, min;
 
   if ((code[0] & 0xff) == scm_op_instrument_entry)

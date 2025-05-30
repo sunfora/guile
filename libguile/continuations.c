@@ -46,6 +46,7 @@
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
+#include "programs.h"
 #include "smob.h"
 #include "stackchk.h"
 #include "stacks.h"
@@ -99,15 +100,18 @@ struct goto_continuation_code goto_continuation_code = {
 static SCM
 make_continuation_trampoline (SCM contregs)
 {
-  SCM ret;
   scm_t_bits nfree = 1;
   scm_t_bits flags = SCM_F_PROGRAM_IS_CONTINUATION;
+  scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
 
-  ret = scm_words (scm_tc7_program | (nfree << 16) | flags, nfree + 2);
-  SCM_SET_CELL_WORD_1 (ret, goto_continuation_code.code);
-  SCM_PROGRAM_FREE_VARIABLE_SET (ret, 0, contregs);
+  struct scm_program *ret =
+    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
+                   "foreign procedure");
+  ret->tag_flags_and_free_variable_count = tag;
+  ret->code = goto_continuation_code.code;
+  ret->free_variables[0] = contregs;
 
-  return ret;
+  return scm_from_program (ret);
 }
   
 
@@ -218,7 +222,8 @@ scm_i_continuation_to_frame (SCM continuation, struct scm_frame *frame)
   SCM contregs;
   scm_t_contregs *cont;
 
-  contregs = SCM_PROGRAM_FREE_VARIABLE_REF (continuation, 0);
+  struct scm_program *program = scm_to_program (continuation);
+  contregs = scm_program_free_variable_ref (program, 0);
   cont = SCM_CONTREGS (contregs);
 
   if (cont->vm_cont)

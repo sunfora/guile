@@ -454,7 +454,8 @@ VM_NAME (scm_thread *thread)
       VP->fp = new_fp;
 
       RESET_FRAME (nlocals);
-      ip = CALL_INTRINSIC (get_callee_vcode, (thread));
+      /* FIXME: Don't strip const qualifier.  */
+      ip = (uint32_t *) CALL_INTRINSIC (get_callee_vcode, (thread));
       CACHE_SP ();
 
       NEXT (0);
@@ -502,7 +503,8 @@ VM_NAME (scm_thread *thread)
    */
   VM_DEFINE_OP (5, tail_call, "tail-call", OP1 (X32))
     {
-      ip = CALL_INTRINSIC (get_callee_vcode, (thread));
+      /* FIXME: Don't strip const qualifier.  */
+      ip = (uint32_t *) CALL_INTRINSIC (get_callee_vcode, (thread));
       CACHE_SP ();
       NEXT (0);
     }
@@ -996,13 +998,14 @@ VM_NAME (scm_thread *thread)
   VM_DEFINE_OP (29, foreign_call, "foreign-call", OP1 (X8_C12_C12))
     {
       uint16_t cif_idx, ptr_idx;
-      SCM closure, cif, pointer;
+      struct scm_program *closure;
+      SCM cif, pointer;
 
       UNPACK_12_12 (op, cif_idx, ptr_idx);
 
-      closure = FP_REF (0);
-      cif = SCM_PROGRAM_FREE_VARIABLE_REF (closure, cif_idx);
-      pointer = SCM_PROGRAM_FREE_VARIABLE_REF (closure, ptr_idx);
+      closure = scm_to_program (FP_REF (0));
+      cif = scm_program_free_variable_ref (closure, cif_idx);
+      pointer = scm_program_free_variable_ref (closure, ptr_idx);
 
       SYNC_IP ();
       CALL_INTRINSIC (foreign_call, (thread, cif, pointer));
@@ -1026,8 +1029,8 @@ VM_NAME (scm_thread *thread)
 
       UNPACK_24 (op, contregs_idx);
 
-      contregs =
-        SCM_PROGRAM_FREE_VARIABLE_REF (FP_REF (0), contregs_idx);
+      struct scm_program *closure = scm_to_program (FP_REF (0));
+      contregs = scm_program_free_variable_ref (closure, contregs_idx);
 
       SYNC_IP ();
       CALL_INTRINSIC (reinstate_continuation_x, (thread, contregs));
@@ -1051,7 +1054,8 @@ VM_NAME (scm_thread *thread)
       uint8_t *mcode;
 
       UNPACK_24 (op, cont_idx);
-      vmcont = SCM_PROGRAM_FREE_VARIABLE_REF (FP_REF (0), cont_idx);
+      struct scm_program *closure = scm_to_program (FP_REF (0));
+      vmcont = scm_program_free_variable_ref (closure, cont_idx);
 
       SYNC_IP ();
       mcode = CALL_INTRINSIC (compose_continuation, (thread, vmcont));

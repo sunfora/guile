@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2006,2008-2011,2013,2015,2018-2019
+/* Copyright 1995-2001,2006,2008-2011,2013,2015,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -336,7 +336,7 @@ create_subr (int define, const char *name,
              unsigned int nreq, unsigned int nopt, unsigned int rest,
              void *fcn, SCM *generic_loc)
 {
-  SCM ret, sname;
+  SCM sname;
   uint32_t idx;
   scm_t_bits flags;
   scm_t_bits nfree = generic_loc ? 1 : 0;
@@ -347,17 +347,50 @@ create_subr (int define, const char *name,
   flags = SCM_F_PROGRAM_IS_PRIMITIVE;
   flags |= generic_loc ? SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC : 0;
 
-  ret = scm_words (scm_tc7_program | (nfree << 16) | flags, nfree + 2);
-  SCM_SET_CELL_WORD_1 (ret, get_subr_stub_code (idx, nreq, nopt, rest));
+  scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
+
+  struct scm_program *ret =
+    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
+                   "foreign procedure");
+  ret->tag_flags_and_free_variable_count = tag;
+  ret->code = get_subr_stub_code (idx, nreq, nopt, rest);
   record_subr_name (idx, sname);
   if (generic_loc)
-    SCM_PROGRAM_FREE_VARIABLE_SET (ret, 0,
-                                   scm_from_pointer (generic_loc, NULL));
+    scm_program_free_variable_set_x (ret, 0,
+                                     scm_from_pointer (generic_loc, NULL));
 
   if (define)
-    scm_define (sname, ret);
+    scm_define (sname, scm_from_program (ret));
 
-  return ret;
+  return scm_from_program (ret);
+}
+
+int
+scm_is_primitive (SCM x)
+{
+  return scm_is_program (x) && scm_program_is_primitive (scm_to_program (x));
+}
+
+int
+scm_is_primitive_generic (SCM x)
+{
+  return scm_is_program (x) &&
+    scm_program_is_primitive_generic (scm_to_program (x));
+}
+
+SCM*
+scm_subr_generic (SCM subr)
+{
+  if (!scm_is_primitive_generic (subr))
+    abort ();
+  struct scm_program *p = scm_to_program (subr);
+  return (SCM*) SCM_POINTER_VALUE (scm_program_free_variable_ref (p, 0));
+}
+
+void
+scm_set_subr_generic (SCM subr, SCM g)
+{
+  *scm_subr_generic (subr) = g;
 }
 
 int
@@ -429,9 +462,9 @@ primitive_subr_idx (const uint32_t *code)
 }
 
 uintptr_t
-scm_i_primitive_call_ip (SCM subr)
+scm_i_primitive_call_ip (struct scm_program *subr)
 {
-  return primitive_call_ip (SCM_PROGRAM_CODE (subr));
+  return primitive_call_ip (scm_program_code (subr));
 }
 
 SCM
@@ -454,14 +487,14 @@ scm_subr_function_by_index (uint32_t idx)
 scm_t_subr
 scm_subr_function (SCM subr)
 {
-  uint32_t idx = primitive_subr_idx (SCM_PROGRAM_CODE (subr));
+  uint32_t idx = primitive_subr_idx (scm_program_code (scm_to_program (subr)));
   return scm_subr_function_by_index (idx);
 }
 
 SCM
 scm_subr_name (SCM subr)
 {
-  return scm_i_primitive_name (SCM_PROGRAM_CODE (subr));
+  return scm_i_primitive_name (scm_program_code (scm_to_program (subr)));
 }
 
 SCM

@@ -530,6 +530,7 @@ noinst_HEADERS = custom-ports.h					\
                  gc-internal.h					\
                  posix-w32.h					\
 		 private-options.h 				\
+		 programs.h					\
 		 ports-internal.h 				\
 		 syntax.h 					\
 		 trace.h 					\
@@ -658,7 +659,6 @@ modinclude_HEADERS =				\
 	print.h					\
 	procprop.h				\
 	procs.h					\
-	programs.h				\
 	promises.h				\
 	pthread-threads.h			\
 	r6rs-ports.h				\

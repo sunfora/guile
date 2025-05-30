@@ -49,6 +49,7 @@
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
+#include "programs.h"
 #include "stacks.h"
 #include "symbols.h"
 #include "threads.h"
@@ -943,18 +944,21 @@ static SCM
 cif_to_procedure (SCM cif, SCM func_ptr, int with_errno)
 {
   ffi_cif *c_cif;
-  SCM ret;
   scm_t_bits nfree = 2;
   scm_t_bits flags = SCM_F_PROGRAM_IS_FOREIGN;
+  scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
 
   c_cif = (ffi_cif *) SCM_POINTER_VALUE (cif);
 
-  ret = scm_words (scm_tc7_program | (nfree << 16) | flags, nfree + 2);
-  SCM_SET_CELL_WORD_1 (ret, get_foreign_stub_code (c_cif->nargs, with_errno));
-  SCM_PROGRAM_FREE_VARIABLE_SET (ret, 0, cif);
-  SCM_PROGRAM_FREE_VARIABLE_SET (ret, 1, func_ptr);
+  struct scm_program *ret =
+    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
+                   "foreign procedure");
+  ret->tag_flags_and_free_variable_count = tag;
+  ret->code = get_foreign_stub_code (c_cif->nargs, with_errno);
+  ret->free_variables[0] = cif;
+  ret->free_variables[1] = func_ptr;
   
-  return ret;
+  return scm_from_program (ret);
 }
 
 /* Set *LOC to the foreign representation of X with TYPE.  */

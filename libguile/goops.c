@@ -282,8 +282,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
 	    return class_fraction;
           }
 	case scm_tc7_program:
-	  if (SCM_PROGRAM_IS_PRIMITIVE_GENERIC (x)
-              && SCM_UNPACK (*SCM_SUBR_GENERIC (x)))
+	  if (scm_program_is_primitive_generic (scm_to_program (x))
+              && SCM_UNPACK (*scm_subr_generic (x)))
 	    return class_primitive_generic;
 	  else
 	    return class_procedure;
@@ -578,7 +578,7 @@ SCM_DEFINE (scm_enable_primitive_generic_x, "enable-primitive-generic!", 0, 0, 1
     {
       SCM subr = SCM_CAR (subrs);
       SCM_ASSERT (SCM_PRIMITIVE_GENERIC_P (subr), subr, SCM_ARGn, FUNC_NAME);
-      SCM_SET_SUBR_GENERIC (subr,
+      scm_set_subr_generic (subr, 
                             scm_make (scm_list_3 (class_generic,
                                                   k_name,
                                                   SCM_SUBR_NAME (subr))));
@@ -595,7 +595,7 @@ SCM_DEFINE (scm_set_primitive_generic_x, "set-primitive-generic!", 2, 0, 0,
 {
   SCM_ASSERT (SCM_PRIMITIVE_GENERIC_P (subr), subr, SCM_ARG1, FUNC_NAME);
   SCM_ASSERT (SCM_GENERICP (generic), generic, SCM_ARG2, FUNC_NAME);
-  SCM_SET_SUBR_GENERIC (subr, generic);
+  scm_set_subr_generic (subr, generic);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
@@ -607,9 +607,9 @@ SCM_DEFINE (scm_primitive_generic_generic, "primitive-generic-generic", 1, 0, 0,
 {
   if (SCM_PRIMITIVE_GENERIC_P (subr))
     {
-      if (!SCM_UNPACK (*SCM_SUBR_GENERIC (subr)))
+      if (!SCM_UNPACK (*scm_subr_generic (subr)))
 	scm_enable_primitive_generic_x (scm_list_1 (subr));
-      return *SCM_SUBR_GENERIC (subr);
+      return *scm_subr_generic (subr);
     }
   SCM_WRONG_TYPE_ARG (SCM_ARG1, subr);
 }

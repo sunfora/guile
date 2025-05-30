@@ -28,7 +28,6 @@
 
 #include <libguile/gc.h>
 #include <libguile/frames.h>
-#include <libguile/programs.h>
 
 #define SCM_VM_REGULAR_ENGINE 0
 #define SCM_VM_DEBUG_ENGINE 1

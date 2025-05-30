@@ -39,6 +39,7 @@
 #include "pairs.h"
 #include "private-options.h"
 #include "procprop.h"
+#include "programs.h"
 #include "strings.h"
 #include "struct.h"
 #include "symbols.h"
@@ -337,26 +338,37 @@ SCM_DEFINE (scm_make_stack, "make-stack", 1, 0, 1,
       kind = scm_vm_frame_kind (f);
       scm_frame_init_from_vm_frame (&frame, f);
     }
-  else if (SCM_CONTINUATIONP (obj))
-    /* FIXME: Narrowing to prompt tags should narrow with respect to the prompts
-       that were in place when the continuation was captured. */
+  else if (scm_is_program (obj)) 
     {
-      kind = SCM_VM_FRAME_KIND_CONT;
-      if (!scm_i_continuation_to_frame (obj, &frame))
-        return SCM_BOOL_F;
-    }
-  else if (SCM_PROGRAM_P (obj) && SCM_PROGRAM_IS_PARTIAL_CONTINUATION (obj))
-    {
-      kind = SCM_VM_FRAME_KIND_CONT;
-      if (!scm_i_vm_cont_to_frame (SCM_PROGRAM_FREE_VARIABLE_REF (obj, 0),
-                                   &frame))
-        return SCM_BOOL_F;
+      struct scm_program *program = scm_to_program (obj);
+      if (scm_program_is_continuation (program))
+        /* FIXME: Narrowing to prompt tags should narrow with respect to
+           the prompts that were in place when the continuation was
+           captured. */
+        {
+          kind = SCM_VM_FRAME_KIND_CONT;
+          if (!scm_i_continuation_to_frame (obj, &frame))
+            return SCM_BOOL_F;
+        }
+      else if (scm_program_is_partial_continuation (program))
+        {
+          kind = SCM_VM_FRAME_KIND_CONT;
+          if (!scm_i_vm_cont_to_frame (scm_program_free_variable_ref (program, 0),
+                                       &frame))
+            return SCM_BOOL_F;
+        }
+      else
+        {
+          SCM_WRONG_TYPE_ARG (SCM_ARG1, obj);
+          /* not reached */
+        }
     }
   else
     {
       SCM_WRONG_TYPE_ARG (SCM_ARG1, obj);
       /* not reached */
     }
+  
 
   /* Skip initial boot frame, if any.  This is possible if the frame
      originates from a captured continuation.  */
@@ -416,17 +428,20 @@ SCM_DEFINE (scm_stack_id, "stack-id", 1, 0, 0,
       SCM stacks = scm_fluid_ref (scm_sys_stacks);
       return scm_is_pair (stacks) ? scm_car (stacks) : SCM_BOOL_F;
     }
-  else if (SCM_CONTINUATIONP (stack))
-    /* FIXME: implement me */
-    return SCM_BOOL_F;
-  else if (SCM_PROGRAM_P (stack) && SCM_PROGRAM_IS_PARTIAL_CONTINUATION (stack))
-    /* FIXME: implement me */
-    return SCM_BOOL_F;
-  else
+  else if (scm_is_program (stack)) 
     {
-      SCM_WRONG_TYPE_ARG (SCM_ARG1, stack);
-      /* not reached */
+      struct scm_program *p = scm_to_program (stack);
+      if (scm_program_is_continuation (p))
+        /* FIXME: implement me */
+        return SCM_BOOL_F;
+      else if (scm_program_is_partial_continuation (p))
+        /* FIXME: implement me */
+        return SCM_BOOL_F;
+      /* Fall through.  */
     }
+  
+  SCM_WRONG_TYPE_ARG (SCM_ARG1, stack);
+  /* not reached */
 }
 #undef FUNC_NAME
 

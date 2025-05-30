@@ -23,7 +23,6 @@
 #include <string.h>
 
 #include <libguile/gc.h>
-#include "programs.h"
 
 
 /* Stack frames

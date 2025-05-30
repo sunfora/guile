@@ -26,41 +26,111 @@
  * Programs
  */
 
-#define SCM_PROGRAM_P(x) (SCM_HAS_TYP7 (x, scm_tc7_program))
-#define SCM_PROGRAM_CODE(x) ((uint32_t *) SCM_CELL_WORD_1 (x))
-#define SCM_PROGRAM_FREE_VARIABLES(x) (SCM_CELL_OBJECT_LOC (x, 2))
-#define SCM_PROGRAM_FREE_VARIABLE_REF(x,i) (SCM_PROGRAM_FREE_VARIABLES (x)[i])
-#define SCM_PROGRAM_FREE_VARIABLE_SET(x,i,v) (SCM_PROGRAM_FREE_VARIABLES (x)[i]=(v))
-#define SCM_PROGRAM_NUM_FREE_VARIABLES(x) (SCM_CELL_WORD_0 (x) >> 16)
-#define SCM_VALIDATE_PROGRAM(p,x) SCM_MAKE_VALIDATE (p, x, PROGRAM_P)
-
-#define SCM_F_PROGRAM_IS_BOOT 0x100
-#define SCM_F_PROGRAM_IS_PRIMITIVE 0x200
-#define SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC 0x400
-#define SCM_F_PROGRAM_IS_CONTINUATION 0x800
-#define SCM_F_PROGRAM_IS_PARTIAL_CONTINUATION 0x1000
-#define SCM_F_PROGRAM_IS_FOREIGN 0x2000
-
-#define SCM_PROGRAM_IS_BOOT(x)	(SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_BOOT)
-#define SCM_PROGRAM_IS_PRIMITIVE(x) (SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_PRIMITIVE)
-#define SCM_PROGRAM_IS_PRIMITIVE_GENERIC(x) (SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC)
-#define SCM_PROGRAM_IS_CONTINUATION(x) (SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_CONTINUATION)
-#define SCM_PROGRAM_IS_PARTIAL_CONTINUATION(x) (SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_PARTIAL_CONTINUATION)
-#define SCM_PROGRAM_IS_FOREIGN(x) (SCM_CELL_WORD_0 (x) & SCM_F_PROGRAM_IS_FOREIGN)
-
-#ifdef BUILDING_LIBGUILE
-static inline SCM
-scm_i_make_program (const uint32_t *code)
+struct scm_program
 {
-  return scm_cell (scm_tc7_program, (scm_t_bits)code);
-}
+  scm_t_bits tag_flags_and_free_variable_count;
+  const uint32_t *code;
+  SCM free_variables[];
+};
 
 static inline int
 scm_is_program (SCM x)
 {
-  return SCM_PROGRAM_P (x);
+  return SCM_HAS_TYP7 (x, scm_tc7_program);
 }
-#endif
+
+static inline struct scm_program*
+scm_to_program (SCM x)
+{
+  if (!scm_is_program (x))
+    abort ();
+  return (struct scm_program*) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_program (struct scm_program *program)
+{
+  return SCM_PACK_POINTER (program);
+}
+
+enum scm_program_flags
+  {
+    SCM_F_PROGRAM_IS_BOOT = 0x100,
+    SCM_F_PROGRAM_IS_PRIMITIVE = 0x200,
+    SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC = 0x400,
+    SCM_F_PROGRAM_IS_CONTINUATION = 0x800,
+    SCM_F_PROGRAM_IS_PARTIAL_CONTINUATION = 0x1000,
+    SCM_F_PROGRAM_IS_FOREIGN = 0x2000
+  };
+
+static inline scm_t_bits
+scm_program_flags (struct scm_program *program)
+{
+  return program->tag_flags_and_free_variable_count & 0xff00;
+}
+
+static inline int
+scm_program_is_boot (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_BOOT;
+}
+static inline int
+scm_program_is_primitive (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_PRIMITIVE;
+}
+static inline int
+scm_program_is_primitive_generic (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC;
+}
+static inline int
+scm_program_is_continuation (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_CONTINUATION;
+}
+static inline int
+scm_program_is_partial_continuation (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_PARTIAL_CONTINUATION;
+}
+static inline int
+scm_program_is_foreign (struct scm_program *program)
+{
+  return scm_program_flags (program) & SCM_F_PROGRAM_IS_FOREIGN;
+}
+
+static inline const uint32_t*
+scm_program_code (struct scm_program *program)
+{
+  return program->code;
+}
+
+static inline size_t
+scm_program_free_variable_count (struct scm_program *program)
+{
+  return program->tag_flags_and_free_variable_count >> 16;
+}
+static inline SCM
+scm_program_free_variable_ref (struct scm_program *program, size_t idx)
+{
+  return program->free_variables[idx];
+}
+static inline void
+scm_program_free_variable_set_x (struct scm_program *program, size_t idx, SCM v)
+{
+  program->free_variables[idx] = v;
+}
+
+static inline SCM
+scm_i_make_program (const uint32_t *code)
+{
+  struct scm_program *ret =
+    scm_gc_malloc_pointerless (sizeof (struct scm_program), "program");
+  ret->tag_flags_and_free_variable_count = scm_tc7_program;
+  ret->code = code;
+  return scm_from_program (ret);
+}
 
 SCM_INTERNAL SCM scm_i_program_name (SCM program);
 SCM_INTERNAL SCM scm_i_program_documentation (SCM program);
