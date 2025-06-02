@@ -34,7 +34,7 @@
 #endif
 
 #include "boolean.h"
-#include "bytevectors.h"
+#include "bytevectors-internal.h"
 #include "dynwind.h"
 #include "eq.h"
 #include "eval.h"
@@ -54,6 +54,7 @@
 #include "symbols.h"
 #include "threads.h"
 #include "version.h"
+#include "uniform.h"
 
 #include "foreign.h"
 

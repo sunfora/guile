@@ -34,6 +34,7 @@
 #include "arrays.h"
 #include "atomic.h"
 #include "bitvectors.h"
+#include "bytevectors-internal.h"
 #include "boolean.h"
 #include "chars.h"
 #include "continuations.h"

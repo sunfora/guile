@@ -27,7 +27,7 @@
 #include <string.h>
 #include <stdio.h>
 #include "boolean.h"
-#include "bytevectors.h"
+#include "bytevectors-internal.h"
 #include "chars.h"
 #include "eval.h"
 #include "extensions.h"
@@ -275,7 +275,8 @@ SCM_DEFINE (scm_get_bytevector_n, "get-bytevector-n", 2, 0, 0,
       if (c_read == 0)
         result = SCM_EOF_VAL;
       else
-	result = scm_c_shrink_bytevector (result, c_read);
+	result = scm_from_bytevector
+          (scm_c_shrink_bytevector (scm_to_bytevector (result), c_read));
     }
 
   return result;

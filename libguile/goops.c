@@ -31,6 +31,7 @@
 
 #include "async.h"
 #include "boolean.h"
+#include "bytevectors-internal.h"
 #include "chars.h"
 #include "dynwind.h"
 #include "ephemerons.h"
@@ -252,7 +253,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
         case scm_tc7_vm_cont:
 	  return class_vm_cont;
 	case scm_tc7_bytevector:
-          if (SCM_BYTEVECTOR_ELEMENT_TYPE (x) == SCM_ARRAY_ELEMENT_TYPE_VU8)
+          if (scm_bytevector_element_type (scm_to_bytevector (x))
+              == SCM_ARRAY_ELEMENT_TYPE_VU8)
             return class_bytevector;
           else
             return class_uvec;

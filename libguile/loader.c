@@ -38,7 +38,7 @@
 #endif
 
 #include "boolean.h"
-#include "bytevectors.h"
+#include "bytevectors-internal.h"
 #include "elf.h"
 #include "eval.h"
 #include "extensions.h"

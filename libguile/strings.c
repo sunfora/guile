@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998,2000-2001,2004,2006,2008-2016,2018-2019
+/* Copyright 1995-1996,1998,2000-2001,2004,2006,2008-2016,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -34,6 +34,7 @@
 #include <c-strcase.h>
 #include <intprops.h>
 
+#include "bytevectors-internal.h"
 #include "chars.h"
 #include "deprecation.h"
 #include "error.h"

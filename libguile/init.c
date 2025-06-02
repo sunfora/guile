@@ -48,7 +48,7 @@
 #include "backtrace.h"
 #include "bitvectors.h"
 #include "boolean.h"
-#include "bytevectors.h"
+#include "bytevectors-internal.h"
 #include "chars.h"
 #include "continuations.h"
 #include "control.h"

@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2006,2009-2015,2018, 2021
+/* Copyright 1995-1998,2000-2006,2009-2015,2018, 2021, 2025
    Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -31,7 +31,6 @@
 #include "array-map.h"
 #include "bitvectors.h"
 #include "boolean.h"
-#include "bytevectors.h"
 #include "chars.h"
 #include "dynwind.h"
 #include "eq.h"

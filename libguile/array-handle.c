@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2006,2009,2011,2013-2014,2018
+/* Copyright 1995-1998,2000-2006,2009,2011,2013-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -30,6 +30,7 @@
 #include "boolean.h"
 #include "bitvectors.h"
 #include "bytevectors.h"
+#include "bytevectors-internal.h"
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
@@ -78,11 +79,10 @@ bytevector_c32_ref (SCM bv, size_t pos)
   char *c_bv;
   float real, imag;
 
-  if (!SCM_BYTEVECTOR_P (bv))
-    abort ();
-  c_bv = (char *) SCM_BYTEVECTOR_CONTENTS (bv);
+  struct scm_bytevector *bvp = scm_to_bytevector (bv);
+  c_bv = (char *) bvp->contents;
   pos *= 2 * sizeof (float);
-  if (pos + 2 * sizeof (float) - 1 >= SCM_BYTEVECTOR_LENGTH (bv))
+  if (pos + 2 * sizeof (float) - 1 >= bvp->length)
     abort ();
 
   memcpy (&real, &c_bv[pos], sizeof (float));
@@ -96,11 +96,10 @@ bytevector_c64_ref (SCM bv, size_t pos)
   char *c_bv;
   double real, imag;
 
-  if (!SCM_BYTEVECTOR_P (bv))
-    abort ();
-  c_bv = (char *) SCM_BYTEVECTOR_CONTENTS (bv);
+  struct scm_bytevector *bvp = scm_to_bytevector (bv);
+  c_bv = (char *) bvp->contents;
   pos *= 2 * sizeof (double);
-  if (pos + 2 * sizeof (double) - 1 >= SCM_BYTEVECTOR_LENGTH (bv))
+  if (pos + 2 * sizeof (double) - 1 >= bvp->length)
     abort ();
 
   memcpy (&real, &c_bv[pos], sizeof (double));
@@ -114,11 +113,10 @@ bytevector_c32_set (SCM bv, size_t pos, SCM val)
   char *c_bv;
   float real, imag;
 
-  if (!SCM_BYTEVECTOR_P (bv))
-    abort ();
-  c_bv = (char *) SCM_BYTEVECTOR_CONTENTS (bv);
+  struct scm_bytevector *bvp = scm_to_bytevector (bv);
+  c_bv = (char *) bvp->contents;
   pos *= 2 * sizeof (float);
-  if (pos + 2 * sizeof (float) - 1 >= SCM_BYTEVECTOR_LENGTH (bv))
+  if (pos + 2 * sizeof (float) - 1 >= bvp->length)
     abort ();
 
   real = scm_c_real_part (val);
@@ -133,11 +131,10 @@ bytevector_c64_set (SCM bv, size_t pos, SCM val)
   char *c_bv;
   double real, imag;
 
-  if (!SCM_BYTEVECTOR_P (bv))
-    abort ();
-  c_bv = (char *) SCM_BYTEVECTOR_CONTENTS (bv);
+  struct scm_bytevector *bvp = scm_to_bytevector (bv);
+  c_bv = (char *) bvp->contents;
   pos *= 2 * sizeof (double);
-  if (pos + 2 * sizeof (double) - 1 >= SCM_BYTEVECTOR_LENGTH (bv))
+  if (pos + 2 * sizeof (double) - 1 >= bvp->length)
     abort ();
 
   real = scm_c_real_part (val);
@@ -222,8 +219,9 @@ scm_array_get_handle (SCM array, scm_t_array_handle *h)
         scm_t_vector_ref vref;
         scm_t_vector_set vset;
 
-        element_type = SCM_BYTEVECTOR_ELEMENT_TYPE (array);
-        length = SCM_BYTEVECTOR_TYPED_LENGTH (array);
+        struct scm_bytevector *bv = scm_to_bytevector (array);
+        element_type = scm_bytevector_element_type (bv);
+        length = scm_bytevector_typed_length (bv);
 
         switch (element_type)
           {
@@ -257,8 +255,8 @@ scm_array_get_handle (SCM array, scm_t_array_handle *h)
           }
 
         initialize_vector_handle (h, length, element_type, vref, vset,
-                                  SCM_BYTEVECTOR_CONTENTS (array),
-                                  SCM_MUTABLE_BYTEVECTOR_P (array));
+                                  bv->contents,
+                                  !scm_bytevector_is_immutable (bv));
       }
       break;
     case scm_tc7_array:
