@@ -1,6 +1,6 @@
 ;;;; arrays.test --- tests guile's uniform arrays     -*- scheme -*-
 ;;;;
-;;;; Copyright 2004, 2006, 2009, 2010, 2011, 2012, 2013, 2014, 2015 Free
+;;;; Copyright 2004, 2006, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2025 Free
 ;;;; Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -20,6 +20,7 @@
 (define-module (test-suite test-arrays)
   #:use-module ((system base compile) #:select (compile))
   #:use-module (test-suite lib)
+  #:use-module (ice-9 arrays)
   #:use-module (srfi srfi-4)
   #:use-module (srfi srfi-4 gnu))
 
@@ -656,7 +657,7 @@
 	(array-fill! a 128))
       (pass-if-exception "-129" exception:out-of-range
 	(array-fill! a -129))
-      (pass-if-exception "symbol" exception:wrong-type-arg
+      (pass-if-exception "symbol" exception:out-of-range
 	(array-fill! a 'symbol))))
 
   (with-test-prefix "short"

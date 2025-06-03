@@ -304,6 +304,116 @@ scm_cons_source (SCM orig, SCM x, SCM y)
   return scm_call_3 (scm_variable_ref (cons_source_var), orig, x, y);
 }
 
+/* In versions 3.0 and prior, the hash table interface could also access
+   weak tables.  This is now deprecated.  */
+
+
+
+static SCM array_fill_x_var;
+static SCM array_copy_x_var;
+static SCM array_map_x_var;
+static SCM array_for_each_var;
+static SCM array_index_map_x_var;
+static SCM array_equal_p_var;
+static SCM array_slice_for_each_var;
+static SCM array_cell_ref_var;
+static SCM array_cell_set_x_var;
+
+static void
+init_array_map_vars (void)
+{
+  array_fill_x_var = scm_c_public_lookup ("ice-9 arrays", "array-fill!");
+  array_copy_x_var = scm_c_public_lookup ("ice-9 arrays", "array-copy!");
+  array_map_x_var = scm_c_public_lookup ("ice-9 arrays", "array-map!");
+  array_for_each_var = scm_c_public_lookup ("ice-9 arrays", "array-for-each");
+  array_index_map_x_var = scm_c_public_lookup ("ice-9 arrays", "array-index-map!");
+  array_equal_p_var = scm_c_public_lookup ("ice-9 arrays", "array-equal?");
+  array_fill_x_var = scm_c_public_lookup ("ice-9 arrays", "array-fill!");
+  array_cell_ref_var = scm_c_public_lookup ("ice-9 arrays", "array-cell-ref");
+  array_cell_set_x_var = scm_c_public_lookup ("ice-9 arrays", "array-cell-set!");
+}
+
+static void
+init_array_map_functions (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Using the array map functions from C is deprecated.  Invoke "
+     "array-map!, etc. from (ice-9 arrays) instead.");
+  scm_i_pthread_once (&once, init_array_map_vars);
+}
+
+SCM
+scm_array_fill_x (SCM ra, SCM fill)
+{
+  init_array_map_functions ();
+  return scm_call_2 (scm_variable_ref (array_fill_x_var), ra, fill);
+}
+
+SCM
+scm_array_copy_x (SCM src, SCM dst)
+{
+  init_array_map_functions ();
+  return scm_call_2 (scm_variable_ref (array_copy_x_var), src, dst);
+}
+
+SCM
+scm_array_map_x (SCM ra0, SCM proc, SCM lra)
+{
+  init_array_map_functions ();
+  return scm_apply_2 (scm_variable_ref (array_map_x_var), ra0, proc, lra);
+}
+
+SCM
+scm_array_for_each (SCM proc, SCM ra0, SCM lra)
+{
+  init_array_map_functions ();
+  return scm_apply_2 (scm_variable_ref (array_for_each_var), proc, ra0, lra);
+}
+
+SCM
+scm_array_index_map_x (SCM ra, SCM proc)
+{
+  init_array_map_functions ();
+  return scm_call_2 (scm_variable_ref (array_index_map_x_var), ra, proc);
+}
+
+SCM
+scm_array_equal_p (SCM ra0, SCM ra1)
+{
+  init_array_map_functions ();
+  return scm_call_2 (scm_variable_ref (array_equal_p_var), ra0, ra1);
+}
+
+SCM
+scm_array_slice_for_each (SCM frank, SCM op, SCM args)
+{
+  init_array_map_functions ();
+  return scm_apply_2 (scm_variable_ref (array_slice_for_each_var), frank, op,
+                      args);
+}
+
+SCM
+scm_array_slice_for_each_in_order (SCM frank, SCM op, SCM args)
+{
+  return scm_array_slice_for_each (frank, op, args);
+}
+
+SCM
+scm_array_cell_ref (SCM array, SCM indices)
+{
+  init_array_map_functions ();
+  return scm_apply_1 (scm_variable_ref (array_cell_ref_var), array, indices);
+}
+
+SCM
+scm_array_cell_set_x (SCM array, SCM val, SCM indices)
+{
+  init_array_map_functions ();
+  return scm_apply_2 (scm_variable_ref (array_cell_set_x_var), array, val,
+                      indices);
+}
+
 
 
 

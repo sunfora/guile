@@ -30,7 +30,6 @@ extern "C" {
 
 #include "libguile/alist.h"
 #include "libguile/array-handle.h"
-#include "libguile/array-map.h"
 #include "libguile/arrays.h"
 #include "libguile/async.h"
 #include "libguile/atomic.h"

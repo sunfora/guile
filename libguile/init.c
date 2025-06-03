@@ -41,7 +41,6 @@
 
 /* Everybody has an init function.  */
 #include "alist.h"
-#include "array-map.h"
 #include "arrays.h"
 #include "async.h"
 #include "atomic.h"
@@ -435,7 +434,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_bitvectors ();  /* Requires smob_prehistory, array-handle */
   scm_bootstrap_srfi_4 ();  /* Requires smob_prehistory, array-handle */
   scm_init_arrays ();    /* Requires smob_prehistory, array-handle */
-  scm_init_array_map ();
 
   scm_init_frames ();   /* Requires smob_prehistory */
   scm_init_stacks ();   /* Requires strings, struct, frames */

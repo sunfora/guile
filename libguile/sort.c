@@ -1,4 +1,4 @@
-/* Copyright 1999-2002,2004,2006-2012,2014,2018
+/* Copyright 1999-2002,2004,2006-2012,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -39,7 +39,6 @@
 # include <config.h>
 #endif
 
-#include "array-map.h"
 #include "arrays.h"
 #include "async.h"
 #include "boolean.h"
@@ -467,12 +466,9 @@ SCM_DEFINE (scm_sort, "sort", 2, 0, 0,
     return scm_sort_x (scm_list_copy (items), less);
   else if (scm_is_array (items) && scm_c_array_rank (items) == 1)
     {
-      SCM copy;
       if (scm_c_array_rank (items) != 1)
         scm_error (scm_misc_error_key, FUNC_NAME, "rank must be 1", items, SCM_EOL);
-      copy = scm_make_typed_array (scm_array_type (items), SCM_UNSPECIFIED, scm_array_dimensions (items));
-      scm_array_copy_x (items, copy);
-      return scm_sort_x (copy, less);
+      return scm_sort_x (scm_i_array_copy (items), less);
     }
   else
     SCM_WRONG_TYPE_ARG (1, items);

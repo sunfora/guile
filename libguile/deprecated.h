@@ -64,6 +64,17 @@ SCM_DEPRECATED SCM scm_source_properties (SCM obj);
 SCM_DEPRECATED SCM scm_set_source_properties_x (SCM obj, SCM props);
 SCM_DEPRECATED SCM scm_cons_source (SCM xorig, SCM x, SCM y);
 
+SCM_DEPRECATED SCM scm_array_fill_x (SCM ra, SCM fill);
+SCM_DEPRECATED SCM scm_array_copy_x (SCM src, SCM dst);
+SCM_DEPRECATED SCM scm_array_map_x (SCM ra0, SCM proc, SCM lra);
+SCM_DEPRECATED SCM scm_array_for_each (SCM proc, SCM ra0, SCM lra);
+SCM_DEPRECATED SCM scm_array_index_map_x (SCM ra, SCM proc);
+SCM_DEPRECATED SCM scm_array_equal_p (SCM ra0, SCM ra1);
+SCM_DEPRECATED SCM scm_array_slice_for_each (SCM frank, SCM op, SCM args);
+SCM_DEPRECATED SCM scm_array_slice_for_each_in_order (SCM frank, SCM op, SCM args);
+SCM_DEPRECATED SCM scm_array_cell_ref (SCM array, SCM indices);
+SCM_DEPRECATED SCM scm_array_cell_set_x (SCM array, SCM val, SCM indices);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

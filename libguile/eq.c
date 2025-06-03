@@ -25,7 +25,7 @@
 #include <math.h>
 #include <string.h>
 
-#include "array-map.h"
+#include "arrays.h"
 #include "async.h"
 #include "bitvectors.h"
 #include "boolean.h"
@@ -329,7 +329,7 @@ scm_equal_p (SCM x, SCM y)
       /* Vectors can be equal to one-dimensional arrays.
        */
       if (scm_is_array (x) && scm_is_array (y))
-	return scm_array_equal_p (x, y);
+	return scm_i_array_equal_p (x, y);
 
       return SCM_BOOL_F;
     }
@@ -367,7 +367,7 @@ scm_equal_p (SCM x, SCM y)
     case scm_tc7_bytevector:
       return scm_bytevector_eq_p (x, y);
     case scm_tc7_array:
-      return scm_array_equal_p (x, y);
+      return scm_i_array_equal_p (x, y);
     case scm_tc7_bitvector:
       return scm_i_bitvector_equal_p (x, y);
     case scm_tc7_vector:

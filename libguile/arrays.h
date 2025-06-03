@@ -1,7 +1,7 @@
 #ifndef SCM_ARRAY_H
 #define SCM_ARRAY_H
 
-/* Copyright 1995-1997,1999-2001,2004,2006,2008-2010,2012,2018
+/* Copyright 1995-1997,1999-2001,2004,2006,2008-2010,2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -50,8 +50,6 @@ SCM_API SCM scm_make_shared_array (SCM oldra, SCM mapfunc, SCM dims);
 SCM_API SCM scm_transpose_array (SCM ra, SCM args);
 SCM_API SCM scm_array_contents (SCM ra, SCM strict);
 SCM_API SCM scm_array_slice (SCM ra, SCM indices);
-SCM_API SCM scm_array_cell_ref (SCM ra, SCM indices);
-SCM_API SCM scm_array_cell_set_x (SCM ra, SCM b, SCM indices);
 
 SCM_API SCM scm_list_to_array (SCM ndim, SCM lst);
 SCM_API SCM scm_list_to_typed_array (SCM type, SCM ndim, SCM lst);
@@ -83,6 +81,10 @@ SCM_API void scm_c_array_set_2_x (SCM v, SCM obj, ssize_t idx0, ssize_t idx1);
 SCM_API SCM scm_array_ref (SCM v, SCM args);
 SCM_API SCM scm_array_set_x (SCM v, SCM obj, SCM args);
 SCM_API SCM scm_array_to_list (SCM v);
+
+SCM_INTERNAL SCM scm_i_array_equal_p (SCM ra0, SCM ra1);
+SCM_INTERNAL SCM scm_i_array_copy (SCM ra);
+
 
 typedef struct scm_t_array_dim
 {

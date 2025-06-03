@@ -21,6 +21,7 @@
 (define-module (oop goops save)
   #:use-module (ice-9 copy-tree)
   #:use-module (ice-9 weak-tables)
+  #:use-module (ice-9 arrays)
   #:use-module (oop goops internal)
   #:export (make-unbound save-objects load-objects restore
 	    enumerate! enumerate-component!

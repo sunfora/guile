@@ -20,6 +20,7 @@
   #:use-module (ice-9 object-properties)
   #:use-module (ice-9 source-properties)
   #:use-module (ice-9 weak-tables)
+  #:use-module (ice-9 arrays)
   #:export ((make-guardian* . make-guardian)
             module-observe-weak
             (make-object-property* . make-object-property)
@@ -34,7 +35,16 @@
             (set-source-properties!* . set-source-properties!)
             (source-property* . source-property)
             (set-source-properties* . set-source-property!)
-            (cons-source* . cons-source)))
+            (cons-source* . cons-source)
+            (array-fill!* . array-fill!)
+            (array-copy!* . array-copy!)
+            (array-copy-in-order!* . array-copy-in-order!)
+            (array-map!* . array-map!)
+            (array-for-each* . array-for-each)
+            (array-index-map!* . array-index-map!)
+            (array-equal?* . array-equal?)
+            (array-slice-for-each* . array-slice-for-each)
+            (array-slice-for-each-in-order* . array-slice-for-each-in-order)))
 
 #;
 (define-syntax-rule (define-deprecated name message exp)
@@ -158,3 +168,69 @@ Import it from (ice-9 source-properties) instead.")
    "cons-source in the default environment is deprecated.
 Import it from (ice-9 source-properties) instead.")
   (cons-source orig x y))
+
+(define (array-fill!* array fill)
+  (issue-deprecation-warning
+   "array-fill! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (array-fill! array fill))
+
+(define (array-copy!* src dst)
+  (issue-deprecation-warning
+   "array-copy! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (array-copy! src dst))
+
+(define (array-copy-in-order!* src dst)
+  (issue-deprecation-warning
+   "array-copy-in-order! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (array-copy-in-order! src dst))
+
+(define (array-map!* dst proc . src*)
+  (issue-deprecation-warning
+   "array-map! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-map! dst proc src*))
+
+(define (array-for-each* proc array . arrays)
+  (issue-deprecation-warning
+   "array-for-each in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-for-each proc array arrays))
+
+(define (array-index-map!* array proc)
+  (issue-deprecation-warning
+   "array-index-map! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (array-index-map! array proc))
+
+(define (array-equal?* . arrays)
+  (issue-deprecation-warning
+   "array-equal? in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-equal? arrays))
+
+(define (array-slice-for-each* frame-rank proc . arrays)
+  (issue-deprecation-warning
+   "array-slice-for-each in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-slice-for-each frame-rank proc arrays))
+
+(define (array-slice-for-each-in-order* frame-rank proc . arrays)
+  (issue-deprecation-warning
+   "array-slice-for-each-in-order in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-slice-for-each-in-order frame-rank proc arrays))
+
+(define (array-cell-ref* array . indices)
+  (issue-deprecation-warning
+   "array-cell-ref in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-cell-ref array indices))
+
+(define (array-cell-set!* array val . indices)
+  (issue-deprecation-warning
+   "array-cell-set! in the default environment is deprecated.
+Import it from (ice-9 arrays) instead.")
+  (apply array-cell-set! array val indices))

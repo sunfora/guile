@@ -134,7 +134,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_CFLAGS = $(GUILE_CFLAGS) $(AM_CFLAGS)
 libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	alist.c					\
 	array-handle.c				\
-	array-map.c				\
 	arrays.c				\
 	async.c					\
 	atomic.c				\
@@ -250,7 +249,6 @@ endif
 DOT_X_FILES =					\
 	alist.x					\
 	array-handle.x				\
-	array-map.x				\
 	arrays.x				\
 	async.x					\
 	atomic.x				\
@@ -352,7 +350,6 @@ EXTRA_DOT_X_FILES = @EXTRA_DOT_X_FILES@
 DOT_DOC_FILES = 				\
 	alist.doc				\
 	array-handle.doc			\
-	array-map.doc				\
 	arrays.doc				\
 	async.doc				\
 	atomic.doc				\
@@ -592,7 +589,6 @@ modinclude_HEADERS =				\
 	__scm.h					\
 	alist.h					\
 	array-handle.h				\
-	array-map.h				\
 	arrays.h				\
 	async.h					\
 	atomic.h				\
