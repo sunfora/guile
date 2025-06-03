@@ -1,7 +1,7 @@
 #ifndef SCM_BITVECTORS_H
 #define SCM_BITVECTORS_H
 
-/* Copyright 1995-1997,1999-2001,2004,2006,2008-2009,2014,2018,2020
+/* Copyright 1995-1997,1999-2001,2004,2006,2008-2009,2014,2018,2020,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -53,21 +53,21 @@ SCM_API void scm_c_bitvector_clear_all_bits_x (SCM vec);
 SCM_API void scm_c_bitvector_flip_all_bits_x (SCM vec);
 SCM_API size_t scm_c_bitvector_count_bits (SCM v, SCM bits);
 
-SCM_API const uint32_t *scm_array_handle_bit_elements (scm_t_array_handle *h);
-SCM_API uint32_t *scm_array_handle_bit_writable_elements (scm_t_array_handle *h);
+SCM_API const scm_t_bits *scm_array_handle_bit_elements (scm_t_array_handle *h);
+SCM_API scm_t_bits *scm_array_handle_bit_writable_elements (scm_t_array_handle *h);
 SCM_API size_t scm_array_handle_bit_elements_offset (scm_t_array_handle *h);
-SCM_API const uint32_t *scm_bitvector_elements (SCM vec,
+SCM_API const scm_t_bits *scm_bitvector_elements (SCM vec,
 						    scm_t_array_handle *h,
 						    size_t *offp,
 						    size_t *lenp,
 						    ssize_t *incp);
-SCM_API uint32_t *scm_bitvector_writable_elements (SCM vec, 
+SCM_API scm_t_bits *scm_bitvector_writable_elements (SCM vec, 
 						       scm_t_array_handle *h,
 						       size_t *offp,
 						       size_t *lenp,
 						       ssize_t *incp);
 
-SCM_INTERNAL uint32_t *scm_i_bitvector_bits (SCM vec);
+SCM_INTERNAL scm_t_bits *scm_i_bitvector_bits (SCM vec);
 SCM_INTERNAL int scm_i_is_mutable_bitvector (SCM vec);
 SCM_INTERNAL int scm_i_print_bitvector (SCM vec, SCM port, scm_print_state *pstate);
 SCM_INTERNAL SCM scm_i_bitvector_equal_p (SCM vec1, SCM vec2);
