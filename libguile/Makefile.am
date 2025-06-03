@@ -522,6 +522,7 @@ noinst_HEADERS = custom-ports.h					\
                  intrinsics.h					\
                  quicksort.i.c                                  \
                  atomics-internal.h				\
+                 arrays-internal.h				\
                  bytevectors-internal.h				\
                  cache-internal.h				\
                  gc-inline.h					\

@@ -31,7 +31,7 @@
 #include <unictype.h>
 
 #include "alist.h"
-#include "arrays.h"
+#include "arrays-internal.h"
 #include "atomic.h"
 #include "bitvectors.h"
 #include "bytevectors-internal.h"

@@ -28,6 +28,7 @@
 #include <errno.h>
 #include <string.h>
 
+#include "arrays-internal.h"
 #include "bitvectors.h"
 #include "boolean.h"
 #include "chars.h"
@@ -52,8 +53,6 @@
 #include "uniform.h"
 #include "variable.h"
 #include "vectors.h"
-
-#include "arrays.h"
 
 SCM_INTERNAL SCM scm_i_array_ref (SCM v,
                                   SCM idx0, SCM idx1, SCM idxN);
@@ -80,25 +79,15 @@ scm_is_array (SCM obj)
     }
 }
 
-SCM_DEFINE (scm_array_p_2, "array?", 1, 0, 0,
+SCM_DEFINE (scm_array_p, "array?", 1, 0, 0,
             (SCM obj),
             "Return @code{#t} if the @var{obj} is an array, and @code{#f} if\n"
             "not.")
-#define FUNC_NAME s_scm_array_p_2
+#define FUNC_NAME s_scm_array_p
 {
   return scm_from_bool (scm_is_array (obj));
 }
 #undef FUNC_NAME
-
-/* The array type predicate, with an extra argument kept for backward
-   compatibility.  Note that we can't use `SCM_DEFINE' directly because there
-   would be an argument count mismatch that would be caught by
-   `snarf-check-and-output-texi.scm'.  */
-SCM
-scm_array_p (SCM obj, SCM unused)
-{
-  return scm_array_p_2 (obj);
-}
 
 int
 scm_is_typed_array (SCM obj, SCM type)
@@ -423,8 +412,8 @@ SCM_DEFINE (scm_array_to_list, "array->list", 1, 0, 0,
 size_t
 scm_c_array_rank (SCM array)
 {
-  if (SCM_I_ARRAYP (array))
-    return SCM_I_ARRAY_NDIM (array);
+  if (scm_is_tagged_array (array))
+    return scm_array_dimension_count (scm_to_array (array));
   else if (scm_is_array (array))
     return 1;
   else
@@ -446,8 +435,8 @@ SCM_DEFINE (scm_shared_array_root, "shared-array-root", 1, 0, 0,
             "Return the root vector of a shared array.")
 #define FUNC_NAME s_scm_shared_array_root
 {
-  if (SCM_I_ARRAYP (ra))
-    return SCM_I_ARRAY_V (ra);
+  if (scm_is_tagged_array (ra))
+    return scm_array_vector (scm_to_array (ra));
   else if (scm_is_array (ra))
     return ra;
   else
@@ -461,8 +450,8 @@ SCM_DEFINE (scm_shared_array_offset, "shared-array-offset", 1, 0, 0,
             "Return the root vector index of the first element in the array.")
 #define FUNC_NAME s_scm_shared_array_offset
 {
-  if (SCM_I_ARRAYP (ra))
-    return scm_from_size_t (SCM_I_ARRAY_BASE (ra));
+  if (scm_is_tagged_array (ra))
+    return scm_from_size_t (scm_array_base (scm_to_array (ra)));
   else if (scm_is_array (ra))
     return scm_from_size_t (0);
   else
@@ -476,11 +465,12 @@ SCM_DEFINE (scm_shared_array_increments, "shared-array-increments", 1, 0, 0,
             "For each dimension, return the distance between elements in the root vector.")
 #define FUNC_NAME s_scm_shared_array_increments
 {
-  if (SCM_I_ARRAYP (ra))
+  if (scm_is_tagged_array (ra))
     {
-      size_t k = SCM_I_ARRAY_NDIM (ra);
+      struct scm_array *array = scm_to_array (ra);
+      size_t k = scm_array_dimension_count (array);
       SCM res = SCM_EOL;
-      scm_t_array_dim *dims = SCM_I_ARRAY_DIMS (ra);
+      scm_t_array_dim *dims = array->dims;
       while (k--)
         res = scm_cons (scm_from_ssize_t (dims[k].inc), res);
       return res;
@@ -493,30 +483,33 @@ SCM_DEFINE (scm_shared_array_increments, "shared-array-increments", 1, 0, 0,
 #undef FUNC_NAME
 
 
-SCM
-scm_i_make_array (int ndim)
+struct scm_array *
+scm_i_make_array (SCM v, size_t base, int ndim)
 {
-  SCM ra = scm_i_raw_array (ndim);
-  SCM_I_ARRAY_SET_V (ra, SCM_BOOL_F);
-  SCM_I_ARRAY_SET_BASE (ra, 0);
-  /* dimensions are unset */
-  return ra;
+  struct scm_array *array = scm_gc_malloc (sizeof (struct scm_array)
+                                           + ndim * sizeof (scm_t_array_dim),
+                                           "array");
+  /* FIXME: Shift ndim by something more reasonable instead.  */
+  array->tag_and_ndims = scm_tc7_array | (ndim << 16);
+  array->vector = v;
+  array->base = base;
+  /* Dimensions need initialization; they are initially zero. */
+  return array;
 }
 
 /* Increments will still need to be set. */
 
-SCM
+static struct scm_array *
 scm_i_shap2ra (SCM args)
 {
-  scm_t_array_dim *s;
   int ndim = scm_ilength (args);
   if (ndim < 0)
     scm_misc_error (NULL, "bad array bounds ~a", scm_list_1 (args));
 
-  SCM ra = scm_i_make_array (ndim);
-  SCM_I_ARRAY_SET_BASE (ra, 0);
-  s = SCM_I_ARRAY_DIMS (ra);
-  for (; !scm_is_null (args); s++, args = SCM_CDR (args))
+  struct scm_array *array = scm_i_make_array (SCM_BOOL_F, 0, ndim);
+  for (scm_t_array_dim *s = array->dims;
+       !scm_is_null (args);
+       s++, args = SCM_CDR (args))
     {
       SCM spec = SCM_CAR (args);
       if (scm_is_integer (spec))
@@ -543,7 +536,7 @@ scm_i_shap2ra (SCM args)
         }
       s->inc = 1;
     }
-  return ra;
+  return array;
 }
 
 SCM_DEFINE (scm_make_typed_array, "make-typed-array", 2, 0, 1,
@@ -553,11 +546,10 @@ SCM_DEFINE (scm_make_typed_array, "make-typed-array", 2, 0, 1,
 {
   size_t k, rlen = 1;
   scm_t_array_dim *s;
-  SCM ra;
 
-  ra = scm_i_shap2ra (bounds);
-  s = SCM_I_ARRAY_DIMS (ra);
-  k = SCM_I_ARRAY_NDIM (ra);
+  struct scm_array *ra = scm_i_shap2ra (bounds);
+  s = ra->dims;
+  k = scm_array_dimension_count (ra);
 
   while (k--)
     {
@@ -569,13 +561,13 @@ SCM_DEFINE (scm_make_typed_array, "make-typed-array", 2, 0, 1,
   if (scm_is_eq (fill, SCM_UNSPECIFIED))
     fill = SCM_UNDEFINED;
 
-  SCM_I_ARRAY_SET_V (ra, scm_make_generalized_vector (type, scm_from_size_t (rlen), fill));
+  ra->vector = scm_make_generalized_vector (type, scm_from_size_t (rlen), fill);
 
-  if (1 == SCM_I_ARRAY_NDIM (ra) && 0 == SCM_I_ARRAY_BASE (ra))
-    if (0 == s->lbnd)
-      return SCM_I_ARRAY_V (ra);
+  if (1 == scm_array_dimension_count (ra) && 0 == scm_array_base (ra)
+      && 0 == s->lbnd)
+    return ra->vector;
 
-  return ra;
+  return scm_from_array (ra);
 }
 #undef FUNC_NAME
 
@@ -611,7 +603,6 @@ SCM_DEFINE (scm_make_shared_array, "make-shared-array", 2, 0, 1,
 #define FUNC_NAME s_scm_make_shared_array
 {
   scm_t_array_handle old_handle;
-  SCM ra;
   SCM inds, indptr;
   SCM imap;
   size_t k;
@@ -621,14 +612,15 @@ SCM_DEFINE (scm_make_shared_array, "make-shared-array", 2, 0, 1,
 
   SCM_VALIDATE_REST_ARGUMENT (dims);
   SCM_VALIDATE_PROC (2, mapfunc);
-  ra = scm_i_shap2ra (dims);
+  struct scm_array *ra = scm_i_shap2ra (dims);
 
   scm_array_get_handle (oldra, &old_handle);
 
-  if (SCM_I_ARRAYP (oldra))
+  if (scm_is_tagged_array (oldra))
     {
-      SCM_I_ARRAY_SET_V (ra, SCM_I_ARRAY_V (oldra));
-      old_base = old_min = old_max = SCM_I_ARRAY_BASE (oldra);
+      struct scm_array *old = scm_to_array (oldra);
+      ra->vector = old->vector;
+      old_base = old_min = old_max = old->base;
       s = scm_array_handle_dims (&old_handle);
       k = scm_array_handle_rank (&old_handle);
       while (k--)
@@ -641,35 +633,40 @@ SCM_DEFINE (scm_make_shared_array, "make-shared-array", 2, 0, 1,
     }
   else
     {
-      SCM_I_ARRAY_SET_V (ra, oldra);
+      ra->vector = oldra;
       old_base = old_min = 0;
       old_max = scm_c_array_length (oldra) - 1;
     }
 
   inds = SCM_EOL;
-  s = SCM_I_ARRAY_DIMS (ra);
-  for (k = 0; k < SCM_I_ARRAY_NDIM (ra); k++)
+  s = ra->dims;
+  for (k = 0; k < scm_array_dimension_count (ra); k++)
     {
       inds = scm_cons (scm_from_ssize_t (s[k].lbnd), inds);
       if (s[k].ubnd < s[k].lbnd)
         {
-          if (1 == SCM_I_ARRAY_NDIM (ra))
-            ra = scm_make_generalized_vector (scm_array_type (ra),
-                                              SCM_INUM0, SCM_UNDEFINED);
+          SCM ret;
+          if (1 == scm_array_dimension_count (ra)) 
+            ret = scm_make_generalized_vector (scm_array_type (scm_from_array (ra)),
+                                               SCM_INUM0, SCM_UNDEFINED);
           else
-            SCM_I_ARRAY_SET_V (ra, scm_make_generalized_vector (scm_array_type (ra),
-                                                                SCM_INUM0, SCM_UNDEFINED));
+            {
+              ret = scm_from_array (ra);
+              ra->vector =
+                scm_make_generalized_vector (scm_array_type (ret),
+                                             SCM_INUM0, SCM_UNDEFINED);
+            }
           scm_array_handle_release (&old_handle);
-          return ra;
+          return ret;
         }
     }
 
   imap = scm_apply_0 (mapfunc, scm_reverse (inds));
   i = scm_array_handle_pos (&old_handle, imap);
   new_min = new_max = i + old_base;
-  SCM_I_ARRAY_SET_BASE (ra, new_min);
+  ra->base = new_min;
   indptr = inds;
-  k = SCM_I_ARRAY_NDIM (ra);
+  k = scm_array_dimension_count (ra);
   while (k--)
     {
       if (s[k].ubnd > s[k].lbnd)
@@ -692,17 +689,17 @@ SCM_DEFINE (scm_make_shared_array, "make-shared-array", 2, 0, 1,
 
   if (old_min > new_min || old_max < new_max)
     scm_misc_error (FUNC_NAME, "mapping out of range", SCM_EOL);
-  if (1 == SCM_I_ARRAY_NDIM (ra) && 0 == SCM_I_ARRAY_BASE (ra))
+  if (1 == scm_array_dimension_count (ra) && 0 == scm_array_base (ra))
     {
-      SCM v = SCM_I_ARRAY_V (ra);
+      SCM v = scm_array_vector (ra);
       size_t length = scm_c_array_length (v);
       if (1 == s->inc && 0 == s->lbnd && length == 1 + s->ubnd)
         return v;
       if (s->ubnd < s->lbnd)
-        return scm_make_generalized_vector (scm_array_type (ra), SCM_INUM0,
-                                            SCM_UNDEFINED);
+        return scm_make_generalized_vector (scm_array_type (scm_from_array (ra)),
+                                            SCM_INUM0, SCM_UNDEFINED);
     }
-  return ra;
+  return scm_from_array (ra);
 }
 #undef FUNC_NAME
 
@@ -733,16 +730,17 @@ array_from_get_o (scm_t_array_handle *handle, size_t k, scm_t_array_dim *s, ssiz
     *o = handle->array;
   else
     {
-      *o = scm_i_make_array (k);
-      SCM_I_ARRAY_SET_V (*o, handle->vector);
-      SCM_I_ARRAY_SET_BASE (*o, pos + handle->base);
-      scm_t_array_dim * os = SCM_I_ARRAY_DIMS (*o);
-      for (; k>0; --k, ++s, ++os)
+      struct scm_array *array =
+        scm_i_make_array (handle->vector, pos + handle->base, k);
+      for (scm_t_array_dim *os = array->dims;
+           k > 0;
+           --k, ++s, ++os)
         {
           os->ubnd = s->ubnd;
           os->lbnd = s->lbnd;
           os->inc = s->inc;
         }
+      *o = scm_from_array (array);
     }
 }
 
@@ -770,7 +768,8 @@ SCM_DEFINE (scm_array_slice, "array-slice", 1, 0, 1,
   if (!s)
     {
       scm_array_handle_release (&handle);
-      scm_misc_error (FUNC_NAME, "indices ~a out of range for array bounds ~a", scm_list_2 (indices, scm_array_dimensions (ra)));
+      scm_misc_error (FUNC_NAME, "indices ~a out of range for array bounds ~a",
+                      scm_list_2 (indices, scm_array_dimensions (ra)));
     }
   SCM o;
   if (scm_is_null (i))
@@ -788,7 +787,7 @@ SCM_DEFINE (scm_array_slice, "array-slice", 1, 0, 1,
 
 /* args are RA . DIMS */
 SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
-            (SCM ra, SCM args),
+            (SCM array, SCM args),
             "Return an array sharing contents with @var{ra}, but with\n"
             "dimensions arranged in a different order.  There must be one\n"
             "@var{dim} argument for each dimension of @var{ra}.\n"
@@ -810,19 +809,17 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
             "@end lisp")
 #define FUNC_NAME s_scm_transpose_array
 {
-  SCM res, vargs;
   scm_t_array_dim *s, *r;
   int ndim, i, k;
 
   SCM_VALIDATE_REST_ARGUMENT (args);
-  SCM_ASSERT (SCM_HEAP_OBJECT_P (ra), ra, SCM_ARG1, FUNC_NAME);
 
-  switch (scm_c_array_rank (ra))
+  switch (scm_c_array_rank (array))
     {
     case 0:
       if (!scm_is_null (args))
         SCM_WRONG_NUM_ARGS ();
-      return ra;
+      return array;
     case 1:
       /* Make sure that we are called with a single zero as
          arguments.
@@ -831,56 +828,62 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
         SCM_WRONG_NUM_ARGS ();
       SCM_VALIDATE_INT_COPY (SCM_ARG2, SCM_CAR (args), i);
       SCM_ASSERT_RANGE (SCM_ARG2, SCM_CAR (args), i == 0);
-      return ra;
+      return array;
     default:
-      vargs = scm_vector (args);
-      if (SCM_SIMPLE_VECTOR_LENGTH (vargs) != SCM_I_ARRAY_NDIM (ra))
-        SCM_WRONG_NUM_ARGS ();
-      ndim = 0;
-      for (k = 0; k < SCM_I_ARRAY_NDIM (ra); k++)
-        {
-          i = scm_to_signed_integer (SCM_SIMPLE_VECTOR_REF (vargs, k),
-                                     0, SCM_I_ARRAY_NDIM(ra));
-          if (ndim < i)
-            ndim = i;
-        }
-      ndim++;
-      res = scm_i_make_array (ndim);
-      SCM_I_ARRAY_SET_V (res, SCM_I_ARRAY_V (ra));
-      SCM_I_ARRAY_SET_BASE (res, SCM_I_ARRAY_BASE (ra));
-      for (k = ndim; k--;)
-        {
-          SCM_I_ARRAY_DIMS (res)[k].lbnd = 0;
-          SCM_I_ARRAY_DIMS (res)[k].ubnd = -1;
-        }
-      for (k = SCM_I_ARRAY_NDIM (ra); k--;)
-        {
-          i = scm_to_int (SCM_SIMPLE_VECTOR_REF (vargs, k));
-          s = &(SCM_I_ARRAY_DIMS (ra)[k]);
-          r = &(SCM_I_ARRAY_DIMS (res)[i]);
-          if (r->ubnd < r->lbnd)
-            {
-              r->lbnd = s->lbnd;
-              r->ubnd = s->ubnd;
-              r->inc = s->inc;
-              ndim--;
-            }
-          else
-            {
-              if (r->ubnd > s->ubnd)
-                r->ubnd = s->ubnd;
-              if (r->lbnd < s->lbnd)
-                {
-                  SCM_I_ARRAY_SET_BASE (res, SCM_I_ARRAY_BASE (res) + (s->lbnd - r->lbnd) * r->inc);
-                  r->lbnd = s->lbnd;
-                }
-              r->inc += s->inc;
-            }
-        }
-      if (ndim > 0)
-        SCM_MISC_ERROR ("bad argument list", SCM_EOL);
-      return res;
+      break;
     }
+
+  SCM vargs = scm_vector (args);
+  struct scm_array *ra = scm_to_array (array);
+  if (SCM_SIMPLE_VECTOR_LENGTH (vargs) != scm_array_dimension_count (ra))
+    SCM_WRONG_NUM_ARGS ();
+  ndim = 0;
+  for (k = 0; k < scm_array_dimension_count (ra); k++)
+    {
+      i = scm_to_signed_integer (SCM_SIMPLE_VECTOR_REF (vargs, k),
+                                 0, scm_array_dimension_count (ra));
+      if (ndim < i)
+        ndim = i;
+    }
+  ndim++;
+
+  struct scm_array *res = scm_i_make_array (ra->vector, ra->base, ndim);
+
+  for (k = ndim; k--;)
+    {
+      res->dims[k].lbnd = 0;
+      res->dims[k].ubnd = -1;
+    }
+
+  for (k = scm_array_dimension_count (ra); k--;)
+    {
+      i = scm_to_int (SCM_SIMPLE_VECTOR_REF (vargs, k));
+      s = &(ra->dims[k]);
+      r = &(res->dims[i]);
+      if (r->ubnd < r->lbnd)
+        {
+          r->lbnd = s->lbnd;
+          r->ubnd = s->ubnd;
+          r->inc = s->inc;
+          ndim--;
+        }
+      else
+        {
+          if (r->ubnd > s->ubnd)
+            r->ubnd = s->ubnd;
+          if (r->lbnd < s->lbnd)
+            {
+              res->base += (s->lbnd - r->lbnd) * r->inc;
+              r->lbnd = s->lbnd;
+            }
+          r->inc += s->inc;
+        }
+    }
+
+  if (ndim > 0)
+    SCM_MISC_ERROR ("bad argument list", SCM_EOL);
+
+  return scm_from_array (res);
 }
 #undef FUNC_NAME
 
@@ -889,7 +892,7 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
 /* if strict is true, return #f if returned array
    wouldn't have contiguous elements.  */
 SCM_DEFINE (scm_array_contents, "array-contents", 1, 1, 0,
-            (SCM ra, SCM strict),
+            (SCM array, SCM strict),
             "If @var{ra} may be @dfn{unrolled} into a one dimensional shared\n"
             "array without changing their order (last subscript changing\n"
             "fastest), then @code{array-contents} returns that shared array,\n"
@@ -901,11 +904,12 @@ SCM_DEFINE (scm_array_contents, "array-contents", 1, 1, 0,
             "in memory.")
 #define FUNC_NAME s_scm_array_contents
 {
-  if (SCM_I_ARRAYP (ra))
+  if (scm_is_tagged_array (array))
     {
+      struct scm_array *ra = scm_to_array (array);
       SCM v;
-      size_t ndim = SCM_I_ARRAY_NDIM (ra);
-      scm_t_array_dim *s = SCM_I_ARRAY_DIMS (ra);
+      size_t ndim = scm_array_dimension_count (ra);
+      scm_t_array_dim *s = ra->dims;
       size_t k = ndim;
       size_t len = 1;
 
@@ -924,31 +928,30 @@ SCM_DEFINE (scm_array_contents, "array-contents", 1, 1, 0,
         {
           if (ndim && (1 != s[ndim - 1].inc))
             return SCM_BOOL_F;
-          if (scm_is_bitvector (SCM_I_ARRAY_V (ra))
-              && (len != scm_c_bitvector_length (SCM_I_ARRAY_V (ra)) ||
-                  SCM_I_ARRAY_BASE (ra) % SCM_LONG_BIT ||
+          if (scm_is_bitvector (scm_array_vector (ra))
+              && (len != scm_c_bitvector_length (scm_array_vector (ra)) ||
+                  scm_array_base (ra) % SCM_LONG_BIT ||
                   len % SCM_LONG_BIT))
             return SCM_BOOL_F;
         }
 
-      v = SCM_I_ARRAY_V (ra);
-      if ((len == scm_c_array_length (v)) && (0 == SCM_I_ARRAY_BASE (ra)))
+      v = scm_array_vector (ra);
+      if ((len == scm_c_array_length (v)) && (0 == scm_array_base (ra)))
         return v;
       else
         {
-          SCM sra = scm_i_make_array (1);
-          SCM_I_ARRAY_DIMS (sra)->lbnd = 0;
-          SCM_I_ARRAY_DIMS (sra)->ubnd = len - 1;
-          SCM_I_ARRAY_SET_V (sra, v);
-          SCM_I_ARRAY_SET_BASE (sra, SCM_I_ARRAY_BASE (ra));
-          SCM_I_ARRAY_DIMS (sra)->inc = (ndim ? SCM_I_ARRAY_DIMS (ra)[ndim - 1].inc : 1);
-          return sra;
+          struct scm_array *sra = scm_i_make_array (v, scm_array_base (ra), 1);
+          sra->dims->lbnd = 0;
+          sra->dims->ubnd = len - 1;
+          sra->dims->inc =
+            (ndim ? ra->dims[ndim - 1].inc : 1);
+          return scm_from_array (sra);
         }
     }
-  else if (scm_is_array (ra))
-    return ra;
+  else if (scm_is_array (array))
+    return array;
   else
-    scm_wrong_type_arg_msg (NULL, 0, ra, "array");
+    scm_wrong_type_arg_msg (NULL, 0, array, "array");
 }
 #undef FUNC_NAME
 

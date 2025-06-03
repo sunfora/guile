@@ -41,7 +41,7 @@
 
 /* Everybody has an init function.  */
 #include "alist.h"
-#include "arrays.h"
+#include "arrays-internal.h"
 #include "async.h"
 #include "atomic.h"
 #include "backtrace.h"

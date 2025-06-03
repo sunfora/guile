@@ -27,6 +27,7 @@
 #include <string.h>
 
 #include "arrays.h"
+#include "arrays-internal.h"
 #include "boolean.h"
 #include "bitvectors.h"
 #include "bytevectors.h"
@@ -260,11 +261,14 @@ scm_array_get_handle (SCM array, scm_t_array_handle *h)
       }
       break;
     case scm_tc7_array:
-      scm_array_get_handle (SCM_I_ARRAY_V (array), h);
-      h->array = array;
-      h->base = SCM_I_ARRAY_BASE (array);
-      h->ndims = SCM_I_ARRAY_NDIM (array);
-      h->dims = SCM_I_ARRAY_DIMS (array);
+      {
+        struct scm_array *ra = scm_to_array (array);
+        scm_array_get_handle (scm_array_vector (ra), h);
+        h->array = array;
+        h->base = scm_array_base (ra);
+        h->ndims = scm_array_dimension_count (ra);
+        h->dims = ra->dims;
+      }
       break;
     default:
       scm_wrong_type_arg_msg (NULL, 0, array, "array");
