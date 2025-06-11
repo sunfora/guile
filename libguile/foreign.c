@@ -40,7 +40,7 @@
 #include "eval.h"
 #include "extensions.h"
 #include "finalizers.h"
-#include "gsubr.h"
+#include "gsubr-internal.h"
 #include "instructions.h"
 #include "intrinsics.h"
 #include "keywords.h"

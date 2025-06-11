@@ -48,7 +48,7 @@
 #include "foreign.h"
 #include "frames.h"
 #include "gc-inline.h"
-#include "gsubr.h"
+#include "gsubr-internal.h"
 #include "hooks.h"
 #include "instructions.h"
 #include "intrinsics.h"

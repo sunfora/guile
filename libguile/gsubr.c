@@ -40,7 +40,7 @@
 #include "symbols.h"
 #include "threads.h"
 
-#include "gsubr.h"
+#include "gsubr-internal.h"
 
 
 

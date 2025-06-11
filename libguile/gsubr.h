@@ -31,37 +31,13 @@
 /* Subrs 
  */
 
-/* Max number of args to the C procedure backing a gsubr */
-#define SCM_GSUBR_MAX 10
-
-#define SCM_PRIMITIVE_P(x) (scm_is_primitive (x))
-#define SCM_PRIMITIVE_GENERIC_P(x) (scm_is_primitive_generic (x))
-
 #define SCM_SUBRF(x) scm_subr_function (x)
 #define SCM_SUBR_NAME(x) scm_subr_name (x)
 
 
 
-struct scm_program;
-
-SCM_INTERNAL uint32_t *
-scm_i_alloc_primitive_code_with_instrumentation (size_t uint32_count,
-                                                 uint32_t **write_ptr);
-SCM_INTERNAL int scm_i_primitive_code_p (const uint32_t *code);
-SCM_INTERNAL uintptr_t scm_i_primitive_call_ip (struct scm_program *subr);
-SCM_INTERNAL SCM scm_i_primitive_name (const uint32_t *code);
-
-SCM_INTERNAL int scm_is_primitive (SCM x);
-SCM_INTERNAL int scm_is_primitive_generic (SCM x);
-
 SCM_API scm_t_subr scm_subr_function (SCM subr);
-SCM_INTERNAL scm_t_subr scm_subr_function_by_index (uint32_t subr_idx);
 SCM_API SCM scm_subr_name (SCM subr);
-SCM_INTERNAL SCM* scm_subr_generic (SCM x);
-SCM_INTERNAL void scm_set_subr_generic (SCM x, SCM g);
-
-SCM_INTERNAL SCM scm_apply_subr (union scm_vm_stack_element *sp,
-                                 uint32_t subr_idx, ptrdiff_t nargs);
 
 SCM_API SCM scm_c_make_gsubr (const char *name,
 			      int req, int opt, int rst, scm_t_subr fcn);

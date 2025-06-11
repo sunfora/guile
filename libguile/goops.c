@@ -38,7 +38,7 @@
 #include "eval.h"
 #include "extensions.h"
 #include "foreign.h"
-#include "gsubr.h"
+#include "gsubr-internal.h"
 #include "hashtab.h"
 #include "keywords.h"
 #include "macros.h"

@@ -29,7 +29,7 @@
 #include <lightening.h>
 
 #include "frames.h"
-#include "gsubr.h"
+#include "gsubr-internal.h"
 #include "gc-inline.h"
 #include "instructions.h"
 #include "intrinsics.h"
