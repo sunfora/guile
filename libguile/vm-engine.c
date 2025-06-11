@@ -971,7 +971,7 @@ VM_NAME (scm_thread *thread)
       UNPACK_24 (op, idx);
 
       SYNC_IP ();
-      ret = scm_apply_subr (sp, idx, FRAME_LOCALS_COUNT ());
+      ret = scm_apply_subr (thread, sp, idx, FRAME_LOCALS_COUNT ());
 
       if (SCM_UNLIKELY (scm_is_values (ret)))
         {

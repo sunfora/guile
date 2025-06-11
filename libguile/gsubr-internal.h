@@ -49,10 +49,13 @@ SCM_INTERNAL int scm_is_primitive (SCM x);
 SCM_INTERNAL int scm_is_primitive_generic (SCM x);
 
 SCM_INTERNAL scm_t_subr scm_subr_function_by_index (uint32_t subr_idx);
+SCM_INTERNAL int scm_subr_has_closure_argument (uint32_t subr_idx);
+SCM_INTERNAL int scm_subr_has_thread_argument (uint32_t subr_idx);
 SCM_INTERNAL SCM* scm_subr_generic (SCM x);
 SCM_INTERNAL void scm_set_subr_generic (SCM x, SCM g);
 
-SCM_INTERNAL SCM scm_apply_subr (union scm_vm_stack_element *sp,
+SCM_INTERNAL SCM scm_apply_subr (struct scm_thread *thread,
+                                 union scm_vm_stack_element *sp,
                                  uint32_t subr_idx, ptrdiff_t nargs);
 
 SCM_INTERNAL void scm_init_gsubr (void);

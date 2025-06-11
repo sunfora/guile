@@ -1782,16 +1782,22 @@ compile_subr_call (scm_jit_state *j, uint32_t idx)
   jit_gpr_t t = T0, ret = T1;
   void *subr;
   jit_reloc_t immediate;
-  jit_operand_t args[SCM_GSUBR_MAX];
+  jit_operand_t args[SCM_GSUBR_MAX + 1]; // Plus one for thread.
 
   ASSERT (j->frame_size_min == j->frame_size_max);
-  size_t argc = j->frame_size_max - 1;
-  ASSERT (argc <= SCM_GSUBR_MAX);
 
   subr = scm_subr_function_by_index (idx);
   emit_store_current_ip (j, t);
-  for (size_t i = 2; i <= j->frame_size_max; i++)
-    args[i - 2] = sp_scm_operand (j, (j->frame_size_max - i));
+
+  size_t argc = 0;
+  size_t scm_arg_count = j->frame_size_max;
+  ASSERT (scm_arg_count <= SCM_GSUBR_MAX);
+  if (scm_subr_has_thread_argument (idx))
+    args[argc++] = thread_operand ();
+  if (!scm_subr_has_closure_argument (idx))
+    scm_arg_count--;
+  for (size_t i = 0; i < scm_arg_count; i++)
+    args[argc++] = sp_scm_operand (j, scm_arg_count - i - 1);
   jit_calli (j->jit, subr, argc, args);
   clear_scratch_register_state (j);
   jit_retval (j->jit, ret);

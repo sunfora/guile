@@ -39,6 +39,7 @@
 #include "srfi-4.h"
 #include "symbols.h"
 #include "threads.h"
+#include "vectors.h"
 
 #include "gsubr-internal.h"
 
@@ -55,12 +56,24 @@ static const size_t expected_subr_count = 1500;
 
 static scm_i_pthread_mutex_t admin_mutex = SCM_I_PTHREAD_MUTEX_INITIALIZER;
 
-static void **subrs = NULL;
+enum scm_subr_flags
+  {
+    SCM_F_SUBR_THREAD = 1,
+    SCM_F_SUBR_CLOSURE = 2
+  };
+
+struct scm_subr_data
+{
+  void *proc;
+  uintptr_t flags;
+};
+
+static struct scm_subr_data *subrs = NULL;
 static uint32_t next_subr_idx = 0;
 static uint32_t subrs_array_size = 0;
 
 static uint32_t
-alloc_subr_idx (void *subr)
+alloc_subr_idx (void *subr, uintptr_t flags)
 {
   uint32_t idx;
 
@@ -72,8 +85,6 @@ alloc_subr_idx (void *subr)
 
   if (idx >= subrs_array_size)
     {
-      void **new_subrs;
-
       if (subrs_array_size)
         subrs_array_size *= 2;
       else
@@ -84,12 +95,13 @@ alloc_subr_idx (void *subr)
          program; in the general case it's still O(n) in number of subrs
          because of the geometric factor.  Use malloc instead of GC
          allocations because it's not traceable and not collectable.  */
-      new_subrs = malloc (subrs_array_size * sizeof (void*));
-      memcpy (new_subrs, subrs, idx * sizeof (void*));
+      struct scm_subr_data *new_subrs =
+        malloc (subrs_array_size * sizeof (struct scm_subr_data));
+      memcpy (new_subrs, subrs, idx * sizeof (struct scm_subr_data));
       subrs = new_subrs;
     }
 
-  subrs[idx] = subr;
+  subrs[idx] = (struct scm_subr_data) {subr, flags};
 
   scm_i_pthread_mutex_unlock (&admin_mutex);
 
@@ -98,33 +110,24 @@ alloc_subr_idx (void *subr)
 
 
 
-static SCM *names = NULL;
-static uint32_t names_array_size = 0;
+static SCM names = SCM_BOOL_F;
 
 static void
 record_subr_name (uint32_t idx, SCM name)
 {
   scm_i_pthread_mutex_lock (&admin_mutex);
 
-  if (idx >= names_array_size)
+  if (scm_is_eq (names, SCM_BOOL_F))
+    names = scm_c_make_vector (expected_subr_count, SCM_BOOL_F);
+  else if (idx >= scm_c_vector_length (names))
     {
-      SCM *new_names;
-      uint32_t new_size;
-
-      if (names_array_size)
-        new_size = names_array_size * 2;
-      else
-        new_size = expected_subr_count;
-
-      new_names = SCM_GC_MALLOC (new_size * sizeof (SCM));
-      memcpy (new_names, names, names_array_size * sizeof (SCM));
-      while (names_array_size < new_size)
-        new_names[names_array_size++] = SCM_BOOL_F;
+      SCM new_names = scm_c_make_vector (idx * 2, SCM_BOOL_F);
+      scm_vector_move_left_x (names, SCM_INUM0, scm_vector_length (names),
+                              new_names, SCM_INUM0);
       names = new_names;
-      names_array_size = new_size;
     }
 
-  names[idx] = name;
+  scm_c_vector_set_x (names, idx, name);
 
   scm_i_pthread_mutex_unlock (&admin_mutex);
 }
@@ -334,20 +337,20 @@ get_subr_stub_code (uint32_t subr_idx,
 static SCM
 create_subr (int define, const char *name,
              unsigned int nreq, unsigned int nopt, unsigned int rest,
-             void *fcn, SCM *generic_loc)
+             void *fcn, SCM *generic_loc, uintptr_t subr_flags)
 {
   SCM sname;
   uint32_t idx;
-  scm_t_bits flags;
   scm_t_bits nfree = generic_loc ? 1 : 0;
 
-  idx = alloc_subr_idx (fcn);
+  idx = alloc_subr_idx (fcn, subr_flags);
   sname = scm_from_utf8_symbol (name);
 
-  flags = SCM_F_PROGRAM_IS_PRIMITIVE;
-  flags |= generic_loc ? SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC : 0;
+  scm_t_bits program_flags = SCM_F_PROGRAM_IS_PRIMITIVE;
+  if (generic_loc)
+    program_flags |= SCM_F_PROGRAM_IS_PRIMITIVE_GENERIC;
 
-  scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
+  scm_t_bits tag = scm_tc7_program | (nfree << 16) | program_flags;
 
   struct scm_program *ret =
     scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
@@ -473,7 +476,7 @@ scm_i_primitive_name (const uint32_t *code)
   uint32_t idx = primitive_subr_idx (code);
   if (idx == NOT_A_SUBR_CALL)
     return SCM_BOOL_F;
-  return names[idx];
+  return scm_c_vector_ref (names, idx);
 }
 
 scm_t_subr
@@ -481,8 +484,20 @@ scm_subr_function_by_index (uint32_t idx)
 {
   if (idx == NOT_A_SUBR_CALL)
     abort ();
-  return subrs[idx];
+  return subrs[idx].proc;
 }  
+
+int
+scm_subr_has_closure_argument (uint32_t idx)
+{
+  return (subrs[idx].flags & SCM_F_SUBR_CLOSURE) != 0;
+}
+
+int
+scm_subr_has_thread_argument (uint32_t idx)
+{
+  return (subrs[idx].flags & SCM_F_SUBR_THREAD) != 0;
+}
 
 scm_t_subr
 scm_subr_function (SCM subr)
@@ -498,42 +513,92 @@ scm_subr_name (SCM subr)
 }
 
 SCM
-scm_apply_subr (union scm_vm_stack_element *sp, uint32_t idx, ptrdiff_t nslots)
+scm_apply_subr (struct scm_thread *t,
+                union scm_vm_stack_element *sp, uint32_t idx, ptrdiff_t nslots)
 {
-  SCM (*subr)() = subrs[idx];
+  SCM (*subr)() = scm_subr_function_by_index (idx);
+  size_t nargs = scm_subr_has_closure_argument (idx) ? nslots : nslots - 1;
 
 #define ARG(i) (sp[i].as_scm)
-  switch (nslots - 1)
+  if (scm_subr_has_thread_argument (idx))
     {
-    case 0:
-      return subr ();
-    case 1:
-      return subr (ARG (0));
-    case 2:
-      return subr (ARG (1), ARG (0));
-    case 3:
-      return subr (ARG (2), ARG (1), ARG (0));
-    case 4:
-      return subr (ARG (3), ARG (2), ARG (1), ARG (0));
-    case 5:
-      return subr (ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
-    case 6:
-      return subr (ARG (5), ARG (4), ARG (3), ARG (2), ARG (1),
-                   ARG (0));
-    case 7:
-      return subr (ARG (6), ARG (5), ARG (4), ARG (3), ARG (2),
-                   ARG (1), ARG (0));
-    case 8:
-      return subr (ARG (7), ARG (6), ARG (5), ARG (4), ARG (3),
-                   ARG (2), ARG (1), ARG (0));
-    case 9:
-      return subr (ARG (8), ARG (7), ARG (6), ARG (5), ARG (4),
-                   ARG (3), ARG (2), ARG (1), ARG (0));
-    case 10:
-      return subr (ARG (9), ARG (8), ARG (7), ARG (6), ARG (5),
-                   ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
-    default:
-      abort (); /* SCM_GSUBR_MAX */
+      switch (nargs)
+        {
+        case 0:
+          return subr (t);
+        case 1:
+          return subr (t,
+                       ARG (0));
+        case 2:
+          return subr (t,
+                       ARG (1), ARG (0));
+        case 3:
+          return subr (t,
+                       ARG (2), ARG (1), ARG (0));
+        case 4:
+          return subr (t,
+                       ARG (3), ARG (2), ARG (1), ARG (0));
+        case 5:
+          return subr (t,
+                       ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
+        case 6:
+          return subr (t,
+                       ARG (5), ARG (4), ARG (3), ARG (2), ARG (1),
+                       ARG (0));
+        case 7:
+          return subr (t,
+                       ARG (6), ARG (5), ARG (4), ARG (3), ARG (2),
+                       ARG (1), ARG (0));
+        case 8:
+          return subr (t,
+                       ARG (7), ARG (6), ARG (5), ARG (4), ARG (3),
+                       ARG (2), ARG (1), ARG (0));
+        case 9:
+          return subr (t,
+                       ARG (8), ARG (7), ARG (6), ARG (5), ARG (4),
+                       ARG (3), ARG (2), ARG (1), ARG (0));
+        case 10:
+          return subr (t,
+                       ARG (9), ARG (8), ARG (7), ARG (6), ARG (5),
+                       ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
+        default:
+          abort (); /* SCM_GSUBR_MAX */
+        }
+    }
+  else
+    {
+      switch (nargs)
+        {
+        case 0:
+          return subr ();
+        case 1:
+          return subr (ARG (0));
+        case 2:
+          return subr (ARG (1), ARG (0));
+        case 3:
+          return subr (ARG (2), ARG (1), ARG (0));
+        case 4:
+          return subr (ARG (3), ARG (2), ARG (1), ARG (0));
+        case 5:
+          return subr (ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
+        case 6:
+          return subr (ARG (5), ARG (4), ARG (3), ARG (2), ARG (1),
+                       ARG (0));
+        case 7:
+          return subr (ARG (6), ARG (5), ARG (4), ARG (3), ARG (2),
+                       ARG (1), ARG (0));
+        case 8:
+          return subr (ARG (7), ARG (6), ARG (5), ARG (4), ARG (3),
+                       ARG (2), ARG (1), ARG (0));
+        case 9:
+          return subr (ARG (8), ARG (7), ARG (6), ARG (5), ARG (4),
+                       ARG (3), ARG (2), ARG (1), ARG (0));
+        case 10:
+          return subr (ARG (9), ARG (8), ARG (7), ARG (6), ARG (5),
+                       ARG (4), ARG (3), ARG (2), ARG (1), ARG (0));
+        default:
+          abort (); /* SCM_GSUBR_MAX */
+        }
     }
 #undef ARG
 }
@@ -541,13 +606,13 @@ scm_apply_subr (union scm_vm_stack_element *sp, uint32_t idx, ptrdiff_t nslots)
 SCM
 scm_c_make_gsubr (const char *name, int req, int opt, int rst, SCM (*fcn)())
 {
-  return create_subr (0, name, req, opt, rst, fcn, NULL);
+  return create_subr (0, name, req, opt, rst, fcn, NULL, 0);
 }
 
 SCM
 scm_c_define_gsubr (const char *name, int req, int opt, int rst, SCM (*fcn)())
 {
-  return create_subr (1, name, req, opt, rst, fcn, NULL);
+  return create_subr (1, name, req, opt, rst, fcn, NULL, 0);
 }
 
 SCM
@@ -558,7 +623,7 @@ scm_c_make_gsubr_with_generic (const char *name,
 			       SCM (*fcn)(),
 			       SCM *gf)
 {
-  return create_subr (0, name, req, opt, rst, fcn, gf);
+  return create_subr (0, name, req, opt, rst, fcn, gf, 0);
 }
 
 SCM
@@ -569,7 +634,7 @@ scm_c_define_gsubr_with_generic (const char *name,
 				 SCM (*fcn)(),
 				 SCM *gf)
 {
-  return create_subr (1, name, req, opt, rst, fcn, gf);
+  return create_subr (1, name, req, opt, rst, fcn, gf, 0);
 }
 
 void
