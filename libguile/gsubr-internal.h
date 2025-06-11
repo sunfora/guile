@@ -58,6 +58,20 @@ SCM_INTERNAL SCM scm_apply_subr (struct scm_thread *thread,
                                  union scm_vm_stack_element *sp,
                                  uint32_t subr_idx, ptrdiff_t nargs);
 
+enum scm_subr_flags
+  {
+    SCM_F_SUBR_THREAD = 1,
+    SCM_F_SUBR_CLOSURE = 2
+  };
+
+SCM_INTERNAL const uint32_t*
+scm_allocate_subr_code (SCM name,
+                        unsigned int nreq, unsigned int nopt, unsigned int rest,
+                        void *fcn, uintptr_t subr_flags);
+SCM_INTERNAL struct scm_program*
+scm_make_subr_from_code (struct scm_thread *thread, const uint32_t *code,
+                         scm_t_bits program_flags, size_t nfree);
+
 SCM_INTERNAL void scm_init_gsubr (void);
 
 #endif  /* SCM_GSUBR_INTERNAL_H */
