@@ -413,10 +413,10 @@ typedef uintptr_t scm_t_bits;
      interest: numbers, ports and smobs in fact each represent
      collections of types, which are subdivided using tc16-codes.
 
-   tc16 (for tc7==scm_tc7_smob):
-     The largest part of the space of smob types is not subdivided in a
-     predefined way, since smobs can be added arbitrarily by user C
-     code.  */
+   tc16 (for tc7 in {scm_tc7_smob, scm_tc7_port, scm_tc7_ext}):  Port
+     and smob types can be defined by the user and are allocated
+     dynamically.  scm_tc7_ext tags are allocated statically, and are
+     for Guile-internal objects.  */
 
 
 
@@ -505,8 +505,10 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc7_unused_75	0x75
 #define scm_tc7_smob		0x77
 #define scm_tc7_port		0x7d
-#define scm_tc7_unused_7f	0x7f
+#define scm_tc7_ext		0x7f
 
+/* Objects with scm_tc7_ext.  */
+#define scm_tc16_charset		0x007f
 
 /* Definitions for tc16: */
 #define SCM_TYP16(x) 		(0xffff & SCM_CELL_TYPE (x))

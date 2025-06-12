@@ -70,7 +70,7 @@
             <vector> <bytevector> <uvec> <foreign> <hashtable>
             <fluid> <dynamic-state> <frame> <vm> <vm-continuation>
             <keyword> <syntax> <atomic-box> <thread> <bitvector>
-            <finalizer> <ephemeron> <ephemeron-table>
+            <finalizer> <ephemeron> <ephemeron-table> <character-set>
 
             ;; Numbers.
             <number> <complex> <real> <integer> <fraction>
@@ -84,7 +84,7 @@
             ;; smob-type-name->class procedure.
             <promise> <mutex> <condition-variable>
             <regexp> <hook> <random-state>
-            <directory> <array> <character-set>
+            <directory> <array>
             <dynamic-object> <macro>
 
             ;; Modules.
@@ -1082,6 +1082,7 @@ slots as we go."
 (define-standard-class <finalizer> (<top>))
 (define-standard-class <ephemeron> (<top>))
 (define-standard-class <ephemeron-table> (<top>))
+(define-standard-class <character-set> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))
@@ -3538,7 +3539,6 @@ var{initargs}."
 (define <random-state> (find-subclass <top> '<random-state>))
 (define <directory> (find-subclass <top> '<directory>))
 (define <array> (find-subclass <top> '<array>))
-(define <character-set> (find-subclass <top> '<character-set>))
 (define <macro> (find-subclass <top> '<macro>))
 
 ;; <dynamic-object> used to be a SMOB type, albeit not exported even to

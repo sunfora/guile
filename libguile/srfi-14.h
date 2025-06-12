@@ -24,34 +24,12 @@
 
 #include "libguile/chars.h"
 
-typedef struct
+static inline int
+scm_is_char_set (SCM x)
 {
-  scm_t_wchar lo;
-  scm_t_wchar hi;
-} scm_t_char_range;
-
-typedef struct 
-{
-  size_t len;
-  scm_t_char_range *ranges;
-} scm_t_char_set;
-
-typedef struct
-{
-  size_t range;
-  scm_t_wchar n;
-} scm_t_char_set_cursor;
-
-#define SCM_CHARSET_GET(cs,idx)                                 \
-  scm_i_charset_get((scm_t_char_set *)SCM_SMOB_DATA(cs),idx)
-
-#define SCM_CHARSETP(x) (SCM_HAS_TYP16 (x, scm_tc16_charset))
-
-/* Smob type code for character sets.  */
-SCM_API int scm_tc16_charset;
-SCM_INTERNAL int scm_i_charset_get (scm_t_char_set *cs, scm_t_wchar n);
-SCM_INTERNAL void scm_i_charset_set (scm_t_char_set *cs, scm_t_wchar n);
-SCM_INTERNAL void scm_i_charset_unset (scm_t_char_set *cs, scm_t_wchar n);
+  return SCM_HAS_TYP16 (x, scm_tc16_charset);
+}
+#define SCM_CHARSETP(x) (scm_is_char_set (x))
 
 SCM_API SCM scm_char_set_p (SCM obj);
 SCM_API SCM scm_char_set_eq (SCM char_sets);
@@ -120,6 +98,9 @@ SCM_API SCM scm_char_set_ascii;
 SCM_API SCM scm_char_set_empty;
 SCM_API SCM scm_char_set_full;
 
+SCM_INTERNAL int scm_i_char_sets_equal (SCM a, SCM b);
+SCM_INTERNAL int scm_i_print_char_set (SCM charset, SCM port,
+                                       scm_print_state *pstate);
 SCM_INTERNAL void scm_init_srfi_14 (void);
 
 #endif /* SCM_SRFI_14_H */

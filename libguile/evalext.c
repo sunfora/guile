@@ -97,6 +97,7 @@ SCM_DEFINE (scm_self_evaluating_p, "self-evaluating?", 1, 0, 0,
 	case scm_tc7_ephemeron_table:
 	case scm_tc7_thread:
 	case scm_tcs_struct:
+	case scm_tc7_ext:
 	  return SCM_BOOL_T;
 	default:
 	  return SCM_BOOL_F;

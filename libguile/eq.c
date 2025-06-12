@@ -39,6 +39,7 @@
 #include "pairs.h"
 #include "private-options.h"
 #include "smob.h"
+#include "srfi-14.h"
 #include "stackchk.h"
 #include "strorder.h"
 #include "struct.h"
@@ -382,6 +383,15 @@ scm_equal_p (SCM x, SCM y)
       x = scm_syntax_expression (x);
       y = scm_syntax_expression (y);
       goto tailrecurse;
+    case scm_tc7_ext:
+      switch (SCM_TYP16 (x))
+        {
+        case scm_tc16_charset:
+          return scm_from_bool (scm_i_char_sets_equal (x, y));
+        default:
+          abort ();
+        }
+      break;
     }
 
   /* Otherwise just return false. Dispatching to the generic is the wrong thing

@@ -59,6 +59,7 @@
 #include "programs.h"
 #include "read.h"
 #include "smob.h"
+#include "srfi-14.h"
 #include "strings.h"
 #include "strports.h"
 #include "struct.h"
@@ -785,6 +786,16 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	  SCM_SMOB_DESCRIPTOR (exp).print (exp, port, pstate);
 	  EXIT_NESTED_DATA (pstate);
 	  break;
+	case scm_tc7_ext:
+          switch (SCM_TYP16 (exp))
+            {
+              case scm_tc16_charset:
+                scm_i_print_char_set (exp, port, pstate);
+                break;
+              default:
+                abort ();
+            }
+          break;
 	default:
           /* case scm_tcs_closures: */
 	punk:

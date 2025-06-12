@@ -138,6 +138,7 @@ static SCM class_bitvector;
 static SCM class_finalizer;
 static SCM class_ephemeron;
 static SCM class_ephemeron_table;
+static SCM class_character_set;
 
 static struct scm_ephemeron_table *vtable_class_map;
 static SCM pre_goops_vtables = SCM_EOL;
@@ -337,6 +338,16 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
             else
               /* A non-GOOPS struct.  */
               return scm_i_define_class_for_vtable (vtable);
+          }
+	case scm_tc7_ext:
+	  {
+            switch (SCM_TYP16 (x))
+              {
+              case scm_tc16_charset:
+                return class_character_set;
+              default:
+                abort ();
+              }
           }
 	default:
 	  if (scm_is_pair (x))
@@ -968,6 +979,7 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_input_output_port = scm_variable_ref (scm_c_lookup ("<input-output-port>"));
   class_ephemeron = scm_variable_ref (scm_c_lookup ("<ephemeron>"));
   class_ephemeron_table = scm_variable_ref (scm_c_lookup ("<ephemeron-table>"));
+  class_character_set = scm_variable_ref (scm_c_lookup ("<character-set>"));
 
   create_smob_classes ();
   create_struct_classes ();
