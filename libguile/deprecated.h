@@ -75,6 +75,11 @@ SCM_DEPRECATED SCM scm_array_slice_for_each_in_order (SCM frank, SCM op, SCM arg
 SCM_DEPRECATED SCM scm_array_cell_ref (SCM array, SCM indices);
 SCM_DEPRECATED SCM scm_array_cell_set_x (SCM array, SCM val, SCM indices);
 
+SCM_DEPRECATED SCM scm_char_set_cursor (SCM cs);
+SCM_DEPRECATED SCM scm_char_set_ref (SCM cs, SCM cursor);
+SCM_DEPRECATED SCM scm_char_set_cursor_next (SCM cs, SCM cursor);
+SCM_DEPRECATED SCM scm_end_of_char_set_p (SCM cursor);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

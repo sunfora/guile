@@ -417,6 +417,61 @@ scm_array_cell_set_x (SCM array, SCM val, SCM indices)
 
 
 
+static SCM char_set_cursor_var;
+static SCM char_set_ref_var;
+static SCM char_set_cursor_next_var;
+static SCM end_of_char_set_p_var;
+
+static void
+init_char_set_cursor_vars (void)
+{
+  char_set_cursor_var = scm_c_public_lookup ("srfi srfi-14", "char-set-cursor");
+  char_set_ref_var = scm_c_public_lookup ("srfi srfi-14", "char-set-ref");
+  char_set_cursor_next_var = scm_c_public_lookup ("srfi srfi-14", "char-set-cursor-next");
+  end_of_char_set_p_var = scm_c_public_lookup ("srfi srfi-14", "end-of-char-set?");
+}
+
+static void
+init_char_set_cursor_functions (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Using the char set cursor functions from C is deprecated.  Invoke"
+     "char-set-cursor, etc. from (srfi srfi-14) instead.");
+  scm_i_pthread_once (&once, init_char_set_cursor_vars);
+}
+
+SCM
+scm_char_set_cursor (SCM cs)
+{
+  init_char_set_cursor_functions ();
+  return scm_call_1 (scm_variable_ref (char_set_cursor_var), cs);
+}
+
+SCM
+scm_char_set_ref (SCM cs, SCM cursor)
+{
+  init_char_set_cursor_functions ();
+  return scm_call_2 (scm_variable_ref (char_set_ref_var), cs, cursor);
+}
+
+SCM
+scm_char_set_cursor_next (SCM cs, SCM cursor)
+{
+  init_char_set_cursor_functions ();
+  return scm_call_2 (scm_variable_ref (char_set_cursor_next_var), cs, cursor);
+}
+
+SCM
+scm_end_of_char_set_p (SCM cursor)
+{
+  init_char_set_cursor_functions ();
+  return scm_call_1 (scm_variable_ref (end_of_char_set_p_var), cursor);
+}
+
+
+
+
 void
 scm_i_init_deprecated ()
 {
