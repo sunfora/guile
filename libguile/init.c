@@ -444,7 +444,7 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_read ();
   scm_init_strorder ();
   scm_init_srfi_13 ();
-  scm_init_srfi_14 ();  /* Requires smob_prehistory */
+  scm_boot_srfi_14 ();  /* Requires smob_prehistory */
   scm_init_exceptions ();
   scm_init_throw ();    /* Requires smob_prehistory */
   scm_init_version ();

@@ -1,6 +1,6 @@
 ;;;; (texinfo string-utils) -- text filling and wrapping 
 ;;;;
-;;;;    Copyright (C) 2009, 2013  Free Software Foundation, Inc.
+;;;;    Copyright (C) 2009, 2013, 2025  Free Software Foundation, Inc.
 ;;;;    Copyright (C) 2003  Richard Todd
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@
 ;;; Code:
 
 (define-module (texinfo string-utils)
+  #:use-module (srfi srfi-14)
   #:export (escape-special-chars
             transform-string
             expand-tabs

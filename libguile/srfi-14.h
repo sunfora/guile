@@ -101,6 +101,6 @@ SCM_API SCM scm_char_set_full;
 SCM_INTERNAL int scm_i_char_sets_equal (SCM a, SCM b);
 SCM_INTERNAL int scm_i_print_char_set (SCM charset, SCM port,
                                        scm_print_state *pstate);
-SCM_INTERNAL void scm_init_srfi_14 (void);
+SCM_INTERNAL void scm_boot_srfi_14 (void);
 
 #endif /* SCM_SRFI_14_H */

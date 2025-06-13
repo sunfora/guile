@@ -36,8 +36,9 @@
   #:use-module (ice-9 object-properties)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 textual-ports)
-  #:use-module (srfi srfi-19)
   #:use-module (srfi srfi-9)
+  #:use-module (srfi srfi-14)
+  #:use-module (srfi srfi-19)
   #:use-module (web uri)
   #:export (string->header
             header->string

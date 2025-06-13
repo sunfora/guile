@@ -21,6 +21,7 @@
 (define-module (language elisp lexer)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 source-properties)
+  #:use-module (srfi srfi-14)
   #:export (get-lexer get-lexer/1))
 
 ;;; This is the lexical analyzer for the elisp reader.  It is

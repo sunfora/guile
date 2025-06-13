@@ -1,6 +1,6 @@
 # unidata_to_charset.awk --- Compute SRFI-14 charsets from UnicodeData.txt
 #
-# Copyright (C) 2009, 2010, 2022 Free Software Foundation, Inc.
+# Copyright (C) 2009, 2010, 2022, 2025 Free Software Foundation, Inc.
 #
 # This library is free software; you can redistribute it and/or
 # modify it under the terms of the GNU Lesser General Public
@@ -79,7 +79,7 @@ BEGIN {
     all_charsets[all_charsets_count++] = "letter";
     all_charsets[all_charsets_count++] = "digit";
     all_charsets[all_charsets_count++] = "hex_digit";
-    all_charsets[all_charsets_count++] = "letter_plus_digit";
+    all_charsets[all_charsets_count++] = "letter_and_digit";
     all_charsets[all_charsets_count++] = "graphic";
     all_charsets[all_charsets_count++] = "whitespace";
     all_charsets[all_charsets_count++] = "printing";
@@ -203,7 +203,7 @@ category == "Lt" ||
 category == "Lm" ||
 category == "Lo" {
     charsets[charset_count++] = "letter";
-    charsets[charset_count++] = "letter_plus_digit";
+    charsets[charset_count++] = "letter_and_digit";
 }
 
 ## The digit character set
@@ -216,7 +216,7 @@ category == "Lo" {
 
 category == "Nd" {
     charsets[charset_count++] = "digit";
-    charsets[charset_count++] = "letter_plus_digit";
+    charsets[charset_count++] = "letter_and_digit";
 }
 
 ## The hex_digit character set
@@ -327,9 +327,9 @@ category !~ /Cs/ {
 ## Other character sets
 #######################
 
-# Note that the "letter_plus_digit" and "printing" character sets, which
+# Note that the "letter_and_digit" and "printing" character sets, which
 # are unions of other character sets, are included in the patterns
-# matching their constituent parts (i.e., the "letter_plus_digit"
+# matching their constituent parts (i.e., the "letter_and_digit"
 # character set is included as part of the "letter" and "digit"
 # patterns).
 #

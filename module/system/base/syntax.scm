@@ -1,6 +1,6 @@
 ;;; Guile VM specific syntaxes and utilities
 
-;; Copyright (C) 2001, 2009, 2016, 2019 Free Software Foundation, Inc
+;; Copyright (C) 2001, 2009, 2016, 2019, 2025 Free Software Foundation, Inc
 
 ;;; This library is free software; you can redistribute it and/or
 ;;; modify it under the terms of the GNU Lesser General Public
@@ -19,6 +19,7 @@
 ;;; Code:
 
 (define-module (system base syntax)
+  #:use-module (srfi srfi-14)
   #:export (%compute-initargs)
   #:export-syntax (define-type define-record define-record/keywords
                    record-case transform-record))

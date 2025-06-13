@@ -1,6 +1,6 @@
 ;;; unicode.scm --- The R6RS Unicode library
 
-;;      Copyright (C) 2010 Free Software Foundation, Inc.
+;;      Copyright (C) 2010, 2025 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -69,9 +69,6 @@
 			char-upper-case?
 			char-lower-case?
 
-			char-set-contains?
-			char-set:title-case
-
 			char-general-category
 
 			char-upcase
@@ -92,6 +89,9 @@
 			string-normalize-nfkd
 			string-normalize-nfc
 			string-normalize-nfkc)
+          (only (srfi srfi-14)
+                char-set-contains?
+		char-set:title-case)
 	  (rnrs base (6)))
 
   (define (char-foldcase char)

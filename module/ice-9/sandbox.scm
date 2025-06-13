@@ -724,7 +724,7 @@ allocation limit is exceeded, an exception will be thrown to the
      string->number)))
 
 (define char-set-bindings
-  '(((guile)
+  '(((srfi srfi-14)
      ->char-set
      char-set
      char-set->list
