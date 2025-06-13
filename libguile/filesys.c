@@ -1,4 +1,4 @@
-/* Copyright 1996-2002,2004,2006,2009-2019,2021
+/* Copyright 1996-2002,2004,2006,2009-2019,2021,2025
      Free Software Foundation, Inc.
    Copyright 2021 Maxime Devos <maximedevos@telenet.be>
    Copyright 2024, 2025 Tomas Volf <~@wolfsden.cz>
@@ -2192,8 +2192,15 @@ scm_i_relativize_path (SCM path, SCM in_path)
 /* Examining directories.  These procedures are used by `check-guile'
    and thus compiled unconditionally.  */
 
-scm_t_bits scm_tc16_dir;
+static scm_t_bits scm_tc16_dir;
 
+#define SCM_DIR_FLAG_OPEN (1L << 0)
+
+#define SCM_DIRP(x) (SCM_HAS_TYP16 (x, scm_tc16_dir))
+#define SCM_DIR_OPEN_P(x) (SCM_SMOB_FLAGS (x) & SCM_DIR_FLAG_OPEN)
+
+#define SCM_VALIDATE_DIR(pos, port) \
+  SCM_MAKE_VALIDATE_MSG (pos, port, DIRP, "directory port")
 
 SCM_DEFINE (scm_directory_stream_p, "directory-stream?", 1, 0, 0,
 	    (SCM obj),

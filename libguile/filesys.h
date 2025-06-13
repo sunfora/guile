@@ -1,7 +1,7 @@
 #ifndef SCM_FILESYS_H
 #define SCM_FILESYS_H
 
-/* Copyright 1995,1997-2001,2006,2008-2011,2013,2018,2021
+/* Copyright 1995,1997-2001,2006,2008-2011,2013,2018,2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -23,18 +23,6 @@
 
 
 #include <libguile/error.h>
-
-
-
-SCM_API scm_t_bits scm_tc16_dir;
-
-#define SCM_DIR_FLAG_OPEN (1L << 0)
-
-#define SCM_DIRP(x) (SCM_HAS_TYP16 (x, scm_tc16_dir))
-#define SCM_DIR_OPEN_P(x) (SCM_SMOB_FLAGS (x) & SCM_DIR_FLAG_OPEN)
-
-#define SCM_VALIDATE_DIR(pos, port) \
-  SCM_MAKE_VALIDATE_MSG (pos, port, DIRP, "directory port")
 
 
 
