@@ -509,6 +509,19 @@ typedef uintptr_t scm_t_bits;
 
 /* Objects with scm_tc7_ext.  */
 #define scm_tc16_charset		0x007f
+#define scm_tc16_condition_variable	0x017f
+#define scm_tc16_mutex			0x027f
+/*
+#define scm_tc16_continuation		0x067f
+#define scm_tc16_directory		0x077f
+#define scm_tc16_hook			0x097f
+#define scm_tc16_macro			0x0a7f
+#define scm_tc16_malloc			0x0b7f
+#define scm_tc16_port_with_print_state	0x0d7f
+#define scm_tc16_promise		0x0e7f
+#define scm_tc16_random_state		0x0f7f
+#define scm_tc16_regexp			0x107f
+*/
 
 /* Definitions for tc16: */
 #define SCM_TYP16(x) 		(0xffff & SCM_CELL_TYPE (x))

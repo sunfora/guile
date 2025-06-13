@@ -52,10 +52,6 @@
 
 
 
-/* smob tags for the thread datatypes */
-SCM_API scm_t_bits scm_tc16_mutex;
-SCM_API scm_t_bits scm_tc16_condvar;
-
 struct scm_thread_wake_data;
 struct gc_mutator;
 
@@ -144,10 +140,6 @@ scm_thread_handle (struct scm_thread *thread)
 
 #define SCM_VALIDATE_THREAD(pos, a) \
   SCM_ASSERT_TYPE (SCM_I_IS_THREAD (a), (a), (pos), FUNC_NAME, "thread")
-#define SCM_VALIDATE_MUTEX(pos, a) \
-  scm_assert_smob_type (scm_tc16_mutex, (a))
-#define SCM_VALIDATE_CONDVAR(pos, a) \
-  scm_assert_smob_type (scm_tc16_condvar, (a))
 
 SCM_API SCM scm_spawn_thread (scm_t_catch_body body, void *body_data,
 			      scm_t_catch_handler handler, void *handler_data);
@@ -161,6 +153,9 @@ SCM_INTERNAL void scm_init_threads_default_dynamic_state (void);
 SCM_INTERNAL void scm_i_dynwind_pthread_mutex_lock_block_asyncs (scm_i_pthread_mutex_t *mutex);
 
 SCM_INTERNAL int scm_i_print_thread (SCM t, SCM port, scm_print_state *pstate);
+SCM_INTERNAL int scm_i_print_mutex (SCM m, SCM port, scm_print_state *pstate);
+SCM_INTERNAL int scm_i_print_condition_variable (SCM cv, SCM port,
+                                                 scm_print_state *pstate);
 
 SCM_API SCM scm_call_with_new_thread (SCM thunk, SCM handler);
 SCM_API SCM scm_yield (void);

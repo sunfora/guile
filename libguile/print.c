@@ -792,6 +792,12 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
               case scm_tc16_charset:
                 scm_i_print_char_set (exp, port, pstate);
                 break;
+              case scm_tc16_condition_variable:
+                scm_i_print_condition_variable (exp, port, pstate);
+                break;
+              case scm_tc16_mutex:
+                scm_i_print_mutex (exp, port, pstate);
+                break;
               default:
                 abort ();
             }

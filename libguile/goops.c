@@ -139,6 +139,8 @@ static SCM class_finalizer;
 static SCM class_ephemeron;
 static SCM class_ephemeron_table;
 static SCM class_character_set;
+static SCM class_condition_variable;
+static SCM class_mutex;
 
 static struct scm_ephemeron_table *vtable_class_map;
 static SCM pre_goops_vtables = SCM_EOL;
@@ -345,6 +347,10 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
               {
               case scm_tc16_charset:
                 return class_character_set;
+              case scm_tc16_condition_variable:
+                return class_condition_variable;
+              case scm_tc16_mutex:
+                return class_mutex;
               default:
                 abort ();
               }
@@ -980,6 +986,8 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_ephemeron = scm_variable_ref (scm_c_lookup ("<ephemeron>"));
   class_ephemeron_table = scm_variable_ref (scm_c_lookup ("<ephemeron-table>"));
   class_character_set = scm_variable_ref (scm_c_lookup ("<character-set>"));
+  class_condition_variable = scm_variable_ref (scm_c_lookup ("<condition-variable>"));
+  class_mutex = scm_variable_ref (scm_c_lookup ("<mutex>"));
 
   create_smob_classes ();
   create_struct_classes ();
