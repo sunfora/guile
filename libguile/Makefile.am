@@ -525,6 +525,7 @@ noinst_HEADERS = custom-ports.h					\
                  arrays-internal.h				\
                  bytevectors-internal.h				\
                  cache-internal.h				\
+                 continuations-internal.h			\
                  gc-inline.h					\
                  gc-internal.h					\
                  gsubr-internal.h				\

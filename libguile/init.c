@@ -49,7 +49,7 @@
 #include "boolean.h"
 #include "bytevectors-internal.h"
 #include "chars.h"
-#include "continuations.h"
+#include "continuations-internal.h"
 #include "control.h"
 #include "custom-ports.h"
 #include "debug.h"

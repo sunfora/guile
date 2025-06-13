@@ -37,7 +37,7 @@
 #include "bytevectors-internal.h"
 #include "boolean.h"
 #include "chars.h"
-#include "continuations.h"
+#include "continuations-internal.h"
 #include "control.h"
 #include "ephemerons.h"
 #include "eval.h"
@@ -797,6 +797,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
                 break;
               case scm_tc16_mutex:
                 scm_i_print_mutex (exp, port, pstate);
+                break;
+              case scm_tc16_continuation:
+                scm_i_print_continuation (exp, port, pstate);
                 break;
               default:
                 abort ();

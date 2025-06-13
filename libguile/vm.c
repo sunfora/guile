@@ -40,7 +40,7 @@
 #include "atomic.h"
 #include "atomics-internal.h"
 #include "cache-internal.h"
-#include "continuations.h"
+#include "continuations-internal.h"
 #include "control.h"
 #include "dynwind.h"
 #include "eval.h"
@@ -1080,7 +1080,7 @@ static void reinstate_continuation_x (scm_thread *thread, SCM cont) SCM_NORETURN
 static void
 reinstate_continuation_x (scm_thread *thread, SCM cont)
 {
-  scm_t_contregs *continuation = scm_i_contregs (cont);
+  struct scm_continuation *continuation = scm_to_continuation (cont);
   struct scm_vm *vp = &thread->vm;
   struct scm_vm_cont *cp;
   size_t n, i, frame_overhead = 3;
@@ -1120,7 +1120,7 @@ reinstate_continuation_x (scm_thread *thread, SCM cont)
 
   vp->ip = cp->vra;
 
-  scm_i_reinstate_continuation (cont, cp->mra);
+  scm_i_reinstate_continuation (continuation, cp->mra);
 }
 
 static SCM

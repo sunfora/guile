@@ -511,8 +511,8 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc16_charset		0x007f
 #define scm_tc16_condition_variable	0x017f
 #define scm_tc16_mutex			0x027f
+#define scm_tc16_continuation		0x037f
 /*
-#define scm_tc16_continuation		0x067f
 #define scm_tc16_directory		0x077f
 #define scm_tc16_hook			0x097f
 #define scm_tc16_macro			0x0a7f

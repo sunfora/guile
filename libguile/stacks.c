@@ -25,7 +25,7 @@
 #endif
 
 #include "boolean.h"
-#include "continuations.h"
+#include "continuations-internal.h"
 #include "control.h"
 #include "debug.h"
 #include "eval.h"
