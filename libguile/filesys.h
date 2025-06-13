@@ -70,6 +70,8 @@ SCM_API SCM scm_basename (SCM filename, SCM suffix);
 SCM_API SCM scm_canonicalize_path (SCM path);
 SCM_API SCM scm_sendfile (SCM out, SCM in, SCM count, SCM offset);
 SCM_INTERNAL SCM scm_i_relativize_path (SCM path, SCM in_path);
+SCM_INTERNAL int scm_i_print_directory (SCM exp, SCM port, scm_print_state *pstate);
+SCM_INTERNAL void scm_i_finalize_directory (struct scm_thread*, SCM);
 
 SCM_INTERNAL void scm_init_filesys (void);
 

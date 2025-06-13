@@ -1087,6 +1087,7 @@ slots as we go."
 (define-standard-class <condition-variable> (<top>))
 (define-standard-class <mutex> (<top>))
 (define-standard-class <continuation> (<top>))
+(define-standard-class <directory> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))
@@ -3539,7 +3540,6 @@ var{initargs}."
 (define <hook> (find-subclass <top> '<hook>))
 (define <bitvector> (find-subclass <top> '<bitvector>))
 (define <random-state> (find-subclass <top> '<random-state>))
-(define <directory> (find-subclass <top> '<directory>))
 (define <array> (find-subclass <top> '<array>))
 (define <macro> (find-subclass <top> '<macro>))
 

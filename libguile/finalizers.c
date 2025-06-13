@@ -36,6 +36,7 @@
 #include "continuations.h"
 #include "eval.h"
 #include "extensions.h"
+#include "filesys.h"
 #include "foreign.h"
 #include "gc-internal.h"
 #include "gsubr.h"
@@ -76,6 +77,7 @@ enum builtin_finalizer_kind
     FINALIZE_KIND_STRUCT,
     FINALIZE_KIND_SMOB,
     FINALIZE_KIND_PORT,
+    FINALIZE_KIND_DIRECTORY,
   };
 
 static SCM
@@ -126,6 +128,12 @@ scm_i_add_port_finalizer (struct scm_thread *thread, SCM obj)
 }
 
 SCM
+scm_i_add_directory_finalizer (struct scm_thread *thread, SCM obj)
+{
+  return add_builtin_finalizer (thread, obj, FINALIZE_KIND_DIRECTORY);
+}
+
+SCM
 scm_i_add_pointer_finalizer (struct scm_thread *thread, SCM obj, SCM free)
 {
   if (!SCM_POINTER_P (obj))
@@ -172,6 +180,9 @@ run_finalizer (struct scm_thread *thread, SCM obj, SCM closure)
           break;
         case FINALIZE_KIND_PORT:
           scm_i_finalize_port (thread, obj);
+          break;
+        case FINALIZE_KIND_DIRECTORY:
+          scm_i_finalize_directory (thread, obj);
           break;
         default:
           abort ();

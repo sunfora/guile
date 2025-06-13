@@ -391,6 +391,7 @@ scm_equal_p (SCM x, SCM y)
         case scm_tc16_condition_variable:
         case scm_tc16_mutex:
         case scm_tc16_continuation:
+        case scm_tc16_directory:
           return SCM_BOOL_F;
         default:
           abort ();

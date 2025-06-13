@@ -42,6 +42,7 @@
 #include "ephemerons.h"
 #include "eval.h"
 #include "finalizers.h"
+#include "filesys.h"
 #include "fluids.h"
 #include "foreign.h"
 #include "frames.h"
@@ -800,6 +801,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
                 break;
               case scm_tc16_continuation:
                 scm_i_print_continuation (exp, port, pstate);
+                break;
+              case scm_tc16_directory:
+                scm_i_print_directory (exp, port, pstate);
                 break;
               default:
                 abort ();

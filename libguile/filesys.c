@@ -2192,12 +2192,42 @@ scm_i_relativize_path (SCM path, SCM in_path)
 /* Examining directories.  These procedures are used by `check-guile'
    and thus compiled unconditionally.  */
 
-static scm_t_bits scm_tc16_dir;
+#define SCM_DIR_FLAG_OPEN (1L << 16)
 
-#define SCM_DIR_FLAG_OPEN (1L << 0)
+struct scm_directory
+{
+  scm_t_bits tag_and_flags;
+  DIR *ds;
+  scm_i_pthread_mutex_t mutex;
+};
 
-#define SCM_DIRP(x) (SCM_HAS_TYP16 (x, scm_tc16_dir))
-#define SCM_DIR_OPEN_P(x) (SCM_SMOB_FLAGS (x) & SCM_DIR_FLAG_OPEN)
+static inline int
+scm_is_directory (SCM x)
+{
+  return SCM_HAS_TYP16 (x, scm_tc16_directory);
+}
+
+static inline struct scm_directory*
+scm_to_directory (SCM x)
+{
+  if (!scm_is_directory (x))
+    abort ();
+  return (struct scm_directory*) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_directory (struct scm_directory *dir)
+{
+  return SCM_PACK_POINTER (dir);
+}
+
+#define SCM_DIRP(x) scm_is_directory (x)
+
+static int
+scm_dir_is_open (struct scm_directory *d)
+{
+  return d->tag_and_flags & SCM_DIR_FLAG_OPEN;
+}
 
 #define SCM_VALIDATE_DIR(pos, port) \
   SCM_MAKE_VALIDATE_MSG (pos, port, DIRP, "directory port")
@@ -2208,7 +2238,7 @@ SCM_DEFINE (scm_directory_stream_p, "directory-stream?", 1, 0, 0,
 	    "stream as returned by @code{opendir}.")
 #define FUNC_NAME s_scm_directory_stream_p
 {
-  return scm_from_bool (SCM_DIRP (obj));
+  return scm_from_bool (scm_is_directory (obj));
 }
 #undef FUNC_NAME
 
@@ -2219,18 +2249,16 @@ SCM_DEFINE (scm_opendir, "opendir", 1, 0, 0,
 	    "stream.")
 #define FUNC_NAME s_scm_opendir
 {
-  DIR *ds;
-  scm_i_pthread_mutex_t *mutex;
-
-  mutex = scm_gc_malloc_pointerless (sizeof *mutex, "dirstream-mutex");
-  scm_i_pthread_mutex_init (mutex, NULL);
-
-  STRING_SYSCALL (dirname, c_dirname, ds = opendir (c_dirname));
-  if (ds == NULL)
+  struct scm_directory *d = scm_gc_malloc (sizeof (*d), "directory stream");
+  d->tag_and_flags = scm_tc16_directory | SCM_DIR_FLAG_OPEN;
+  
+  STRING_SYSCALL (dirname, c_dirname, d->ds = opendir (c_dirname));
+  if (d->ds == NULL)
     SCM_SYSERROR;
 
-  SCM_RETURN_NEWSMOB2 (scm_tc16_dir | (SCM_DIR_FLAG_OPEN << 16),
-		       ds, SCM_UNPACK (SCM_PACK_POINTER (mutex)));
+  scm_i_pthread_mutex_init (&d->mutex, NULL);
+
+  return scm_from_directory (d);
 }
 #undef FUNC_NAME
 
@@ -2243,15 +2271,14 @@ SCM_DEFINE (scm_readdir, "readdir", 1, 0, 0,
 #define FUNC_NAME s_scm_readdir
 {
   SCM_VALIDATE_DIR (1, port);
-  if (!SCM_DIR_OPEN_P (port))
+  struct scm_directory *d = scm_to_directory (port);
+  if (!scm_dir_is_open (d))
     SCM_MISC_ERROR ("Directory ~S is not open.", scm_list_1 (port));
 
-  scm_i_pthread_mutex_t *mutex = (scm_i_pthread_mutex_t *) SCM_SMOB_DATA_2 (port);
-  DIR *dir = (DIR *) SCM_SMOB_DATA_1 (port);
   char *name = 0;
   SCM_I_LOCKED_SYSCALL
-    (mutex,
-     struct dirent_or_dirent64 *rdent = readdir_or_readdir64 (dir);
+    (&d->mutex,
+     struct dirent_or_dirent64 *rdent = readdir_or_readdir64 (d->ds);
      if (rdent) name = strdup (rdent->d_name));
   if (name)
     return scm_take_locale_string (name);
@@ -2268,17 +2295,14 @@ SCM_DEFINE (scm_rewinddir, "rewinddir", 1, 0, 0,
 	    "@code{readdir} will return the first directory entry.")
 #define FUNC_NAME s_scm_rewinddir
 {
-  scm_i_pthread_mutex_t *mutex;
-
   SCM_VALIDATE_DIR (1, port);
-  if (!SCM_DIR_OPEN_P (port))
+  struct scm_directory *d = scm_to_directory (port);
+  if (!scm_dir_is_open (d))
     SCM_MISC_ERROR ("Directory ~S is not open.", scm_list_1 (port));
 
-  mutex = (scm_i_pthread_mutex_t *) SCM_SMOB_DATA_2 (port);
-
-  scm_i_pthread_mutex_lock (mutex);
-  rewinddir ((DIR *) SCM_SMOB_DATA_1 (port));
-  scm_i_pthread_mutex_unlock (mutex);
+  scm_i_pthread_mutex_lock (&d->mutex);
+  rewinddir (d->ds);
+  scm_i_pthread_mutex_unlock (&d->mutex);
 
   return SCM_UNSPECIFIED;
 }
@@ -2292,16 +2316,18 @@ SCM_DEFINE (scm_closedir, "closedir", 1, 0, 0,
 #define FUNC_NAME s_scm_closedir
 {
   SCM_VALIDATE_DIR (1, port);
+  struct scm_directory *d = scm_to_directory (port);
 
-  if (SCM_DIR_OPEN_P (port))
+  if (scm_dir_is_open (d))
     {
       int sts;
 
-      SCM_SYSCALL (sts = closedir ((DIR *) SCM_SMOB_DATA_1 (port)));
+      SCM_SYSCALL (sts = closedir (d->ds));
       if (sts != 0)
 	SCM_SYSERROR;
 
-      SCM_SET_SMOB_DATA_0 (port, scm_tc16_dir);
+      // Clear open flag.
+      d->tag_and_flags = scm_tc16_directory;
     }
 
   return SCM_UNSPECIFIED;
@@ -2310,31 +2336,29 @@ SCM_DEFINE (scm_closedir, "closedir", 1, 0, 0,
 
 
 #ifdef HAVE_POSIX
-static int
-scm_dir_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
+int
+scm_i_print_directory (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
 {
+  struct scm_directory *d = scm_to_directory (exp);
   scm_puts ("#<", port);
-  if (!SCM_DIR_OPEN_P (exp))
+  if (!scm_dir_is_open (d))
     scm_puts ("closed: ", port);
   scm_puts ("directory stream ", port);
-  scm_uintprint (SCM_SMOB_DATA_1 (exp), 16, port);
+  scm_uintprint ((uintptr_t) d->ds, 16, port);
   scm_putc ('>', port);
   return 1;
 }
 
 
-static size_t
-scm_dir_free (SCM p)
+void
+scm_i_finalize_directory (struct scm_thread *thread, SCM dir)
 {
-  scm_i_pthread_mutex_t *mutex;
+  struct scm_directory *d = scm_to_directory (dir);
 
-  if (SCM_DIR_OPEN_P (p))
-    closedir ((DIR *) SCM_SMOB_DATA_1 (p));
+  if (scm_dir_is_open (d))
+    closedir (d->ds);
 
-  mutex = (scm_i_pthread_mutex_t *) SCM_SMOB_DATA_2 (p);
-  scm_i_pthread_mutex_destroy (mutex);
-
-  return 0;
+  scm_i_pthread_mutex_destroy (&d->mutex);
 }
 #endif
 
@@ -2344,10 +2368,6 @@ void
 scm_init_filesys ()
 {
 #ifdef HAVE_POSIX
-  scm_tc16_dir = scm_make_smob_type ("directory", 0);
-  scm_set_smob_free (scm_tc16_dir, scm_dir_free);
-  scm_set_smob_print (scm_tc16_dir, scm_dir_print);
-
 #ifdef O_RDONLY
   scm_c_define ("O_RDONLY", scm_from_int (O_RDONLY));
 #endif 	       
