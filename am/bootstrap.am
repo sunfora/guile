@@ -374,13 +374,15 @@ SOURCES =					\
   system/foreign-library.scm			\
   system/foreign-object.scm			\
 						\
+  system/repl/command.scm			\
+  system/repl/common.scm			\
+  system/repl/coop-server.scm			\
   system/repl/debug.scm				\
   system/repl/error-handling.scm		\
-  system/repl/common.scm			\
-  system/repl/command.scm			\
+  system/repl/hooks.scm				\
+  system/repl/reader.scm			\
   system/repl/repl.scm				\
   system/repl/server.scm			\
-  system/repl/coop-server.scm			\
 						\
   system/vm/assembler.scm			\
   system/vm/coverage.scm			\

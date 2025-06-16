@@ -1,7 +1,7 @@
 ;;; Read-Eval-Print Loop
 
 ;; Copyright (C) 2001, 2009, 2010, 2011, 2013,
-;;   2014 Free Software Foundation, Inc.
+;;   2014, 2025 Free Software Foundation, Inc.
 
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -25,6 +25,8 @@
   #:use-module (system repl error-handling)
   #:use-module (system repl common)
   #:use-module (system repl command)
+  #:use-module (system repl hooks)
+  #:use-module (system repl reader)
   #:use-module (ice-9 control)
   #:export (start-repl run-repl %inhibit-welcome-message))
 

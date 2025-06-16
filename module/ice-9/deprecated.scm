@@ -21,6 +21,9 @@
   #:use-module (ice-9 source-properties)
   #:use-module (ice-9 weak-tables)
   #:use-module (ice-9 arrays)
+  #:use-module (ice-9 scm-style-repl)
+  #:use-module (system repl hooks)
+  #:use-module (system repl reader)
   #:use-module (srfi srfi-14)
   #:export ((make-guardian* . make-guardian)
             module-observe-weak
@@ -108,7 +111,20 @@
             (char-set:blank* . char-set:blank)
             (char-set:ascii* . char-set:ascii)
             (char-set:empty* . char-set:empty)
-            (char-set:full* . char-set:full)))
+            (char-set:full* . char-set:full)
+            (abort-hook* . abort-hook)
+            (before-backtrace-hook* . before-backtrace-hook)
+            (after-backtrace-hook* . after-backtrace-hook)
+            (before-error-hook* . before-error-hook)
+            (after-error-hook* . after-error-hook)
+            (before-read-hook* . before-read-hook)
+            (after-read-hook* . after-read-hook)
+            (before-eval-hook* . before-eval-hook)
+            (after-eval-hook* . after-eval-hook)
+            (before-print-hook* . before-print-hook)
+            (after-print-hook* . after-print-hook)
+            (exit-hook* . exit-hook)
+            (repl-reader* . repl-reader)))
 
 (define-syntax define-deprecated/stx
   (lambda (stx)
@@ -308,3 +324,22 @@
   char-set:ascii
   char-set:empty
   char-set:full)
+
+(define-deprecated*/stx (system repl hooks)
+  before-error-hook
+  after-error-hook
+  before-read-hook
+  after-read-hook
+  before-eval-hook
+  after-eval-hook
+  before-print-hook
+  after-print-hook
+  exit-hook)
+
+(define-deprecated*/stx (system repl reader)
+  repl-reader)
+
+(define-deprecated*/stx (ice-9 scm-style-repl)
+  abort-hook
+  before-backtrace-hook
+  after-backtrace-hook)

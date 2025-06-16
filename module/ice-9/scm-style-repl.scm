@@ -1,4 +1,4 @@
-;;;; Copyright (C) 1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2014
+;;;; Copyright (C) 1995,1996,1997,1998,1999,2000,2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2014,2025
 ;;;; Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -18,6 +18,8 @@
 
 (define-module (ice-9 scm-style-repl)
   #:use-module (ice-9 save-stack)
+  #:use-module (system repl hooks)
+  #:use-module (system repl reader)
 
   #:export (scm-repl-silent
             scm-repl-print-unspecified
@@ -32,7 +34,16 @@
             error-catching-loop
             error-catching-repl
             scm-style-repl
-            handle-system-error))
+            handle-system-error)
+
+  ;; FIXME: #:export instead of #:replace when deprecated code removed.
+  #:replace (abort-hook
+             before-backtrace-hook
+             after-backtrace-hook))
+
+(define abort-hook (make-hook))
+(define before-backtrace-hook (make-hook))
+(define after-backtrace-hook (make-hook))
 
 (define scm-repl-silent #f)
 (define (assert-repl-silence v) (set! scm-repl-silent v))

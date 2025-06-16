@@ -1,7 +1,7 @@
 ;;;; readline.scm --- support functions for command-line editing
 ;;;;
 ;;;; Copyright (C) 1997, 1999, 2000, 2001, 2002, 2006, 2009, 2010, 2011,
-;;;;   2013, 2014 Free Software Foundation, Inc.
+;;;;   2013, 2014, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This program is free software; you can redistribute it and/or modify
 ;;;; it under the terms of the GNU General Public License as published by
@@ -28,6 +28,8 @@
   #:use-module (ice-9 session)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 buffered-input)
+  #:use-module (system repl hooks)
+  #:use-module (system repl reader)
   #:no-backtrace
   #:export (filename-completion-function
 	    add-history
@@ -242,7 +244,7 @@
   (if (isatty? (current-input-port))
       (begin
         (set-current-input-port (readline-port))
-        (set! repl-reader readline-repl-reader)
+        (set-repl-reader! readline-repl-reader)
         (set! (using-readline?) #t))))
 
 (define-public (make-completion-function strings)

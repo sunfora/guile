@@ -1,6 +1,6 @@
 ;;; Guile VM debugging facilities
 
-;;; Copyright (C) 2001, 2009-2011, 2013-2015, 2023-2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2001, 2009-2011, 2013-2015, 2023-2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software; you can redistribute it and/or
 ;;; modify it under the terms of the GNU Lesser General Public
@@ -25,6 +25,7 @@
   #:use-module (ice-9 format)
   #:use-module (ice-9 match)
   #:use-module (system vm program)
+  #:use-module (system repl hooks)
   #:export (<debug>
             make-debug debug?
             debug-frames debug-index debug-error-message
