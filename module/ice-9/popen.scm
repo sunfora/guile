@@ -20,11 +20,11 @@
 
 (define-module (ice-9 popen)
   #:use-module (ice-9 binary-ports)
-  #:use-module (ice-9 guardians)
   #:use-module (ice-9 threads)
   #:use-module (ice-9 weak-tables)
   #:use-module (srfi srfi-1)
   #:use-module (srfi srfi-9)
+  #:use-module (system finalizers)
   #:export (open-pipe* open-pipe close-pipe open-input-pipe
             open-output-pipe open-input-output-pipe pipeline))
 
@@ -75,10 +75,6 @@
   (set-port-encoding! write-port "ISO-8859-1")
 
   rw-port)
-
-;; a guardian to ensure the cleanup is done correctly when
-;; an open pipe is gc'd or a close-port is used.
-(define pipe-guardian (make-guardian))
 
 (define (pipe->fdes)
   (let ((p (pipe)))
@@ -137,7 +133,7 @@ port to the process is created: it should be the value of
         ;; Guard the pipe-info instead of the port, so that we can still
         ;; call 'waitpid' even if 'close-port' is called (which clears
         ;; the port entry).
-        (pipe-guardian pipe-info)
+        (add-finalizer! pipe-info reap-pipe)
         (%set-port-property! port 'popen-pipe-info pipe-info)
 
         port))))
@@ -171,27 +167,22 @@ information on how to interpret this value."
       (set-pipe-info-pid! pipe-info #f)
       (close-process p pid))))
 
-(define (reap-pipes)
-  (let loop ()
-    (let ((pipe-info (pipe-guardian)))
-      (when pipe-info
-        (let ((pid (pipe-info-pid pipe-info)))
-          ;; maybe 'close-pipe' was already called.
-          (when pid
-            ;; clean up without reporting errors.  also avoids blocking
-            ;; the process: if the child isn't ready to be collected,
-            ;; puts it back into the guardian's live list so it can be
-            ;; tried again the next time the cleanup runs.
-            (catch 'system-error
-              (lambda ()
-                (let ((pid/status (waitpid pid WNOHANG)))
-                  (if (zero? (car pid/status))
-                      (pipe-guardian pipe-info) ; not ready for collection
-                      (set-pipe-info-pid! pipe-info #f))))
-              (lambda args #f))))
-        (loop)))))
-
-(add-hook! after-gc-hook reap-pipes)
+(define (reap-pipe pipe-info)
+  (let ((pid (pipe-info-pid pipe-info)))
+    ;; Maybe 'close-pipe' was already called.
+    (when pid
+      ;; If the process is has exited, we need to waitpid() on it, to
+      ;; allow the OS to do the final process teardown.  If it hasn't
+      ;; exited yet, keep the pipe-info alive and re-add reap-pipe as a
+      ;; finalizer so we can check again after the next GC.
+      (catch 'system-error
+             (lambda ()
+               (let ((pid/status (waitpid pid WNOHANG)))
+                 (if (zero? (car pid/status))
+                     ;; not ready for collection
+                     (add-finalizer! pipe-info reap-pipe)
+                     (set-pipe-info-pid! pipe-info #f))))
+             (lambda args #f)))))
 
 (define (open-input-pipe command)
   "Equivalent to @code{open-pipe} with mode @code{OPEN_READ}"
