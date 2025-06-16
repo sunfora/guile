@@ -18,6 +18,7 @@
 
 (define-module (ice-9 scm-style-repl)
   #:use-module (ice-9 save-stack)
+  #:use-module (ice-9 hooks)
   #:use-module (system repl hooks)
   #:use-module (system repl reader)
 

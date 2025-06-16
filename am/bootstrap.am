@@ -151,6 +151,7 @@ SOURCES =					\
   ice-9/guardians.scm				\
   ice-9/hash-table.scm				\
   ice-9/history.scm				\
+  ice-9/hooks.scm				\
   ice-9/i18n.scm				\
   ice-9/iconv.scm				\
   ice-9/list.scm				\

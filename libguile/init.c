@@ -82,7 +82,6 @@
 #include "gsubr.h"
 #include "hash.h"
 #include "hashtab.h"
-#include "hooks.h"
 #include "i18n.h"
 #include "instructions.h"
 #include "intrinsics.h"
@@ -396,7 +395,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_hashtab ();
   scm_init_deprecation ();
   scm_init_promises ();         /* requires smob_prehistory */
-  scm_init_hooks ();            /* Requires smob_prehistory */
   scm_init_stime ();
   scm_init_gc ();		/* Requires hooks and `get_internal_run_time' */
   scm_init_gc_protect_object ();  /* requires threads_prehistory */

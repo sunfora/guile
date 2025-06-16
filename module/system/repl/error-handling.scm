@@ -24,6 +24,7 @@
   #:use-module (system repl debug)
   #:use-module (system repl hooks)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 hooks)
   #:export (call-with-error-handling
             with-error-handling))
 

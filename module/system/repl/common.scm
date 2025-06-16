@@ -27,6 +27,7 @@
   #:use-module (ice-9 control)
   #:use-module (ice-9 copy-tree)
   #:use-module (ice-9 history)
+  #:use-module (ice-9 hooks)
   #:export (<repl> make-repl repl-language repl-options
             repl-tm-stats repl-gc-stats repl-debug
             repl-welcome repl-prompt

@@ -18,6 +18,7 @@
 ;;;;
 
 (define-module (ice-9 top-repl)
+  #:use-module (ice-9 hooks)
   #:use-module ((system repl repl) #:select (start-repl))
   #:use-module (system repl hooks)
   #:export (top-repl))

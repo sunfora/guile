@@ -21,6 +21,7 @@
 
 
 (define-module (system repl reader)
+  #:use-module (ice-9 hooks)
   #:use-module (system repl hooks)
   ;; FIXME: #:export instead of #:replace once deprecated code is
   ;; removed.

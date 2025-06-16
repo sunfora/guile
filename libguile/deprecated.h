@@ -80,6 +80,23 @@ SCM_DEPRECATED SCM scm_char_set_ref (SCM cs, SCM cursor);
 SCM_DEPRECATED SCM scm_char_set_cursor_next (SCM cs, SCM cursor);
 SCM_DEPRECATED SCM scm_end_of_char_set_p (SCM cursor);
 
+#define SCM_HOOKP SCM_HOOKP__Gone__Use_Ice_9_Hooks
+#define SCM_HOOK_ARITY SCM_HOOK_ARITY__Gone__Use_Ice_9_Hooks
+#define SCM_HOOK_PROCEDURES SCM_HOOK_PROCEDURES__Gone__Use_Ice_9_Hooks
+#define SCM_SET_HOOK_PROCEDURES SCM_SET_HOOK_PROCEDURES__Gone__Use_Ice_9_Hooks
+#define SCM_VALIDATE_HOOK SCM_VALIDATE_HOOK__GON__Use_Ice_9_Hooks
+
+SCM_DEPRECATED SCM scm_make_hook (SCM n_args);
+SCM_DEPRECATED SCM scm_hook_p (SCM x);
+SCM_DEPRECATED SCM scm_hook_empty_p (SCM hook);
+SCM_DEPRECATED SCM scm_add_hook_x (SCM hook, SCM thunk, SCM appendp);
+SCM_DEPRECATED SCM scm_remove_hook_x (SCM hook, SCM thunk);
+SCM_DEPRECATED SCM scm_reset_hook_x (SCM hook);
+SCM_DEPRECATED SCM scm_run_hook (SCM hook, SCM args);
+SCM_DEPRECATED void scm_c_run_hook (SCM hook, SCM args);
+SCM_DEPRECATED void scm_c_run_hookn (SCM hook, SCM *argv, size_t nargs);
+SCM_DEPRECATED SCM scm_hook_to_list (SCM hook);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

@@ -28,6 +28,7 @@
   #:use-module (system repl hooks)
   #:use-module (system repl reader)
   #:use-module (ice-9 control)
+  #:use-module (ice-9 hooks)
   #:export (start-repl run-repl %inhibit-welcome-message))
 
 

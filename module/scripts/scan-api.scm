@@ -62,6 +62,7 @@
 (define-module (scripts scan-api)
   #:use-module (ice-9 object-properties)
   #:use-module (ice-9 popen)
+  #:use-module (ice-9 hooks)
   #:use-module (ice-9 rdelim)
   #:use-module (ice-9 regex)
   #:export (scan-api))

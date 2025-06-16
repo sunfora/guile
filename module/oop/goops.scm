@@ -84,7 +84,7 @@
             ;; once you have an instance.  Perhaps FIXME to provide a
             ;; smob-type-name->class procedure.
             <promise>
-            <regexp> <hook> <random-state>
+            <regexp> <random-state>
             <directory> <array>
             <dynamic-object> <macro>
 
@@ -3537,7 +3537,6 @@ var{initargs}."
 
 (define <promise> (find-subclass <top> '<promise>))
 (define <regexp> (find-subclass <top> '<regexp>))
-(define <hook> (find-subclass <top> '<hook>))
 (define <bitvector> (find-subclass <top> '<bitvector>))
 (define <random-state> (find-subclass <top> '<random-state>))
 (define <array> (find-subclass <top> '<array>))

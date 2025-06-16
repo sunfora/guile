@@ -18,6 +18,7 @@
 ;;;; A simple value history support
 
 (define-module (ice-9 history)
+  #:use-module (ice-9 hooks)
   #:use-module (system repl hooks)
   #:export (value-history-enabled? enable-value-history! disable-value-history!
             clear-value-history!))

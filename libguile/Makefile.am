@@ -176,7 +176,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	gsubr.c					\
 	hash.c					\
 	hashtab.c				\
-	hooks.c					\
 	i18n.c					\
 	init.c					\
 	inline.c				\
@@ -289,7 +288,6 @@ DOT_X_FILES =					\
 	gsubr.x					\
 	hash.x					\
 	hashtab.x				\
-	hooks.x					\
 	i18n.x					\
 	init.x					\
 	instructions.x				\
@@ -388,7 +386,6 @@ DOT_DOC_FILES = 				\
 	gsubr.doc				\
 	hash.doc				\
 	hashtab.doc				\
-	hooks.doc				\
 	i18n.doc				\
 	init.doc				\
 	ioext.doc				\
@@ -632,7 +629,6 @@ modinclude_HEADERS =				\
 	gsubr.h					\
 	hash.h					\
 	hashtab.h				\
-	hooks.h					\
 	i18n.h					\
 	init.h					\
 	inline.h				\

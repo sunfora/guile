@@ -16,6 +16,7 @@
 ;;;;
 
 (define-module (ice-9 deprecated)
+  #:use-module (ice-9 hooks)
   #:use-module (ice-9 guardians)
   #:use-module (ice-9 object-properties)
   #:use-module (ice-9 source-properties)
@@ -125,6 +126,14 @@
             (after-print-hook* . after-print-hook)
             (exit-hook* . exit-hook)
             (repl-reader* . repl-reader)
+            (make-hook* . make-hook)
+            (hook?* . hook?)
+            (hook-empty?* . hook-empty?)
+            (add-hook!* . add-hook!)
+            (remove-hook!* . remove-hook!)
+            (reset-hook!* . reset-hook!)
+            (run-hook* . run-hook)
+            (hook->list* . hook->list)
             module-defined-hook))
 
 (define-syntax define-deprecated/stx
@@ -344,6 +353,20 @@
   abort-hook
   before-backtrace-hook
   after-backtrace-hook)
+
+(define-deprecated-trampoline (((ice-9 hooks) make-hook) #:optional arity)
+  (make-hook))
+(define-deprecated-trampoline (((ice-9 hooks) add-hook!) hook f #:optional append?)
+  (add-hook! hook f #:append? append?))
+(define-deprecated-trampoline (((ice-9 hooks) run-hook) hook . args)
+  (apply run-hook hook args))
+
+(define-deprecated-trampolines (ice-9 hooks)
+  (hook? x)
+  (hook-empty? hook)
+  (remove-hook! hook proc)
+  (reset-hook! hook proc)
+  (hook->list hook))
 
 (define module-defined-hook (make-hook 1))
 (let ((prev (module-definition-observer)))

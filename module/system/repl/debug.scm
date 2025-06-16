@@ -23,6 +23,7 @@
   #:use-module (system vm frame)
   #:use-module (system vm debug)
   #:use-module (ice-9 format)
+  #:use-module (ice-9 hooks)
   #:use-module (ice-9 match)
   #:use-module (system vm program)
   #:use-module (system repl hooks)

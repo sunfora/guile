@@ -26,6 +26,7 @@
 #include "deprecation.h"
 #include "eval.h"
 #include "gsubr.h"
+#include "keywords.h"
 #include "modules.h"
 #include "numbers.h"
 #include "symbols.h"
@@ -467,6 +468,118 @@ scm_end_of_char_set_p (SCM cursor)
 {
   init_char_set_cursor_functions ();
   return scm_call_1 (scm_variable_ref (end_of_char_set_p_var), cursor);
+}
+
+
+
+
+static SCM make_hook_var;
+static SCM hook_p_var;
+static SCM hook_empty_p_var;
+static SCM add_hook_x_var;
+static SCM remove_hook_x_var;
+static SCM reset_hook_x_var;
+static SCM run_hook_var;
+static SCM hook_to_list_var;
+
+static void
+init_hook_vars (void)
+{
+  make_hook_var = scm_c_public_lookup ("ice-9 hooks", "make-hook");
+  hook_p_var = scm_c_public_lookup ("ice-9 hooks", "hook?");
+  hook_empty_p_var = scm_c_public_lookup ("ice-9 hooks", "hook-empty?");
+  add_hook_x_var = scm_c_public_lookup ("ice-9 hooks", "add-hook!");
+  remove_hook_x_var = scm_c_public_lookup ("ice-9 hooks", "remove-hook!");
+  reset_hook_x_var = scm_c_public_lookup ("ice-9 hooks", "reset-hook!");
+  run_hook_var = scm_c_public_lookup ("ice-9 hooks", "run-hook");
+  hook_to_list_var = scm_c_public_lookup ("ice-9 hooks", "hook->list");
+}
+
+static void
+init_hook_functions (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Using the SCM hook functions from C is deprecated.  Invoke"
+     "make-hook, etc. from (ice-9 hooks) instead.");
+  scm_i_pthread_once (&once, init_hook_vars);
+}
+
+SCM
+scm_make_hook (SCM arity)
+{
+  init_hook_functions ();
+  return scm_call_0 (scm_variable_ref (make_hook_var));
+}
+
+SCM
+scm_hook_p (SCM x)
+{
+  init_hook_functions ();
+  return scm_call_1 (scm_variable_ref (hook_p_var), x);
+}
+
+SCM
+scm_hook_empty_p (SCM hook)
+{
+  init_hook_functions ();
+  return scm_call_1 (scm_variable_ref (hook_empty_p_var), hook);
+}
+
+SCM_KEYWORD (kw_append_p, "append?");
+
+SCM
+scm_add_hook_x (SCM hook, SCM f, SCM append_p)
+{
+  init_hook_functions ();
+  return scm_call_4 (scm_variable_ref (add_hook_x_var), hook, f,
+                     kw_append_p,
+                     SCM_UNBNDP (append_p) ? SCM_BOOL_F : append_p);
+}
+
+SCM
+scm_remove_hook_x (SCM hook, SCM f)
+{
+  init_hook_functions ();
+  return scm_call_2 (scm_variable_ref (remove_hook_x_var), hook, f);
+}
+
+SCM
+scm_reset_hook_x (SCM hook)
+{
+  init_hook_functions ();
+  return scm_call_1 (scm_variable_ref (reset_hook_x_var), hook);
+}
+
+SCM
+scm_run_hook (SCM hook, SCM args)
+{
+  init_hook_functions ();
+  return scm_apply_1 (scm_variable_ref (run_hook_var), hook, args);
+}
+
+void
+scm_c_run_hook (SCM hook, SCM args)
+{
+  scm_run_hook (hook, args);
+}
+
+void
+scm_c_run_hookn (SCM hook, SCM *argsv, size_t nargs)
+{
+  init_hook_functions ();
+
+  SCM hook_and_argsv[nargs + 1];
+  hook_and_argsv[0] = hook;
+  memcpy (&hook_and_argsv[1], argsv, nargs * sizeof (SCM));
+  scm_call_n (scm_variable_ref (run_hook_var), hook_and_argsv, nargs + 1);
+}
+
+SCM
+scm_hook_to_list (SCM hook)
+{
+  init_hook_functions ();
+  return scm_call_1 (scm_variable_ref (hook_to_list_var), hook);
 }
 
 
