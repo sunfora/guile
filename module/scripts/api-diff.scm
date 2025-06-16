@@ -55,7 +55,7 @@
     (lambda () (read))))
 
 (define put set-object-property!)
-(define get yobject-property)
+(define get object-property)
 
 (define (read-api-alist-file file)
   (let* ((alist (read-alist-file file))
