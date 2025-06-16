@@ -3390,13 +3390,10 @@ error if selected binding does not exist in the used module."
       (set-module-inlinable-exports! (module-public-interface module)
                                      inlinable-exports))
 
-    (run-hook module-defined-hook module)
-    module))
+    ((module-definition-observer) module)))
 
-;; `module-defined-hook' is a hook that is run whenever a new module
-;; is defined.  Its members are called with one argument, the new
-;; module.
-(define module-defined-hook (make-hook 1))
+(define module-definition-observer
+  (make-parameter (lambda (m) m)))
 
 
 

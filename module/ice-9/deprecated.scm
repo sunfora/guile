@@ -124,7 +124,8 @@
             (before-print-hook* . before-print-hook)
             (after-print-hook* . after-print-hook)
             (exit-hook* . exit-hook)
-            (repl-reader* . repl-reader)))
+            (repl-reader* . repl-reader)
+            module-defined-hook))
 
 (define-syntax define-deprecated/stx
   (lambda (stx)
@@ -343,3 +344,10 @@
   abort-hook
   before-backtrace-hook
   after-backtrace-hook)
+
+(define module-defined-hook (make-hook 1))
+(let ((prev (module-definition-observer)))
+  (module-definition-observer
+   (lambda (m)
+     (run-hook module-defined-hook m)
+     (prev m))))
