@@ -64,7 +64,6 @@
 #include "gsubr.h"
 #include "hashtab.h"
 #include "keywords.h"
-#include "mallocs.h"
 #include "modules.h"
 #include "numbers.h"
 #include "pairs.h"

@@ -92,7 +92,6 @@
 #include "load.h"
 #include "loader.h"
 #include "macros.h"
-#include "mallocs.h"
 #include "memoize.h"
 #include "modules.h"
 #include "net_db.h"
@@ -405,7 +404,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_list ();
   scm_init_random ();      /* Requires smob_prehistory */
   scm_init_macros ();      /* Requires smob_prehistory and random */
-  scm_init_mallocs ();     /* Requires smob_prehistory */
   scm_init_modules ();     /* Requires smob_prehistory */
   scm_init_numbers ();
   scm_init_options ();

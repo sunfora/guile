@@ -71,7 +71,6 @@ extern "C" {
 #include "libguile/list.h"
 #include "libguile/load.h"
 #include "libguile/macros.h"
-#include "libguile/mallocs.h"
 #include "libguile/modules.h"
 #include "libguile/net_db.h"
 #include "libguile/numbers.h"

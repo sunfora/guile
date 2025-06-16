@@ -189,7 +189,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	load.c					\
 	loader.c				\
 	macros.c				\
-	mallocs.c				\
 	memoize.c				\
 	modules.c				\
 	null-threads.c				\
@@ -298,7 +297,6 @@ DOT_X_FILES =					\
 	load.x					\
 	loader.x				\
 	macros.x				\
-	mallocs.x				\
 	memoize.x				\
 	modules.x				\
 	numbers.x				\
@@ -393,7 +391,6 @@ DOT_DOC_FILES = 				\
 	list.doc				\
 	load.doc				\
 	macros.doc				\
-	mallocs.doc				\
 	memoize.doc				\
 	modules.doc				\
 	numbers.doc				\
@@ -641,7 +638,6 @@ modinclude_HEADERS =				\
 	load.h					\
 	loader.h				\
 	macros.h				\
-	mallocs.h				\
 	memoize.h				\
 	modules.h				\
 	net_db.h				\

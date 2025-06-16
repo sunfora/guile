@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998,2000-2001,2006,2008-2011,2018
+/* Copyright 1995-1996,1998,2000-2001,2006,2008-2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -24,7 +24,6 @@
 
 #include "boolean.h"
 #include "list.h"
-#include "mallocs.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "strings.h"
