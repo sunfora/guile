@@ -1,7 +1,7 @@
 ;;;; (statprof) -- a statistical profiler for Guile
 ;;;; -*-scheme-*-
 ;;;;
-;;;; 	Copyright (C) 2009, 2010, 2011, 2013-2018, 2020  Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2009, 2010, 2011, 2013-2018, 2020, 2025  Free Software Foundation, Inc.
 ;;;;    Copyright (C) 2004, 2009 Andy Wingo <wingo at pobox dot com>
 ;;;;    Copyright (C) 2001 Rob Browning <rlb at defaultvalue dot org>
 ;;;; 
@@ -888,14 +888,14 @@ times."
           (set-profile-level! state 1)
           (set-last-start-time! state (get-internal-run-time))
           (set-gc-time-taken! state (assq-ref (gc-stats) 'gc-time-taken))
-          (add-hook! after-gc-hook gc-callback))
+          (add-after-gc-callback! gc-callback))
         (lambda ()
           (let lp ((i loop))
             (unless (zero? i)
               (call-thunk thunk)
               (lp (1- i)))))
         (lambda ()
-          (remove-hook! after-gc-hook gc-callback)
+          (remove-after-gc-callback! gc-callback)
           (set-gc-time-taken! state
                               (- (assq-ref (gc-stats) 'gc-time-taken)
                                  (gc-time-taken state)))

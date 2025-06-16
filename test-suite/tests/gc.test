@@ -63,12 +63,12 @@
 
 (with-test-prefix "gc"
 
-  (pass-if "after-gc-hook gets called"
+  (pass-if "after-gc callback gets called"
     (let* ((foo #f)
 	   (thunk (lambda () (set! foo #t))))
-      (add-hook! after-gc-hook thunk)
+      (add-after-gc-callback! thunk)
       (gc)
-      (remove-hook! after-gc-hook thunk)
+      (remove-after-gc-callback! thunk)
       foo))
 
   (pass-if "Unused modules are removed"

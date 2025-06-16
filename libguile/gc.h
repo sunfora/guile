@@ -88,8 +88,6 @@ typedef struct scm_t_cell
 
 SCM_API unsigned long scm_gc_ports_collected;
 
-SCM_API SCM scm_after_gc_hook;
-
 SCM_API scm_t_c_hook scm_before_gc_c_hook;
 SCM_API scm_t_c_hook scm_before_mark_c_hook;
 SCM_API scm_t_c_hook scm_before_sweep_c_hook;

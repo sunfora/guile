@@ -139,7 +139,7 @@ the allocation limit."
       (lambda ()
         (dynamic-wind
           (lambda ()
-            (add-hook! after-gc-hook check-allocation))
+            (add-after-gc-callback! check-allocation))
           (lambda ()
             (call-with-stack-overflow-handler
              ;; The limit is in "words", which used to be 4 or 8 but now
@@ -148,7 +148,7 @@ the allocation limit."
              thunk
              (lambda () (abort-to-prompt tag))))
           (lambda ()
-            (remove-hook! after-gc-hook check-allocation))))
+            (remove-after-gc-callback! check-allocation))))
       (lambda (k)
         (limit-reached)))))
 

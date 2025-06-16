@@ -40,13 +40,13 @@
 #include "gen-scmconfig.h"
 #include "gsubr.h"
 #include "hashtab.h"
-#include "hooks.h"
 #include "init.h"
 #include "list.h"
 #include "modules.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
+#include "procs.h"
 #include "simpos.h"
 #include "smob.h"
 #include "stackchk.h"
@@ -106,8 +106,7 @@ scm_t_c_hook scm_before_sweep_c_hook;
 scm_t_c_hook scm_after_sweep_c_hook;
 scm_t_c_hook scm_after_gc_c_hook;
 
-SCM scm_after_gc_hook;
-
+static SCM after_gc_thunks = SCM_EOL;
 static SCM after_gc_async_cell;
 
 /* This counter is decremented at each off-heap allocation.  When it
@@ -195,9 +194,7 @@ scm_gc_event_listener_restarting_mutators (void *data)
   /* If there are Scheme hooks and we have a current Guile thread,
      enqueue those to be run on the current thread.  */
   scm_thread *t = SCM_I_CURRENT_THREAD;
-  if (t && scm_initialized_p &&
-      scm_is_false (SCM_CDR (after_gc_async_cell)) &&
-      scm_is_false (scm_hook_empty_p (scm_after_gc_hook)))
+  if (t && !scm_is_null (after_gc_thunks))
     {
       SCM_SETCDR (after_gc_async_cell, t->pending_asyncs);
       t->pending_asyncs = after_gc_async_cell;
@@ -377,6 +374,32 @@ SCM_DEFINE (scm_gc_stats, "gc-stats", 0, 0, 0,
      scm_cons (sym_protected_objects, scm_from_ulong (protected_obj_count)),
      scm_cons (sym_times, scm_from_size_t (gc_times)),
      SCM_UNDEFINED);
+}
+#undef FUNC_NAME
+
+
+SCM_DEFINE_STATIC (scm_add_after_gc_callback_x, "add-after-gc-callback!",
+                   1, 0, 0, (SCM thunk),
+                   "Add @var{thunk} to the set of functions that will be "
+                   "called after GC, by the thread that caused GC.")
+#define FUNC_NAME s_scm_add_after_gc_callback_x
+{
+  SCM_VALIDATE_THUNK (1, thunk);
+  after_gc_thunks = scm_cons (thunk, after_gc_thunks);
+  return SCM_UNSPECIFIED;
+}
+#undef FUNC_NAME
+
+
+SCM_DEFINE_STATIC (scm_remove_after_gc_callback_x, "remove-after-gc-callback!",
+                   1, 0, 0, (SCM thunk),
+                   "Remove @var{thunk} from the set of functions that will be "
+                   "called after GC.")
+#define FUNC_NAME s_scm_remove_after_gc_callback_x
+{
+  SCM_VALIDATE_THUNK (1, thunk);
+  after_gc_thunks = scm_delq1_x (thunk, after_gc_thunks);
+  return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
 
@@ -672,8 +695,8 @@ scm_gc_register_allocation (size_t size)
 static SCM
 after_gc_async_thunk (void)
 {
-  /* Fun, no? Hook-run *and* run-hook?  */
-  scm_c_run_hook (scm_after_gc_hook, SCM_EOL);
+  for (SCM ls = after_gc_thunks; !scm_is_null (ls); ls = scm_cdr (ls))
+    scm_call_0 (scm_car (ls));
   return SCM_UNSPECIFIED;
 }
 
@@ -681,9 +704,6 @@ after_gc_async_thunk (void)
 void
 scm_init_gc ()
 {
-  scm_after_gc_hook = scm_make_hook (SCM_INUM0);
-  scm_c_define ("after-gc-hook", scm_after_gc_hook);
-
   /* When the async is to run, the cdr of the gc_async pair gets set to
      the asyncs queue of the current thread.  */
   after_gc_async_cell = scm_cons (scm_c_make_gsubr ("%after-gc-thunk", 0, 0, 0,
