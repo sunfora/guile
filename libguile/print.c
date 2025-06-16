@@ -805,6 +805,9 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
               case scm_tc16_directory:
                 scm_i_print_directory (exp, port, pstate);
                 break;
+              case scm_tc16_syntax_transformer:
+                scm_i_print_syntax_transformer (exp, port, pstate);
+                break;
               default:
                 abort ();
             }

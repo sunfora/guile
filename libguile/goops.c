@@ -41,7 +41,6 @@
 #include "gsubr-internal.h"
 #include "hashtab.h"
 #include "keywords.h"
-#include "macros.h"
 #include "modules.h"
 #include "numbers.h"
 #include "pairs.h"
@@ -357,6 +356,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
                 return class_continuation;
               case scm_tc16_directory:
                 return class_directory;
+              case scm_tc16_syntax_transformer:
+                return class_unknown;
               default:
                 abort ();
               }

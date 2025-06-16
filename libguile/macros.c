@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2003,2006,2008-2012,2018-2019
+/* Copyright 1995-1998,2000-2003,2006,2008-2012,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -38,27 +38,49 @@
 #include "macros.h"
 
 
-static scm_t_bits scm_tc16_macro;
+struct scm_syntax_transformer
+{
+  scm_t_bits tag;
+  scm_t_macro_primitive primitive;
+  SCM name;
+  SCM type;
+  SCM binding;
+};
 
-#define SCM_MACROP(x) SCM_SMOB_PREDICATE (scm_tc16_macro, (x))
-#define SCM_MACRO_PRIMITIVE(m) ((scm_t_macro_primitive)SCM_SMOB_DATA (m))
-#define SCM_MACRO_NAME(m) (SCM_SMOB_OBJECT_2 (m))
-#define SCM_MACRO_TYPE(m) (SCM_SMOB_OBJECT_3 (m))
-#define SCM_MACRO_BINDING(m) (SCM_CELL_OBJECT ((m), 4))
+static inline int
+scm_is_syntax_transformer (SCM x)
+{
+  return SCM_HAS_TYP16 (x, scm_tc16_syntax_transformer);
+}
+
+static inline struct scm_syntax_transformer*
+scm_to_syntax_transformer (SCM x)
+{
+  if (!scm_is_syntax_transformer (x))
+    abort ();
+  return (struct scm_syntax_transformer *)SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_syntax_transformer (struct scm_syntax_transformer *m)
+{
+  return SCM_PACK_POINTER (m);
+}
+
+#define SCM_MACROP(x) scm_is_syntax_transformer (x)
 #define SCM_VALIDATE_MACRO(p,v) SCM_MAKE_VALIDATE ((p), (v), MACROP)
 
 
-SCM_API scm_t_bits scm_tc16_macro;
-
-
-static int
-macro_print (SCM macro, SCM port, scm_print_state *pstate)
+int
+scm_i_print_syntax_transformer (SCM macro, SCM port, scm_print_state *pstate)
 {
-  if (scm_is_false (SCM_MACRO_TYPE (macro)))
+  struct scm_syntax_transformer *tx = scm_to_syntax_transformer (macro);
+
+  if (scm_is_false (tx->type))
     scm_puts ("#<primitive-syntax-transformer ", port);
   else
     scm_puts ("#<syntax-transformer ", port);
-  scm_iprin1 (scm_macro_name (macro), port, pstate);
+  scm_iprin1 (tx->name, port, pstate);
   scm_putc ('>', port);
 
   return 1;
@@ -68,20 +90,24 @@ SCM_SYMBOL (sym_primitive_macro, "primitive-macro");
 
 /* Return a mmacro that is known to be one of guile's built in macros. */
 SCM
-scm_i_make_primitive_macro (const char *name, scm_t_macro_primitive fn)
+scm_i_make_primitive_syntax_transformer (const char *name,
+                                         scm_t_macro_primitive fn)
 {
-  SCM z = scm_words (scm_tc16_macro, 5);
-  SCM_SET_SMOB_DATA_N (z, 1, (scm_t_bits)fn);
-  SCM_SET_SMOB_OBJECT_N (z, 2, scm_from_utf8_symbol (name));
-  SCM_SET_SMOB_OBJECT_N (z, 3, sym_primitive_macro);
-  SCM_SET_SMOB_OBJECT_N (z, 4, SCM_BOOL_F);
-  return z;
+  struct scm_syntax_transformer *tx = scm_gc_malloc (sizeof (*tx),
+                                                     "syntax transformer");
+  tx->tag = scm_tc16_syntax_transformer;
+  tx->primitive = fn;
+  tx->name = scm_from_utf8_symbol (name);
+  tx->type = sym_primitive_macro;
+  tx->binding = SCM_BOOL_F;
+
+  return scm_from_syntax_transformer (tx);
 }
 
 scm_t_macro_primitive
-scm_i_macro_primitive (SCM macro)
+scm_i_primitive_syntax_transformer (SCM macro)
 {
-  return SCM_MACRO_PRIMITIVE (macro);
+  return scm_to_syntax_transformer (macro)->primitive;
 }
 
 
@@ -92,30 +118,34 @@ SCM_DEFINE (scm_make_syntax_transformer, "make-syntax-transformer", 3, 0, 0,
             "syntax expander. Users should not call this function.")
 #define FUNC_NAME s_scm_make_syntax_transformer
 {
-  SCM z;
-  SCM (*prim)(SCM,SCM) = NULL;
+  if (scm_is_true (name))
+    SCM_VALIDATE_SYMBOL (1, name);
+
+  SCM_VALIDATE_SYMBOL (2, type);
+
+  struct scm_syntax_transformer *tx = scm_gc_malloc (sizeof (*tx),
+                                                     "syntax transformer");
+  tx->tag = scm_tc16_syntax_transformer;
+  tx->primitive = NULL;
+  tx->name = name;
+  tx->type = type;
+  tx->binding = binding;
 
   if (scm_is_true (name))
     {
       SCM existing_var;
-      
-      SCM_VALIDATE_SYMBOL (1, name);
 
       existing_var = scm_module_variable (scm_current_module (), name);
       if (scm_is_true (existing_var)
-          && scm_is_true (scm_variable_bound_p (existing_var))
-          && SCM_MACROP (SCM_VARIABLE_REF (existing_var)))
-        prim = SCM_MACRO_PRIMITIVE (SCM_VARIABLE_REF (existing_var));
+          && scm_is_true (scm_variable_bound_p (existing_var)))
+        {
+          SCM val = SCM_VARIABLE_REF (existing_var);
+          if (scm_is_syntax_transformer (val))
+            tx->primitive = scm_to_syntax_transformer (val)->primitive;
+        }
     }
 
-  SCM_VALIDATE_SYMBOL (2, type);
-
-  z = scm_words (scm_tc16_macro, 5);
-  SCM_SET_SMOB_DATA_N (z, 1, prim);
-  SCM_SET_SMOB_OBJECT_N (z, 2, name);
-  SCM_SET_SMOB_OBJECT_N (z, 3, type);
-  SCM_SET_SMOB_OBJECT_N (z, 4, binding);
-  return z;
+  return scm_from_syntax_transformer (tx);
 }
 #undef FUNC_NAME
 
@@ -127,7 +157,7 @@ SCM_DEFINE (scm_macro_p, "macro?", 1, 0, 0,
             "procedure has its name due to historical reasons.")
 #define FUNC_NAME s_scm_macro_p
 {
-  return scm_from_bool (SCM_MACROP (obj));
+  return scm_from_bool (scm_is_syntax_transformer (obj));
 }
 #undef FUNC_NAME
 
@@ -139,7 +169,7 @@ SCM_DEFINE (scm_macro_type, "macro-type", 1, 0, 0,
 #define FUNC_NAME s_scm_macro_type
 {
   SCM_VALIDATE_MACRO (1, m);
-  return SCM_MACRO_TYPE (m);
+  return scm_to_syntax_transformer (m)->type;
 }
 #undef FUNC_NAME
 
@@ -149,7 +179,7 @@ SCM_DEFINE (scm_macro_name, "macro-name", 1, 0, 0,
 #define FUNC_NAME s_scm_macro_name
 {
   SCM_VALIDATE_MACRO (1, m);
-  return SCM_MACRO_NAME (m);
+  return scm_to_syntax_transformer (m)->name;
 }
 #undef FUNC_NAME
 
@@ -162,13 +192,13 @@ SCM_DEFINE (scm_macro_transformer, "macro-transformer", 1, 0, 0,
 #define FUNC_NAME s_scm_macro_transformer
 {
   SCM_VALIDATE_MACRO (1, m);
+  SCM binding = scm_macro_binding (m);
   /* here we rely on knowledge of how psyntax represents macro bindings, but
      hey, there is code out there that calls this function, and expects to get
      a procedure in return... */
-  if (scm_is_true (scm_procedure_p (SCM_MACRO_BINDING (m))))
-    return SCM_MACRO_BINDING (m);
-  else
-    return SCM_BOOL_F;
+  if (scm_is_true (scm_procedure_p (binding)))
+    return binding;
+  return SCM_BOOL_F;
 }
 #undef FUNC_NAME
 
@@ -180,7 +210,7 @@ SCM_DEFINE (scm_macro_binding, "macro-binding", 1, 0, 0,
 #define FUNC_NAME s_scm_macro_binding
 {
   SCM_VALIDATE_MACRO (1, m);
-  return SCM_MACRO_BINDING (m);
+  return scm_to_syntax_transformer (m)->binding;
 }
 #undef FUNC_NAME
 
@@ -219,8 +249,6 @@ scm_syntax_session_id (void)
 void
 scm_init_macros ()
 {
-  scm_tc16_macro = scm_make_smob_type ("macro", 0);
-  scm_set_smob_print (scm_tc16_macro, macro_print);
 #include "macros.x"
 
   syntax_session_id = fresh_syntax_session_id();

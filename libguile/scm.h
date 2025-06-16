@@ -513,9 +513,8 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc16_mutex			0x027f
 #define scm_tc16_continuation		0x037f
 #define scm_tc16_directory		0x047f
+#define scm_tc16_syntax_transformer	0x057f
 /*
-#define scm_tc16_hook			0x097f
-#define scm_tc16_macro			0x0a7f
 #define scm_tc16_malloc			0x0b7f
 #define scm_tc16_port_with_print_state	0x0d7f
 #define scm_tc16_promise		0x0e7f

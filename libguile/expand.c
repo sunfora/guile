@@ -148,7 +148,8 @@ SCM_SYMBOL (syntax_error_key, "syntax-error");
 
 #define SCM_SYNTAX(STR, CFN)  \
 SCM_SNARF_HERE(static SCM CFN (SCM xorig, SCM env))                     \
-SCM_SNARF_INIT(scm_c_define (STR, scm_i_make_primitive_macro (STR, CFN)))
+SCM_SNARF_INIT(scm_c_define \
+               (STR, scm_i_make_primitive_syntax_transformer (STR, CFN)))
 
 
 /* True primitive syntax */
@@ -296,7 +297,7 @@ expand (SCM exp, SCM env)
         macro = expand_env_ref_macro (env, car);
       
       if (scm_is_true (macro))
-        trans = scm_i_macro_primitive (macro);
+        trans = scm_i_primitive_syntax_transformer (macro);
 
       if (trans)
         return trans (exp, env);
