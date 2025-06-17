@@ -121,8 +121,7 @@
             call-with-output-string
             with-output-to-string
             with-error-to-string
-            the-eof-object
-            inherit-print-state))
+            the-eof-object))
 
 (define (replace-bootstrap-bindings syms)
   (for-each
@@ -582,7 +581,8 @@ composed of the characters written into the port is returned."
   (call-with-output-string
    (lambda (p) (with-error-to-port p thunk))))
 
-(define (inherit-print-state old-port new-port)
-  (if (get-print-state old-port)
-      (port-with-print-state new-port (get-print-state old-port))
-      new-port))
+(begin-deprecated
+ (define-public (inherit-print-state old-port new-port)
+   (issue-deprecation-warning
+    "inherit-print-state is deprecated and no longer needed.")
+   new-port))

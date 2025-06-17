@@ -163,8 +163,6 @@ SCM_DEFINE (scm_chown, "chown", 3, 0, 0,
 {
   int rv;
 
-  object = SCM_COERCE_OUTPORT (object);
-
 #ifdef HAVE_FCHOWN
   if (scm_is_integer (object) || (SCM_OPFPORTP (object)))
     {
@@ -372,8 +370,6 @@ SCM_DEFINE (scm_close, "close", 1, 0, 0,
 {
   int rv;
   int fd;
-
-  fd_or_port = SCM_COERCE_OUTPORT (fd_or_port);
 
   if (SCM_PORTP (fd_or_port))
     return scm_close_port (fd_or_port);
@@ -628,7 +624,6 @@ SCM_DEFINE (scm_stat, "stat", 1, 1, 0,
     }
   else
     {
-      object = SCM_COERCE_OUTPORT (object);
       SCM_VALIDATE_OPFPORT (1, object);
       fdes = SCM_FPORT_FDES (object);
       SCM_SYSCALL (rv = fstat_or_fstat64 (fdes, &stat_temp));
@@ -795,7 +790,6 @@ set_element (fd_set *set, SCM *ports_ready, SCM element, int pos)
       int use_buf = 0;
       size_t cur;
 
-      element = SCM_COERCE_OUTPORT (element);
       SCM_ASSERT (SCM_OPFPORTP (element), element, pos, "select");
       if (pos == SCM_ARG1)
 	{
@@ -870,7 +864,7 @@ get_element (fd_set *set, SCM element, SCM list)
     }
   else
     {
-      fd = SCM_FPORT_FDES (SCM_COERCE_OUTPORT (element));
+      fd = SCM_FPORT_FDES (element);
     }
   if (FD_ISSET (fd, set))
     list = scm_cons (element, list);
@@ -1103,8 +1097,6 @@ SCM_DEFINE (scm_fcntl, "fcntl", 2, 1, 0,
   int fdes;
   int ivalue;
 
-  object = SCM_COERCE_OUTPORT (object);
-
   if (SCM_OPFPORTP (object))
     fdes = SCM_FPORT_FDES (object);
   else
@@ -1132,8 +1124,6 @@ SCM_DEFINE (scm_fsync, "fsync", 1, 0, 0,
 #define FUNC_NAME s_scm_fsync
 {
   int fdes;
-
-  object = SCM_COERCE_OUTPORT (object);
 
   if (SCM_OPFPORTP (object))
     {
@@ -1757,8 +1747,6 @@ SCM_DEFINE (scm_chmod, "chmod", 2, 0, 0,
 #define FUNC_NAME s_scm_chmod
 {
   int rv;
-
-  object = SCM_COERCE_OUTPORT (object);
 
 #if HAVE_FCHMOD
   if (scm_is_integer (object) || SCM_OPFPORTP (object))

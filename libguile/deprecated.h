@@ -97,6 +97,18 @@ SCM_DEPRECATED void scm_c_run_hook (SCM hook, SCM args);
 SCM_DEPRECATED void scm_c_run_hookn (SCM hook, SCM *argv, size_t nargs);
 SCM_DEPRECATED SCM scm_hook_to_list (SCM hook);
 
+SCM_DEPRECATED void scm_free_print_state (SCM print_state);
+
+SCM_DEPRECATED SCM scm_coerce_outport (SCM x);
+SCM_DEPRECATED int scm_valid_oport_value_p (SCM val);
+SCM_DEPRECATED SCM scm_make_print_state (void);
+SCM_DEPRECATED SCM scm_printer_apply (SCM proc, SCM exp, SCM port, scm_print_state *);
+SCM_DEPRECATED SCM scm_port_with_print_state (SCM port, SCM pstate);
+SCM_DEPRECATED SCM scm_get_print_state (SCM port);
+
+#define SCM_COERCE_OUTPORT(p) (scm_coerce_outport (p))
+#define SCM_VALIDATE_OPORT_VALUE(pos, port) SCM_VALIDATE_OPOUTPORT(pos, port)
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

@@ -29,6 +29,7 @@
 #include "keywords.h"
 #include "modules.h"
 #include "numbers.h"
+#include "ports.h"
 #include "symbols.h"
 #include "threads.h"
 #include "variable.h"
@@ -582,6 +583,63 @@ scm_hook_to_list (SCM hook)
   return scm_call_1 (scm_variable_ref (hook_to_list_var), hook);
 }
 
+
+
+
+void
+scm_free_print_state (SCM)
+{
+  scm_c_issue_deprecation_warning ("scm_free_print_state is no longer useful; "
+                                   "remove calls to it.");
+}
+
+SCM
+scm_coerce_outport (SCM val)
+{
+  scm_c_issue_deprecation_warning
+    ("SCM_COERCE_OUTPORT is deprecated; just return the value instead.");
+  return val;
+}
+
+int
+scm_valid_oport_value_p (SCM val)
+{
+  scm_c_issue_deprecation_warning
+    ("scm_valid_oport_value_p is deprecated.  Use SCM_OPOUTPORTP instead.");
+  return SCM_OPOUTPORTP (val);
+}
+
+SCM
+scm_make_print_state (void)
+{
+  scm_c_issue_deprecation_warning
+    ("scm_make_print_state is deprecated.  Use a custom writer instead.");
+  return SCM_BOOL_F;
+}
+
+SCM
+scm_port_with_print_state (SCM port, SCM pstate)
+{
+  scm_c_issue_deprecation_warning
+    ("scm_port_with_print_state is deprecated.  Just use ports.");
+  return port;
+}
+
+SCM
+scm_printer_apply (SCM proc, SCM exp, SCM port, scm_print_state *)
+{
+  scm_c_issue_deprecation_warning
+    ("scm_printer_apply is deprecated.  Just use scm_call_2.");
+  return scm_call_2 (proc, exp, port);
+}
+
+SCM
+scm_get_print_state (SCM port)
+{
+  scm_c_issue_deprecation_warning
+    ("scm_get_print_state is deprecated.  Use a custom writer instead.");
+  return SCM_BOOL_F;
+}
 
 
 

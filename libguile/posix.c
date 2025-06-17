@@ -1056,7 +1056,6 @@ SCM_DEFINE (scm_ttyname, "ttyname", 1, 0, 0,
 	    "underlying @var{port}.")
 #define FUNC_NAME s_scm_ttyname
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPPORT (1, port);
   if (!SCM_FPORTP (port))
     return SCM_BOOL_F;
@@ -1113,8 +1112,6 @@ SCM_DEFINE (scm_tcgetpgrp, "tcgetpgrp", 1, 0, 0,
   int fd;
   pid_t pgid;
 
-  port = SCM_COERCE_OUTPORT (port);
-
   SCM_VALIDATE_OPFPORT (1, port);
   fd = SCM_FPORT_FDES (port);
   if ((pgid = tcgetpgrp (fd)) == -1)
@@ -1135,8 +1132,6 @@ SCM_DEFINE (scm_tcsetpgrp, "tcsetpgrp", 2, 0, 0,
 #define FUNC_NAME s_scm_tcsetpgrp
 {
   int fd;
-
-  port = SCM_COERCE_OUTPORT (port);
 
   SCM_VALIDATE_OPFPORT (1, port);
   fd = SCM_FPORT_FDES (port);

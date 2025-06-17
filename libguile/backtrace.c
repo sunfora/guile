@@ -217,8 +217,6 @@ display_backtrace_body (struct display_backtrace_args *a)
   scm_i_pthread_once (&once,
                       init_print_frames_var_and_frame_to_stack_vector_var);
 
-  a->port = SCM_COERCE_OUTPORT (a->port);
-
   /* Argument checking and extraction. */
   SCM_VALIDATE_STACK (1, a->stack);
   SCM_VALIDATE_OPOUTPORT (2, a->port);

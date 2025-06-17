@@ -532,7 +532,6 @@ scm_set_current_output_port (SCM port)
 #define FUNC_NAME "set-current-output-port"
 {
   SCM ooutp = scm_fluid_ref (cur_outport_fluid);
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_fluid_set_x (cur_outport_fluid, port);
   return ooutp;
@@ -544,7 +543,6 @@ scm_set_current_error_port (SCM port)
 #define FUNC_NAME "set-current-error-port"
 {
   SCM oerrp = scm_fluid_ref (cur_errport_fluid);
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_fluid_set_x (cur_errport_fluid, port);
   return oerrp;
@@ -556,7 +554,6 @@ scm_set_current_warning_port (SCM port)
 #define FUNC_NAME "set-current-warning-port"
 {
   SCM owarnp = scm_fluid_ref (cur_warnport_fluid);
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_fluid_set_x (cur_warnport_fluid, port);
   return owarnp;
@@ -568,7 +565,6 @@ scm_set_current_info_port (SCM port)
 #define FUNC_NAME "set-current-info-port"
 {
   SCM oinfop = scm_fluid_ref (cur_infoport_fluid);
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_fluid_set_x (cur_infoport_fluid, port);
   return oinfop;
@@ -588,7 +584,6 @@ void
 scm_dynwind_current_output_port (SCM port)
 #define FUNC_NAME NULL
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_dynwind_fluid (cur_outport_fluid, port);
 }
@@ -598,7 +593,6 @@ void
 scm_dynwind_current_error_port (SCM port)
 #define FUNC_NAME NULL
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
   scm_dynwind_fluid (cur_errport_fluid, port);
 }
@@ -687,7 +681,6 @@ SCM_DEFINE (scm_port_mode, "port-mode", 1, 0, 0,
   char modes[4];
   modes[0] = '\0';
 
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPPORT (1, port);
   if (SCM_CELL_WORD_0 (port) & SCM_RDNG) {
     if (SCM_CELL_WORD_0 (port) & SCM_WRTNG)
@@ -870,7 +863,6 @@ SCM_DEFINE (scm_output_port_p, "output-port?", 1, 0, 0,
 	    "@code{port?}.")
 #define FUNC_NAME s_scm_output_port_p
 {
-  x = SCM_COERCE_OUTPORT (x);
   return scm_from_bool (SCM_OUTPUT_PORT_P (x));
 }
 #undef FUNC_NAME
@@ -935,7 +927,6 @@ SCM_DEFINE (scm_close_port, "close-port", 1, 0, 0,
 	    "descriptors.")
 #define FUNC_NAME s_scm_close_port
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_PORT (1, port);
 
   return close_port (port, 1);
@@ -966,7 +957,6 @@ SCM_DEFINE (scm_close_output_port, "close-output-port", 1, 0, 0,
 	    "which can close file descriptors.")
 #define FUNC_NAME s_scm_close_output_port
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OUTPUT_PORT (1, port);
   scm_close_port (port);
   return SCM_UNSPECIFIED;
@@ -1397,7 +1387,6 @@ SCM_DEFINE (scm_port_read_wait_fd, "port-read-wait-fd", 1, 0, 0,
 {
   int fd;
 
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPINPORT (1, port);
 
   fd = port_read_wait_fd (port);
@@ -1412,7 +1401,6 @@ SCM_DEFINE (scm_port_write_wait_fd, "port-write-wait-fd", 1, 0, 0,
 {
   int fd;
 
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPOUTPORT (1, port);
 
   fd = port_write_wait_fd (port);
@@ -1467,7 +1455,6 @@ SCM_DEFINE (scm_port_poll, "port-poll", 2, 1, 0,
   int c_timeout;
   SCM ret;
 
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_PORT (1, port);
   SCM_VALIDATE_STRING (2, events);
   c_timeout = SCM_UNBNDP (timeout) ? -1 : SCM_NUM2INT (3, timeout);
@@ -2315,8 +2302,6 @@ SCM_DEFINE (scm_setvbuf, "setvbuf", 2, 1, 0,
   size_t read_buf_size, write_buf_size, cur, avail;
   SCM saved_read_buf;
 
-  port = SCM_COERCE_OUTPORT (port);
-
   SCM_VALIDATE_OPENPORT (1, port);
   pt = SCM_PORT (port);
   ptob = SCM_PORT_TYPE (port);
@@ -2467,10 +2452,7 @@ SCM_DEFINE (scm_force_output, "force-output", 0, 1, 0,
   if (SCM_UNBNDP (port))
     port = scm_current_output_port ();
   else
-    {
-      port = SCM_COERCE_OUTPORT (port);
-      SCM_VALIDATE_OPOUTPORT (1, port);
-    }
+    SCM_VALIDATE_OPOUTPORT (1, port);
   scm_flush (port);
   return SCM_UNSPECIFIED;
 }
@@ -3772,8 +3754,6 @@ SCM_DEFINE (scm_seek, "seek", 3, 0, 0,
 {
   int how;
 
-  fd_port = SCM_COERCE_OUTPORT (fd_port);
-
   how = scm_to_int (whence);
   if (how != SEEK_SET && how != SEEK_CUR && how != SEEK_END
 #ifdef SEEK_DATA
@@ -3901,7 +3881,6 @@ SCM_DEFINE (scm_truncate_file, "truncate-file", 1, 1, 0,
       length = scm_seek (object, SCM_INUM0, scm_from_int (SEEK_CUR));
     }
 
-  object = SCM_COERCE_OUTPORT (object);
   if (scm_is_integer (object))
     {
       off_t_or_off64_t c_length = scm_to_off_t_or_off64_t (length);
@@ -3955,7 +3934,6 @@ SCM_DEFINE (scm_port_line, "port-line", 1, 0, 0,
 	    "non-programmers.")
 #define FUNC_NAME s_scm_port_line
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   return scm_port_position_line (SCM_PORT (port)->position);
 }
@@ -3967,7 +3945,6 @@ SCM_DEFINE (scm_set_port_line_x, "set-port-line!", 2, 0, 0,
 	    "first line of a file is 0.")
 #define FUNC_NAME s_scm_set_port_line_x
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   scm_to_long (line);
   scm_port_position_set_line (SCM_PORT (port)->position, line);
@@ -3987,7 +3964,6 @@ SCM_DEFINE (scm_port_column, "port-column", 1, 0, 0,
 	    "what non-programmers will find most natural.)")
 #define FUNC_NAME s_scm_port_column
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   return scm_port_position_column (SCM_PORT (port)->position);
 }
@@ -3999,7 +3975,6 @@ SCM_DEFINE (scm_set_port_column_x, "set-port-column!", 2, 0, 0,
 	    "character on a line the column should be 0.")
 #define FUNC_NAME s_scm_set_port_column_x
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   scm_to_int (column);
   scm_port_position_set_column (SCM_PORT (port)->position, column);
@@ -4013,7 +3988,6 @@ SCM_DEFINE (scm_port_filename, "port-filename", 1, 0, 0,
 	    "if no filename is associated with the port.")
 #define FUNC_NAME s_scm_port_filename
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   return SCM_FILENAME (port);
 }
@@ -4027,7 +4001,6 @@ SCM_DEFINE (scm_set_port_filename_x, "set-port-filename!", 2, 0, 0,
 	    "@code{port-filename} and reported in diagnostic output.")
 #define FUNC_NAME s_scm_set_port_filename_x
 {
-  port = SCM_COERCE_OUTPORT (port);
   SCM_VALIDATE_OPENPORT (1, port);
   /* We allow the user to set the filename to whatever he likes.  */
   SCM_SET_FILENAME (port, filename);

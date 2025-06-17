@@ -753,7 +753,7 @@ void
 scm_print_struct (SCM exp, SCM port, scm_print_state *pstate)
 {
   if (scm_is_true (scm_procedure_p (SCM_STRUCT_PRINTER (exp))))
-    scm_printer_apply (SCM_STRUCT_PRINTER (exp), exp, port, pstate);
+    scm_call_2 (SCM_STRUCT_PRINTER (exp), exp, port);
   else
     {
       SCM vtable = SCM_STRUCT_VTABLE (exp);

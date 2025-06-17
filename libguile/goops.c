@@ -295,13 +295,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
 	    return class_procedure;
 
 	case scm_tc7_smob:
-	  {
-	    scm_t_bits type = SCM_TYP16 (x);
-	    if (type != scm_tc16_port_with_ps)
-	      return scm_i_smob_class[SCM_TC2SMOBNUM (type)];
-	    x = SCM_PORT_WITH_PS_PORT (x);
-	    /* fall through to ports */
-	  }
+          return scm_i_smob_class[SCM_TC2SMOBNUM (SCM_TYP16 (x))];
+
 	case scm_tc7_port:
           {
             scm_t_port_type *ptob = SCM_PORT_TYPE (x);

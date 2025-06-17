@@ -520,7 +520,6 @@ SCM_DEFINE (scm_getsockopt, "getsockopt", 3, 0, 0,
   int ioptname;
 
   memset (&optval, 0, optlen);
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   ilevel = scm_to_int (level);
   ioptname = scm_to_int (optname);
@@ -663,8 +662,6 @@ SCM_DEFINE (scm_setsockopt, "setsockopt", 4, 0, 0,
 
   int ilevel, ioptname;
 
-  sock = SCM_COERCE_OUTPORT (sock);
-
   SCM_VALIDATE_OPFPORT (1, sock);
   ilevel = scm_to_int (level);
   ioptname = scm_to_int (optname);
@@ -759,7 +756,6 @@ SCM_DEFINE (scm_shutdown, "shutdown", 2, 0, 0,
 #define FUNC_NAME s_scm_shutdown
 {
   int fd;
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
   if (shutdown (fd, scm_to_signed_integer (how, 0, 2)) == -1)
@@ -913,7 +909,6 @@ SCM_DEFINE (scm_connect, "connect", 2, 1, 1,
   struct sockaddr *soka;
   size_t size;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
 
@@ -984,7 +979,6 @@ SCM_DEFINE (scm_bind, "bind", 2, 1, 1,
   size_t size;
   int fd;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
 
@@ -1022,7 +1016,6 @@ SCM_DEFINE (scm_listen, "listen", 2, 0, 0,
 #define FUNC_NAME s_scm_listen
 {
   int fd;
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
   if (listen (fd, scm_to_int (backlog)) == -1)
@@ -1336,7 +1329,6 @@ SCM_DEFINE (scm_accept4, "accept", 1, 1, 0,
   socklen_t addr_size = MAX_ADDR_SIZE;
   scm_t_max_sockaddr addr;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   c_flags = SCM_UNBNDP (flags) ? 0 : scm_to_int (flags);
 
@@ -1373,7 +1365,6 @@ SCM_DEFINE (scm_getsockname, "getsockname", 1, 0, 0,
   socklen_t addr_size = MAX_ADDR_SIZE;
   scm_t_max_sockaddr addr;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
   if (getsockname (fd, (struct sockaddr *) &addr, &addr_size) == -1)
@@ -1395,7 +1386,6 @@ SCM_DEFINE (scm_getpeername, "getpeername", 1, 0, 0,
   socklen_t addr_size = MAX_ADDR_SIZE;
   scm_t_max_sockaddr addr;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
   if (getpeername (fd, (struct sockaddr *) &addr, &addr_size) == -1)
@@ -1471,7 +1461,6 @@ SCM_DEFINE (scm_send, "send", 2, 1, 0,
 {
   int rv, fd, flg;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_OPFPORT (1, sock);
 
   if (SCM_UNBNDP (flags))
@@ -1613,7 +1602,6 @@ SCM_DEFINE (scm_sendto, "sendto", 3, 1, 1,
   struct sockaddr *soka;
   size_t size;
 
-  sock = SCM_COERCE_OUTPORT (sock);
   SCM_VALIDATE_FPORT (1, sock);
   fd = SCM_FPORT_FDES (sock);
 
