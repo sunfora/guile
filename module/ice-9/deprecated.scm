@@ -365,7 +365,7 @@
   (hook? x)
   (hook-empty? hook)
   (remove-hook! hook proc)
-  (reset-hook! hook proc)
+  (reset-hook! hook)
   (hook->list hook))
 
 (define module-defined-hook (make-hook 1))
