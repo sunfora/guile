@@ -1,6 +1,6 @@
 ;;; -*- mode: scheme; coding: utf-8; -*-
 ;;;
-;;; Copyright (C) 2013 Free Software Foundation, Inc.
+;;; Copyright (C) 2013, 2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software; you can redistribute it and/or
 ;;; modify it under the terms of the GNU Lesser General Public
@@ -29,6 +29,7 @@
              (texinfo plain-text)
              (srfi srfi-1)
              (ice-9 match)
+             (srfi srfi-14)
              (rnrs io ports))
 
 (define (docstring-fragments->strings str)
