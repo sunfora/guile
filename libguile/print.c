@@ -755,6 +755,11 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
               case scm_tc16_syntax_transformer:
                 scm_i_print_syntax_transformer (exp, port, pstate);
                 break;
+              case scm_tc16_random_state:
+                scm_puts ("#<random-state ", port);
+                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_putc ('>', port);
+                break;
               default:
                 abort ();
             }

@@ -142,6 +142,8 @@ static SCM class_condition_variable;
 static SCM class_mutex;
 static SCM class_continuation;
 static SCM class_directory;
+static SCM class_macro;
+static SCM class_random_state;
 
 static struct scm_ephemeron_table *vtable_class_map;
 static SCM pre_goops_vtables = SCM_EOL;
@@ -352,7 +354,9 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
               case scm_tc16_directory:
                 return class_directory;
               case scm_tc16_syntax_transformer:
-                return class_unknown;
+                return class_macro;
+              case scm_tc16_random_state:
+                return class_random_state;
               default:
                 abort ();
               }
@@ -992,6 +996,8 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_mutex = scm_variable_ref (scm_c_lookup ("<mutex>"));
   class_continuation = scm_variable_ref (scm_c_lookup ("<continuation>"));
   class_directory = scm_variable_ref (scm_c_lookup ("<directory>"));
+  class_macro = scm_variable_ref (scm_c_lookup ("<macro>"));
+  class_random_state = scm_variable_ref (scm_c_lookup ("<random-state>"));
 
   create_smob_classes ();
   create_struct_classes ();

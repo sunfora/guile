@@ -71,7 +71,8 @@
             <fluid> <dynamic-state> <frame> <vm> <vm-continuation>
             <keyword> <syntax> <atomic-box> <thread> <bitvector>
             <finalizer> <ephemeron> <ephemeron-table> <character-set>
-            <mutex> <condition-variable> <continuation>
+            <mutex> <condition-variable> <continuation> <directory>
+            <array> <random-state>
 
             ;; Numbers.
             <number> <complex> <real> <integer> <fraction>
@@ -79,14 +80,12 @@
             ;; Unknown.
             <unknown>
 
-            ;; Particular SMOB data types.  All SMOB types have
-            ;; corresponding classes, which may be obtained via class-of,
-            ;; once you have an instance.  Perhaps FIXME to provide a
-            ;; smob-type-name->class procedure.
-            <promise>
-            <regexp> <random-state>
-            <directory> <array>
-            <dynamic-object> <macro>
+            ;; Particular SMOB or record data types.  All SMOB types
+            ;; have corresponding classes, which may be obtained via
+            ;; class-of, once you have an instance.  Perhaps FIXME to
+            ;; provide a smob-type-name->class procedure.
+            <regexp>
+            <dynamic-object> 
 
             ;; Modules.
             <module>
@@ -1088,6 +1087,8 @@ slots as we go."
 (define-standard-class <mutex> (<top>))
 (define-standard-class <continuation> (<top>))
 (define-standard-class <directory> (<top>))
+(define-standard-class <macro> (<top>))
+(define-standard-class <random-state> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))
@@ -3535,12 +3536,7 @@ var{initargs}."
 ;;; {SMOB and port classes}
 ;;;
 
-(define <promise> (find-subclass <top> '<promise>))
 (define <regexp> (find-subclass <top> '<regexp>))
-(define <bitvector> (find-subclass <top> '<bitvector>))
-(define <random-state> (find-subclass <top> '<random-state>))
-(define <array> (find-subclass <top> '<array>))
-(define <macro> (find-subclass <top> '<macro>))
 
 ;; <dynamic-object> used to be a SMOB type, albeit not exported even to
 ;; C.  However now it's a record type, though still private.  Cross our
