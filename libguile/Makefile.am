@@ -524,6 +524,7 @@ noinst_HEADERS = custom-ports.h					\
 		 private-options.h 				\
 		 programs.h					\
 		 ports-internal.h 				\
+		 regex-posix.h					\
 		 syntax.h 					\
 		 trace.h 					\
 		 whippet-embedder.h
@@ -653,7 +654,6 @@ modinclude_HEADERS =				\
 	random.h				\
 	rdelim.h				\
 	read.h					\
-	regex-posix.h				\
 	rw.h					\
 	scmsigs.h				\
 	script.h				\

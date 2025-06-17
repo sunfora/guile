@@ -590,7 +590,7 @@ allocation limit is exceeded, an exception will be thrown to the
      restricted-vector-sort!)))
 
 (define regexp-bindings
-  '(((guile)
+  '(((ice-9 regex)
      make-regexp
      regexp-exec
      regexp/basic

@@ -1,6 +1,6 @@
 ;;; read-scheme-source --- Read a file, recognizing scheme forms and comments
 
-;; 	Copyright (C) 2001, 2006, 2011 Free Software Foundation, Inc.
+;; 	Copyright (C) 2001, 2006, 2011, 2025 Free Software Foundation, Inc.
 ;;
 ;; This program is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public License
@@ -85,6 +85,7 @@
 ;;; Code:
 
 (define-module (scripts read-scheme-source)
+  :use-module (ice-9 regex)
   :use-module (ice-9 rdelim)
   :export (read-scheme-source
            read-scheme-source-silently

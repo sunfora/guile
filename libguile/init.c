@@ -411,7 +411,7 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_posix ();
 #endif
 #ifdef ENABLE_REGEX
-  scm_init_regex_posix (); /* Requires smob_prehistory */
+  scm_init_regex_posix ();
 #endif
   scm_init_procs ();
   scm_init_scmsigs ();

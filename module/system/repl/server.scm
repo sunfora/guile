@@ -24,6 +24,7 @@
   #:use-module (system repl hooks)
   #:use-module (ice-9 threads)
   #:use-module (ice-9 rdelim)
+  #:use-module (ice-9 regex)
   #:use-module (ice-9 match)
   #:use-module (ice-9 iconv)
   #:use-module (rnrs bytevectors)

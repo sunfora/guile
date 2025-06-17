@@ -113,6 +113,13 @@ SCM_DEPRECATED SCM scm_make_promise (SCM thunk);
 SCM_DEPRECATED SCM scm_force (SCM x);
 SCM_DEPRECATED SCM scm_promise_p (SCM x);
 
+SCM_DEPRECATED SCM scm_make_regexp (SCM pat, SCM flags);
+SCM_DEPRECATED SCM scm_regexp_p (SCM x);
+SCM_DEPRECATED SCM scm_regexp_exec (SCM rx, SCM str, SCM start, SCM flags);
+
+#define SCM_RGXP(X)	(scm_is_true (scm_regexp_p (x)))
+#define SCM_VALIDATE_RGXP(pos, a) SCM_MAKE_VALIDATE_MSG (pos, a, RGXP, "regexp")
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

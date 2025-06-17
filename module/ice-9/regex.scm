@@ -1,4 +1,4 @@
-;;;;    Copyright (C) 1997, 1999, 2001, 2004, 2005, 2006, 2008, 2010 Free Software Foundation, Inc.
+;;;;    Copyright (C) 1997, 1999, 2001, 2004, 2005, 2006, 2008, 2010, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -38,10 +38,34 @@
 ;;;; POSIX regex support functions.
 
 (define-module (ice-9 regex)
-  #:export (match:count match:string match:prefix match:suffix
-           regexp-match? regexp-quote match:start match:end match:substring
-           string-match regexp-substitute fold-matches list-matches
-           regexp-substitute/global))
+  ;; FIXME: #:export instead of #:replace when deprecated code removed.
+  #:replace (make-regexp
+             regexp?
+             regexp-exec
+             regexp/basic
+             regexp/extended
+             regexp/icase
+             regexp/newline
+             regexp/notbol
+             regexp/noteol)
+  #:export (fold-matches
+            list-matches
+            match:count
+            match:end
+            match:prefix
+            match:start
+            match:string
+            match:substring
+            match:suffix
+            regexp-match?
+            regexp-quote
+            regexp-substitute
+            regexp-substitute/global
+            string-match))
+
+(eval-when (expand load eval)
+  (load-extension (string-append "libguile-" (effective-version))
+                  "scm_init_ice_9_regex"))
 
 ;; References:
 ;;

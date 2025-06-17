@@ -686,6 +686,55 @@ scm_force (SCM promise)
   return scm_call_1 (scm_variable_ref (force_var), promise);
 }
 
+
+
+static SCM make_regexp_var;
+static SCM regexp_p_var;
+static SCM regexp_exec_var;
+
+static void
+init_regexp_vars (void)
+{
+  make_regexp_var = scm_c_public_lookup ("ice-9 regex", "make-regexp");
+  regexp_p_var = scm_c_public_lookup ("ice-9 regex", "regexp?");
+  regexp_exec_var = scm_c_public_lookup ("ice-9 regex", "regexp-exec");
+}
+
+static void
+init_regexp_functions (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Using the SCM regexp functions from C is deprecated.  Invoke"
+     "make-regexp, etc. from (ice-9 regex) instead.");
+  scm_i_pthread_once (&once, init_regexp_vars);
+}
+
+
+SCM
+scm_make_regexp (SCM pat, SCM flags)
+{
+  init_regexp_functions ();
+  return scm_apply_1 (scm_variable_ref (make_regexp_var), pat, flags);
+}
+
+SCM
+scm_regexp_p (SCM x)
+{
+  init_regexp_functions ();
+  return scm_call_1 (scm_variable_ref (regexp_p_var), x);
+}
+
+SCM
+scm_regexp_exec (SCM rx, SCM str, SCM start, SCM flags)
+{
+  init_regexp_functions ();
+  if (SCM_UNBNDP (start))
+    start = SCM_INUM0;
+  if (SCM_UNBNDP (flags))
+    flags = SCM_INUM0;
+  return scm_call_4 (scm_variable_ref (regexp_exec_var), rx, str, start, flags);
+}
 
 
 

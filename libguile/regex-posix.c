@@ -38,6 +38,7 @@
 #include <wchar.h>
 
 #include "async.h"
+#include "extensions.h"
 #include "feature.h"
 #include "gsubr.h"
 #include "list.h"
@@ -50,6 +51,7 @@
 #include "strports.h"
 #include "symbols.h"
 #include "vectors.h"
+#include "version.h"
 
 #include "regex-posix.h"
 
@@ -59,6 +61,17 @@
 #endif
 
 scm_t_bits scm_tc16_regex;
+
+static inline int
+scm_is_regexp (SCM x)
+{
+  return SCM_HAS_TYP16 (x, scm_tc16_regex);
+}
+
+#define SCM_REGEXP_P(x)	(scm_is_regexp (x))
+#define SCM_RGX(X)	((regex_t *) SCM_SMOB_DATA (X))
+#define SCM_VALIDATE_RGXP(pos, a) \
+  SCM_MAKE_VALIDATE_MSG (pos, a, REGEXP_P, "regexp")
 
 static size_t
 regex_free (SCM obj)
@@ -88,56 +101,56 @@ scm_regexp_error_msg (int regerrno, regex_t *rx)
   return scm_take_locale_string (errmsg);
 }
 
-SCM_DEFINE (scm_regexp_p, "regexp?", 1, 0, 0,
-            (SCM obj),
-	    "Return @code{#t} if @var{obj} is a compiled regular expression,\n"
-	    "or @code{#f} otherwise.")
-#define FUNC_NAME s_scm_regexp_p
+SCM_DEFINE_STATIC (regexp_p, "regexp?", 1, 0, 0,
+                   (SCM obj),
+                   "Return @code{#t} if @var{obj} is a compiled regular expression,\n"
+                   "or @code{#f} otherwise.")
+#define FUNC_NAME s_regexp_p
 {
-  return scm_from_bool(SCM_RGXP (obj));
+  return scm_from_bool (scm_is_regexp (obj));
 }
 #undef FUNC_NAME
 
-SCM_DEFINE (scm_make_regexp, "make-regexp", 1, 0, 1,
-            (SCM pat, SCM flags),
-	    "Compile the regular expression described by @var{pat}, and\n"
-	    "return the compiled regexp structure.  If @var{pat} does not\n"
-	    "describe a legal regular expression, @code{make-regexp} throws\n"
-	    "a @code{regular-expression-syntax} error.\n"
-	    "\n"
-	    "The @var{flags} arguments change the behavior of the compiled\n"
-	    "regular expression.  The following flags may be supplied:\n"
-	    "\n"
-	    "@table @code\n"
-	    "@item regexp/icase\n"
-	    "Consider uppercase and lowercase letters to be the same when\n"
-	    "matching.\n"
-	    "@item regexp/newline\n"
-	    "If a newline appears in the target string, then permit the\n"
-	    "@samp{^} and @samp{$} operators to match immediately after or\n"
-	    "immediately before the newline, respectively.  Also, the\n"
-	    "@samp{.} and @samp{[^...]} operators will never match a newline\n"
-	    "character.  The intent of this flag is to treat the target\n"
-	    "string as a buffer containing many lines of text, and the\n"
-	    "regular expression as a pattern that may match a single one of\n"
-	    "those lines.\n"
-	    "@item regexp/basic\n"
-	    "Compile a basic (``obsolete'') regexp instead of the extended\n"
-	    "(``modern'') regexps that are the default.  Basic regexps do\n"
-	    "not consider @samp{|}, @samp{+} or @samp{?} to be special\n"
-	    "characters, and require the @samp{@{...@}} and @samp{(...)}\n"
-	    "metacharacters to be backslash-escaped (@pxref{Backslash\n"
-	    "Escapes}).  There are several other differences between basic\n"
-	    "and extended regular expressions, but these are the most\n"
-	    "significant.\n"
-	    "@item regexp/extended\n"
-	    "Compile an extended regular expression rather than a basic\n"
-	    "regexp.  This is the default behavior; this flag will not\n"
-	    "usually be needed.  If a call to @code{make-regexp} includes\n"
-	    "both @code{regexp/basic} and @code{regexp/extended} flags, the\n"
-	    "one which comes last will override the earlier one.\n"
-	    "@end table")
-#define FUNC_NAME s_scm_make_regexp
+SCM_DEFINE_STATIC (make_regexp, "make-regexp", 1, 0, 1,
+                   (SCM pat, SCM flags),
+                   "Compile the regular expression described by @var{pat}, and\n"
+                   "return the compiled regexp structure.  If @var{pat} does not\n"
+                   "describe a legal regular expression, @code{make-regexp} throws\n"
+                   "a @code{regular-expression-syntax} error.\n"
+                   "\n"
+                   "The @var{flags} arguments change the behavior of the compiled\n"
+                   "regular expression.  The following flags may be supplied:\n"
+                   "\n"
+                   "@table @code\n"
+                   "@item regexp/icase\n"
+                   "Consider uppercase and lowercase letters to be the same when\n"
+                   "matching.\n"
+                   "@item regexp/newline\n"
+                   "If a newline appears in the target string, then permit the\n"
+                   "@samp{^} and @samp{$} operators to match immediately after or\n"
+                   "immediately before the newline, respectively.  Also, the\n"
+                   "@samp{.} and @samp{[^...]} operators will never match a newline\n"
+                   "character.  The intent of this flag is to treat the target\n"
+                   "string as a buffer containing many lines of text, and the\n"
+                   "regular expression as a pattern that may match a single one of\n"
+                   "those lines.\n"
+                   "@item regexp/basic\n"
+                   "Compile a basic (``obsolete'') regexp instead of the extended\n"
+                   "(``modern'') regexps that are the default.  Basic regexps do\n"
+                   "not consider @samp{|}, @samp{+} or @samp{?} to be special\n"
+                   "characters, and require the @samp{@{...@}} and @samp{(...)}\n"
+                   "metacharacters to be backslash-escaped (@pxref{Backslash\n"
+                   "Escapes}).  There are several other differences between basic\n"
+                   "and extended regular expressions, but these are the most\n"
+                   "significant.\n"
+                   "@item regexp/extended\n"
+                   "Compile an extended regular expression rather than a basic\n"
+                   "regexp.  This is the default behavior; this flag will not\n"
+                   "usually be needed.  If a call to @code{make-regexp} includes\n"
+                   "both @code{regexp/basic} and @code{regexp/extended} flags, the\n"
+                   "one which comes last will override the earlier one.\n"
+                   "@end table")
+#define FUNC_NAME s_make_regexp
 {
   SCM flag;
   regex_t *rx;
@@ -217,28 +230,28 @@ fixup_multibyte_match (regmatch_t *matches, int nmatches, char *str)
 
 }
 
-SCM_DEFINE (scm_regexp_exec, "regexp-exec", 2, 2, 0,
-            (SCM rx, SCM str, SCM start, SCM flags),
-	    "Match the compiled regular expression @var{rx} against\n"
-	    "@code{str}.  If the optional integer @var{start} argument is\n"
-	    "provided, begin matching from that position in the string.\n"
-	    "Return a match structure describing the results of the match,\n"
-	    "or @code{#f} if no match could be found.\n"
-            "\n"
-            "The @var{flags} arguments change the matching behavior.\n"
-            "The following flags may be supplied:\n"
-	    "\n"
-	    "@table @code\n"
-	    "@item regexp/notbol\n"
-            "Operator @samp{^} always fails (unless @code{regexp/newline}\n"
-            "is used).  Use this when the beginning of the string should\n"
-            "not be considered the beginning of a line.\n"
-	    "@item regexp/noteol\n"
-            "Operator @samp{$} always fails (unless @code{regexp/newline}\n"
-            "is used).  Use this when the end of the string should not be\n"
-            "considered the end of a line.\n"
-            "@end table")
-#define FUNC_NAME s_scm_regexp_exec
+SCM_DEFINE_STATIC (regexp_exec, "regexp-exec", 2, 2, 0,
+                   (SCM rx, SCM str, SCM start, SCM flags),
+                   "Match the compiled regular expression @var{rx} against\n"
+                   "@code{str}.  If the optional integer @var{start} argument is\n"
+                   "provided, begin matching from that position in the string.\n"
+                   "Return a match structure describing the results of the match,\n"
+                   "or @code{#f} if no match could be found.\n"
+                   "\n"
+                   "The @var{flags} arguments change the matching behavior.\n"
+                   "The following flags may be supplied:\n"
+                   "\n"
+                   "@table @code\n"
+                   "@item regexp/notbol\n"
+                   "Operator @samp{^} always fails (unless @code{regexp/newline}\n"
+                   "is used).  Use this when the beginning of the string should\n"
+                   "not be considered the beginning of a line.\n"
+                   "@item regexp/noteol\n"
+                   "Operator @samp{$} always fails (unless @code{regexp/newline}\n"
+                   "is used).  Use this when the end of the string should not be\n"
+                   "considered the end of a line.\n"
+                   "@end table")
+#define FUNC_NAME s_regexp_exec
 {
   int status, nmatches, offset;
   regmatch_t *matches;
@@ -305,8 +318,8 @@ SCM_DEFINE (scm_regexp_exec, "regexp-exec", 2, 2, 0,
 }
 #undef FUNC_NAME
 
-void
-scm_init_regex_posix ()
+static void
+scm_init_ice_9_regex (void *unused)
 {
   scm_tc16_regex = scm_make_smob_type ("regexp", sizeof (regex_t));
   scm_set_smob_free (scm_tc16_regex, regex_free);
@@ -321,7 +334,17 @@ scm_init_regex_posix ()
   scm_c_define ("regexp/notbol", scm_from_int (REG_NOTBOL));
   scm_c_define ("regexp/noteol", scm_from_int (REG_NOTEOL));
 
+#ifndef SCM_MAGIC_SNARFER
 #include "regex-posix.x"
+#endif
+}
 
+void
+scm_init_regex_posix ()
+{
+  scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
+                            "scm_init_ice_9_regex",
+                            scm_init_ice_9_regex,
+                            NULL);
   scm_add_feature ("regex");
 }

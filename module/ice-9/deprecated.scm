@@ -385,3 +385,33 @@
   (make-promise thunk)
   (force promise))
 (define-deprecated*/stx (ice-9 promises) delay)
+
+(cond-expand
+ ;; FIXME: Don't include this if there is no regexp support!
+ ((or regex guile)
+  (use-modules (ice-9 regex))
+
+  (define-deprecated-trampoline (((ice-9 regex) make-regexp) pat . flags)
+    (apply make-regexp pat flags))
+  (define-deprecated-trampoline (((ice-9 regex) regexp?) x)
+    (regexp? x))
+  (define-deprecated-trampoline (((ice-9 regex) regexp-exec) rx str #:optional (start 0) (flags 0))
+    (regexp-exec rx str start flags))
+  (define-deprecated*/stx (ice-9 regex)
+    regexp/basic
+    regexp/extended
+    regexp/icase
+    regexp/newline
+    regexp/notbol
+    regexp/noteol)
+
+  (export (make-regexp* . make-regexp)
+          (regexp?* . regexp?)
+          (regexp-exec* . regexp-exec)
+          (regexp/basic* . regexp/basic)
+          (regexp/extended* . regexp/extended)
+          (regexp/icase* . regexp/icase)
+          (regexp/newline* . regexp/newline)
+          (regexp/notbol* . regexp/notbol)
+          (regexp/noteol* . regexp/noteol)))
+ (else))
