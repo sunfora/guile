@@ -1,4 +1,4 @@
-/* Copyright 2001,2006,2008,2011-2013,2018-2019
+/* Copyright 2001,2006,2008,2011-2013,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -29,5 +29,4 @@
 #include "gc.h"
 #include "pairs.h"
 #include "ports.h"
-#include "smob.h"
 #include "strings.h"

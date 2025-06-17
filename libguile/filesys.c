@@ -90,7 +90,6 @@
 #include "ports-internal.h"
 #include "ports.h"
 #include "posix.h"
-#include "smob.h"
 #include "srfi-13.h"
 #include "strings.h"
 #include "symbols.h"

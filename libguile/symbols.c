@@ -40,7 +40,6 @@
 #include "pairs.h"
 #include "private-options.h"
 #include "read.h"
-#include "smob.h"
 #include "srfi-13.h"
 #include "strings.h"
 #include "strorder.h"

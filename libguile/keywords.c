@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2003-2004,2006,2008-2009,2011,2013,2015,2018
+/* Copyright 1995-2001,2003-2004,2006,2008-2009,2011,2013,2015,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -33,7 +33,6 @@
 #include "list.h"
 #include "pairs.h"
 #include "ports.h"
-#include "smob.h"
 #include "strings.h"
 #include "symbols.h"
 

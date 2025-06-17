@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2002,2004,2006,2008-2011,2014,2018-2019
+/* Copyright 1995-1998,2000-2002,2004,2006,2008-2011,2014,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -35,7 +35,6 @@
 #include "gsubr.h"
 #include "list.h"
 #include "pairs.h"
-#include "smob.h"
 #include "throw.h"
 
 #include "async.h"

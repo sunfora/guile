@@ -370,15 +370,15 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_struct ();             /* Requires strings */
   scm_smob_prehistory ();
   scm_init_variable ();
-  scm_init_continuations ();      /* requires smob_prehistory */
-  scm_init_threads ();            /* requires smob_prehistory */
+  scm_init_continuations ();
+  scm_init_threads ();
   scm_init_gsubr ();
   scm_init_procprop ();
   scm_init_alist ();
-  scm_init_async ();              /* requires smob_prehistory */
+  scm_init_async ();
   scm_init_boolean ();
   scm_init_chars ();
-  scm_init_dynwind ();            /* requires smob_prehistory */
+  scm_init_dynwind ();
   scm_init_eq ();
   scm_init_error ();
   scm_init_fluids ();
@@ -397,16 +397,16 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_gc_protect_object ();  /* requires threads_prehistory */
   scm_init_gettext ();
   scm_init_ioext ();
-  scm_init_keywords ();    /* Requires smob_prehistory */
+  scm_init_keywords ();
   scm_init_fports_keywords ();
   scm_init_list ();
-  scm_init_random ();      /* Requires smob_prehistory */
-  scm_init_macros ();      /* Requires smob_prehistory and random */
-  scm_init_modules ();     /* Requires smob_prehistory */
+  scm_init_random ();
+  scm_init_macros ();      /* Requires random */
+  scm_init_modules ();
   scm_init_numbers ();
   scm_init_options ();
   scm_init_pairs ();
-  scm_init_filesys ();     /* Requires smob_prehistory */
+  scm_init_filesys ();
 #ifdef HAVE_POSIX
   scm_init_posix ();
 #endif
@@ -425,11 +425,11 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_generalized_vectors ();
   scm_init_vectors ();  /* Requires array-handle, */
   scm_init_uniform ();
-  scm_init_bitvectors ();  /* Requires smob_prehistory, array-handle */
-  scm_bootstrap_srfi_4 ();  /* Requires smob_prehistory, array-handle */
-  scm_init_arrays ();    /* Requires smob_prehistory, array-handle */
+  scm_init_bitvectors ();  /* Requires array-handle */
+  scm_bootstrap_srfi_4 ();  /* Requires array-handle */
+  scm_init_arrays ();    /* Requires array-handle */
 
-  scm_init_frames ();   /* Requires smob_prehistory */
+  scm_init_frames ();
   scm_init_stacks ();   /* Requires strings, struct, frames */
   scm_init_symbols ();
   scm_init_values ();   /* Requires struct */
@@ -438,22 +438,22 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_read ();
   scm_init_strorder ();
   scm_init_srfi_13 ();
-  scm_boot_srfi_14 ();  /* Requires smob_prehistory */
+  scm_boot_srfi_14 ();
   scm_init_exceptions ();
-  scm_init_throw ();    /* Requires smob_prehistory */
+  scm_init_throw ();
   scm_init_version ();
   scm_init_standard_ports ();  /* Requires fports */
   scm_init_expand ();   /* Requires structs */
-  scm_init_memoize ();  /* Requires smob_prehistory */
-  scm_init_eval ();     /* Requires smob_prehistory */
+  scm_init_memoize ();
+  scm_init_eval ();
   scm_init_load_path ();
   scm_init_eval_in_scheme ();
   scm_init_evalext ();
-  scm_init_debug ();	/* Requires macro smobs */
+  scm_init_debug ();
   scm_init_simpos ();
   scm_init_syntax ();
 #if HAVE_MODULES
-  scm_init_dynamic_linking (); /* Requires smob_prehistory */
+  scm_init_dynamic_linking ();
 #endif
   scm_bootstrap_i18n ();
   scm_init_script ();

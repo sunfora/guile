@@ -48,7 +48,6 @@
 #include "ports.h"
 #include "procs.h"
 #include "simpos.h"
-#include "smob.h"
 #include "stackchk.h"
 #include "stime.h"
 #include "strings.h"

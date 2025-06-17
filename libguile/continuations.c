@@ -48,7 +48,6 @@
 #include "pairs.h"
 #include "ports.h"
 #include "programs.h"
-#include "smob.h"
 #include "stackchk.h"
 #include "stacks.h"
 #include "symbols.h"
@@ -114,7 +113,7 @@ scm_i_print_continuation (SCM obj, SCM port, scm_print_state *state SCM_UNUSED)
   scm_puts ("#<continuation ", port);
   scm_intprint (continuation->num_stack_items, 10, port);
   scm_puts (" @ ", port);
-  scm_uintprint (SCM_SMOB_DATA_1 (obj), 16, port);
+  scm_uintprint (SCM_UNPACK (obj), 16, port);
   scm_putc ('>', port);
   return 1;
 }

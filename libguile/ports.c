@@ -70,7 +70,6 @@
 #include "ports-internal.h"
 #include "private-options.h"
 #include "procs.h"
-#include "smob.h"
 #include "strings.h"
 #include "symbols.h"
 #include "syscalls.h"

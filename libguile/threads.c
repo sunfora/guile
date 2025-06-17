@@ -75,7 +75,7 @@
 
 
 #define SCM_MUTEXP(x)     SCM_HAS_TYP16 (x, scm_tc16_mutex)
-#define SCM_CONDVARP(x)       SCM_SMOB_PREDICATE (scm_tc16_condition_variable, x)
+#define SCM_CONDVARP(x)   SCM_HAS_TYP16 (x, scm_tc16_condition_variable)
 #define SCM_VALIDATE_CONDVAR(_pos, _obj)			\
   SCM_ASSERT_TYPE (SCM_CONDVARP (_obj), (_obj), (_pos), FUNC_NAME, "condvar")
 #define SCM_VALIDATE_MUTEX(_pos, _obj)			\

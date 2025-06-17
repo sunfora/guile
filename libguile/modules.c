@@ -1,4 +1,4 @@
-/* Copyright 1998,2000-2004,2006-2012,2017-2019
+/* Copyright 1998,2000-2004,2006-2012,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -35,7 +35,6 @@
 #include "list.h"
 #include "pairs.h"
 #include "procprop.h"
-#include "smob.h"
 #include "struct.h"
 #include "symbols.h"
 #include "threads.h"

@@ -31,7 +31,6 @@
 #include "private-options.h"
 #include "procs.h"
 #include "random.h"
-#include "smob.h"
 #include "symbols.h"
 #include "variable.h"
 

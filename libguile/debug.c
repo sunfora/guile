@@ -54,7 +54,6 @@
 #include "procprop.h"
 #include "programs.h"
 #include "read.h"
-#include "smob.h"
 #include "stackchk.h"
 #include "strports.h"
 #include "struct.h"

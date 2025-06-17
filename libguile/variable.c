@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2001,2006,2008,2011,2018
+/* Copyright 1995-1998,2000-2001,2006,2008,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -30,7 +30,6 @@
 #include "gsubr.h"
 #include "list.h"
 #include "ports.h"
-#include "smob.h"
 
 #include "variable.h"
 
