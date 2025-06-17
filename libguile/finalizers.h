@@ -34,6 +34,8 @@ SCM_INTERNAL SCM scm_i_add_port_finalizer (struct scm_thread *thread,
                                            SCM obj);
 SCM_INTERNAL SCM scm_i_add_directory_finalizer (struct scm_thread *thread,
                                                 SCM obj);
+SCM_INTERNAL SCM scm_i_add_regexp_finalizer (struct scm_thread *thread,
+                                             SCM obj);
 SCM_INTERNAL SCM scm_i_add_pointer_finalizer (struct scm_thread *thread,
                                               SCM obj, SCM free);
 SCM_INTERNAL SCM scm_i_add_finalizer (struct scm_thread *thread, SCM obj,

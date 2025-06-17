@@ -43,6 +43,9 @@
 #include "init.h"
 #include "numbers.h"
 #include "ports.h"
+#ifdef ENABLE_REGEX
+#include "regex-posix.h"
+#endif
 #include "smob.h"
 #include "struct.h"
 #include "symbols.h"
@@ -78,6 +81,7 @@ enum builtin_finalizer_kind
     FINALIZE_KIND_SMOB,
     FINALIZE_KIND_PORT,
     FINALIZE_KIND_DIRECTORY,
+    FINALIZE_KIND_REGEXP,
   };
 
 static SCM
@@ -134,6 +138,12 @@ scm_i_add_directory_finalizer (struct scm_thread *thread, SCM obj)
 }
 
 SCM
+scm_i_add_regexp_finalizer (struct scm_thread *thread, SCM obj)
+{
+  return add_builtin_finalizer (thread, obj, FINALIZE_KIND_REGEXP);
+}
+
+SCM
 scm_i_add_pointer_finalizer (struct scm_thread *thread, SCM obj, SCM free)
 {
   if (!SCM_POINTER_P (obj))
@@ -183,6 +193,13 @@ run_finalizer (struct scm_thread *thread, SCM obj, SCM closure)
           break;
         case FINALIZE_KIND_DIRECTORY:
           scm_i_finalize_directory (thread, obj);
+          break;
+        case FINALIZE_KIND_REGEXP:
+#ifdef ENABLE_REGEX
+          scm_i_finalize_regexp (thread, obj);
+#else
+          abort ();
+#endif
           break;
         default:
           abort ();
