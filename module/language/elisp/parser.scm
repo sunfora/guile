@@ -20,6 +20,7 @@
 
 (define-module (language elisp parser)
   #:use-module (ice-9 source-properties)
+  #:use-module (ice-9 promises)
   #:use-module (language elisp lexer)
   #:export (read-elisp))
 

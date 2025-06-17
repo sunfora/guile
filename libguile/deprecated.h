@@ -109,6 +109,10 @@ SCM_DEPRECATED SCM scm_get_print_state (SCM port);
 #define SCM_COERCE_OUTPORT(p) (scm_coerce_outport (p))
 #define SCM_VALIDATE_OPORT_VALUE(pos, port) SCM_VALIDATE_OPOUTPORT(pos, port)
 
+SCM_DEPRECATED SCM scm_make_promise (SCM thunk);
+SCM_DEPRECATED SCM scm_force (SCM x);
+SCM_DEPRECATED SCM scm_promise_p (SCM x);
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);

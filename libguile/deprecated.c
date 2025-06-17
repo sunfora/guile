@@ -643,6 +643,52 @@ scm_get_print_state (SCM port)
 
 
 
+static SCM make_promise_var;
+static SCM force_var;
+static SCM promise_p_var;
+
+static void
+init_promise_vars (void)
+{
+  make_promise_var = scm_c_public_lookup ("ice-9 promises", "make-promise");
+  force_var = scm_c_public_lookup ("ice-9 promises", "force");
+  promise_p_var = scm_c_public_lookup ("ice-9 promises", "promise?");
+}
+
+static void
+init_promise_functions (void)
+{
+  static scm_i_pthread_once_t once = SCM_I_PTHREAD_ONCE_INIT;
+  scm_c_issue_deprecation_warning
+    ("Using the SCM promise functions from C is deprecated.  Invoke"
+     "force, etc. from (ice-9 promises) or (srfi srfi-45) instead.");
+  scm_i_pthread_once (&once, init_promise_vars);
+}
+
+SCM
+scm_make_promise (SCM thunk)
+{
+  init_promise_functions ();
+  return scm_call_1 (scm_variable_ref (make_promise_var), thunk);
+}
+
+SCM
+scm_promise_p (SCM x)
+{
+  init_promise_functions ();
+  return scm_call_1 (scm_variable_ref (promise_p_var), x);
+}
+
+SCM
+scm_force (SCM promise)
+{
+  init_promise_functions ();
+  return scm_call_1 (scm_variable_ref (force_var), promise);
+}
+
+
+
+
 void
 scm_i_init_deprecated ()
 {

@@ -106,7 +106,6 @@
 #include "procprop.h"
 #include "procs.h"
 #include "programs.h"
-#include "promises.h"
 #ifdef ENABLE_REGEX
 #include "regex-posix.h"
 #endif
@@ -393,7 +392,6 @@ scm_i_init_guile (struct gc_stack_addr base)
   scm_init_hash ();
   scm_init_hashtab ();
   scm_init_deprecation ();
-  scm_init_promises ();         /* requires smob_prehistory */
   scm_init_stime ();
   scm_init_gc ();		/* Requires hooks and `get_internal_run_time' */
   scm_init_gc_protect_object ();  /* requires threads_prehistory */

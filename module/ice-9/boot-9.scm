@@ -661,9 +661,6 @@ If returning early, return the return value of F."
                  (set! dummy #f)  ; blackhole dummy
                  v))))))))
 
-(define-syntax-rule (delay exp)
-  (make-promise (lambda () exp)))
-
 (define-syntax with-fluids
   (lambda (stx)
     (define (emit-with-fluids bindings body)

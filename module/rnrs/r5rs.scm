@@ -1,6 +1,6 @@
 ;;; r5rs.scm --- The R6RS / R5RS compatibility library
 
-;;      Copyright (C) 2010 Free Software Foundation, Inc.
+;;      Copyright (C) 2010, 2025 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -26,9 +26,7 @@
 
 	  null-environment scheme-report-environment)
   (import (only (guile) exact->inexact inexact->exact
-			
-			quotient remainder modulo
-			
-			delay force)
+			quotient remainder modulo)
+          (only (ice-9 promises) delay force)
           (only (ice-9 r5rs) scheme-report-environment)
           (only (ice-9 safe-r5rs) null-environment)))

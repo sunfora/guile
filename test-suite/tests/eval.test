@@ -24,6 +24,7 @@
   :use-module (ice-9 documentation)
   :use-module (ice-9 exceptions)
   :use-module (ice-9 guardians)
+  :use-module (ice-9 promises)
   :use-module (ice-9 local-eval))
 
 

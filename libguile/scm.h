@@ -515,8 +515,6 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc16_directory		0x047f
 #define scm_tc16_syntax_transformer	0x057f
 /*
-#define scm_tc16_malloc			0x0b7f
-#define scm_tc16_port_with_print_state	0x0d7f
 #define scm_tc16_promise		0x0e7f
 #define scm_tc16_random_state		0x0f7f
 #define scm_tc16_regexp			0x107f

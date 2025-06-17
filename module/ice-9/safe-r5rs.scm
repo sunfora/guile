@@ -1,4 +1,4 @@
-;;;; Copyright (C) 2000-2001,2004,2006,2008-2010,2019
+;;;; Copyright (C) 2000-2001,2004,2006,2008-2010,2019,2025
 ;;;;   Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
@@ -24,6 +24,7 @@
   #:use-module (ice-9 ports)
   #:use-module ((guile) #:select ((_ . ^_)
                                   (... . ^...)))
+  #:use-module (ice-9 promises)
   #:re-export (quote
                quasiquote
                unquote unquote-splicing

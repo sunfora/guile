@@ -26,6 +26,7 @@
 
 (define-module (language cps guile-vm reify-primitives)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 promises)
   #:use-module ((language tree-il primitives)
                 #:select ((primitive-module . tree-il:primitive-module)))
   #:use-module (language cps)

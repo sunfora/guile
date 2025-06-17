@@ -1,4 +1,4 @@
-;;;; 	Copyright (C) 2000, 2001, 2006, 2019 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2000, 2001, 2006, 2019, 2025 Free Software Foundation, Inc.
 ;;;; 
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -18,6 +18,7 @@
 ;;;; The null environment - only syntactic bindings
 
 (define-module (ice-9 null)
+  #:use-module (ice-9 promises)
   #:re-export-syntax (define quote lambda if set!
 
 		       cond case => _ ... else

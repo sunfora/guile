@@ -20,6 +20,7 @@
 
 (define-module (language bytecode)
   #:use-module (ice-9 match)
+  #:use-module (ice-9 promises)
   #:use-module ((srfi srfi-1) #:select (fold))
   #:export (instruction-list
             builtin-name->index

@@ -1257,7 +1257,7 @@ allocation limit is exceeded, an exception will be thrown to the
      vector-set!)))
 
 (define promise-bindings
-  '(((guile)
+  '(((ice-9 promises)
      force
      delay
      make-promise

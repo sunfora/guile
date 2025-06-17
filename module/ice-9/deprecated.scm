@@ -23,6 +23,7 @@
   #:use-module (ice-9 weak-tables)
   #:use-module (ice-9 arrays)
   #:use-module (ice-9 scm-style-repl)
+  #:use-module (ice-9 promises)
   #:use-module (system repl hooks)
   #:use-module (system repl reader)
   #:use-module (srfi srfi-14)
@@ -134,7 +135,11 @@
             (reset-hook!* . reset-hook!)
             (run-hook* . run-hook)
             (hook->list* . hook->list)
-            module-defined-hook))
+            module-defined-hook
+            (make-promise* . make-promise)
+            (promise? . promise?)
+            (delay* . delay)
+            (force* . force)))
 
 (define-syntax define-deprecated/stx
   (lambda (stx)
@@ -374,3 +379,9 @@
    (lambda (m)
      (run-hook module-defined-hook m)
      (prev m))))
+
+(define-deprecated-trampolines (ice-9 promises)
+  (promise? x)
+  (make-promise thunk)
+  (force promise))
+(define-deprecated*/stx (ice-9 promises) delay)

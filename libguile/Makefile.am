@@ -201,7 +201,6 @@ libguile_@GUILE_EFFECTIVE_VERSION@_la_SOURCES =				\
 	procprop.c				\
 	procs.c					\
 	programs.c				\
-	promises.c				\
 	r6rs-ports.c				\
 	random.c				\
 	rdelim.c				\
@@ -307,7 +306,6 @@ DOT_X_FILES =					\
 	procprop.x				\
 	procs.x					\
 	programs.x				\
-	promises.x				\
 	r6rs-ports.x				\
 	random.x				\
 	rdelim.x				\
@@ -400,7 +398,6 @@ DOT_DOC_FILES = 				\
 	print.doc				\
 	procprop.doc				\
 	procs.doc				\
-	promises.doc				\
 	r6rs-ports.doc				\
 	random.doc				\
 	rdelim.doc				\
@@ -651,7 +648,6 @@ modinclude_HEADERS =				\
 	print.h					\
 	procprop.h				\
 	procs.h					\
-	promises.h				\
 	pthread-threads.h			\
 	r6rs-ports.h				\
 	random.h				\

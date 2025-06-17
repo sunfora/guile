@@ -1,6 +1,6 @@
 ;;;; 00-initial-env.test --- Roots.      -*- mode: scheme; coding: utf-8; -*-
 ;;;;
-;;;; 	Copyright (C) 2010 Free Software Foundation, Inc.
+;;;; 	Copyright (C) 2010, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -17,6 +17,7 @@
 ;;;; Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA
 
 (define-module (the-initial-env)
+  #:use-module (ice-9 promises)
   #:use-module (test-suite lib))
 
 ;;; A set of tests to run early.  The file name is to have `check-guile' pick
