@@ -72,7 +72,7 @@
             <keyword> <syntax> <atomic-box> <thread> <bitvector>
             <finalizer> <ephemeron> <ephemeron-table> <character-set>
             <mutex> <condition-variable> <continuation> <directory>
-            <array> <random-state>
+            <array> <random-state> <regexp>
 
             ;; Numbers.
             <number> <complex> <real> <integer> <fraction>
@@ -84,7 +84,6 @@
             ;; have corresponding classes, which may be obtained via
             ;; class-of, once you have an instance.  Perhaps FIXME to
             ;; provide a smob-type-name->class procedure.
-            <regexp>
             <dynamic-object> 
 
             ;; Modules.
@@ -1089,6 +1088,7 @@ slots as we go."
 (define-standard-class <directory> (<top>))
 (define-standard-class <macro> (<top>))
 (define-standard-class <random-state> (<top>))
+(define-standard-class <regexp> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))
@@ -3531,12 +3531,6 @@ var{initargs}."
 
 
 
-
-;;;
-;;; {SMOB and port classes}
-;;;
-
-(define <regexp> (find-subclass <top> '<regexp>))
 
 ;; <dynamic-object> used to be a SMOB type, albeit not exported even to
 ;; C.  However now it's a record type, though still private.  Cross our
