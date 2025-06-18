@@ -1,5 +1,5 @@
 ;;; binary-ports.scm --- Binary IO on ports
-;;; Copyright (C) 2009-2011,2013,2016,2019,2021,2023,2024 Free Software Foundation, Inc.
+;;; Copyright (C) 2009-2011,2013,2016,2019,2021,2023,2024,2025 Free Software Foundation, Inc.
 ;;;
 ;;; This library is free software: you can redistribute it and/or modify
 ;;; it under the terms of the GNU Lesser General Public License as
@@ -52,6 +52,96 @@
 
 ;; Note that this extension also defines %make-transcoded-port, which is
 ;; not exported but is used by (rnrs io ports).
+
+(define (bytevector-concatenate-reverse bvs)
+  (let* ((len (let lp ((bvs bvs) (len 0))
+                (match bvs
+                  (() len)
+                  ((bv . bvs) (lp bvs (+ len (bytevector-length bv)))))))
+         (dst (make-bytevector len)))
+    (let lp ((bvs bvs) (pos len))
+      (match bvs
+        (() dst)
+        ((bv . bvs)
+         (let* ((bv-len (bytevector-length bv))
+                (pos (- pos bv-len)))
+           (bytevector-copy! bv 0 dst pos bv-len)
+           (lp bvs pos)))))))
+
+(define* (bytevector-copy* src #:optional (start 0)
+                           (count (bytevector-length src)))
+  (let ((dst (make-bytevector count)))
+    (bytevector-copy! src start dst 0 count)
+    dst))
+  
+(define* (open-bytevector-output-port #:optional transcoder)
+  "Return two values: an output port and a procedure.  The latter should be
+called with zero arguments to obtain a bytevector containing the data
+accumulated by the port."
+  (when transcoder
+    (error "transcoders not implemented"))
+  (define accum '())
+  (define pos #f)
+  (define (appending?) (not pos))
+  (define default-buffer-size 1024)
+
+  (define (get-output-bytevector-without-flushing)
+    (match accum
+      ((bv) bv)
+      (accum
+       (let ((bv (bytevector-concatenate-reverse accum)))
+         (set! accum (list bv))
+         bv))))
+
+  (define (get-output-bytevector)
+    (let ((bv (get-output-bytevector-without-flushing)))
+      (set! accum '())
+      (set! pos #f)
+      bv))
+
+  (define (bv-write port bv start count)
+    (unless (zero? count)
+      (cond
+       ((appending?)
+        (set! accum (cons (bytevector-copy* bv start count) accum)))
+       (else
+        (let* ((dst (get-output-bytevector-without-flushing))
+               (to-copy (min count (- (bytevector-length dst) pos))))
+          (bytevector-copy! bv start dst pos to-copy)
+          (set! pos (+ pos to-copy))
+          (when (<= to-copy count)
+            (set! pos #f)
+            (bv-write port bv (+ start to-copy) (- count to-copy)))))))
+    count)
+
+  (define (bv-seek port offset whence)
+    (let ((bv (get-output-bytevector-without-flushing)))
+      (define len (bytevector-length bv))
+      (define base
+        (cond
+         ((eq? whence SEEK_SET) 0)
+         ((eq? whence SEEK_CUR) (or pos len))
+         ((eq? whence SEEK_END) len)
+         (else (error "bad whence value" whence))))
+      (define dst (+ base offset))
+      (unless (<= 0 dst len)
+        (error "out of range" dst))
+      (set! pos (if (= len dst) #f dst))
+      dst))
+
+  (define port
+    (make-custom-port #:id "bytevector-output-port"
+                      #:write bv-write
+                      #:seek bv-seek
+                      #:random-access? (lambda (_) #t)
+                      ;; FIXME: Instead default to current encoding, if
+                      ;; someone reads text from this port.
+                      #:encoding 'ISO-8859-1 #:conversion-strategy 'error))
+  (values port
+          (lambda ()
+            (unless (port-closed? port)
+              (force-output port))
+            (get-output-bytevector))))
 
 (load-extension (string-append "libguile-" (effective-version))
                 "scm_init_r6rs_ports")

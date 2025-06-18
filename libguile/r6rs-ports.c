@@ -518,238 +518,26 @@ SCM_DEFINE (scm_unget_bytevector, "unget-bytevector", 2, 2, 0,
 
 
 
-
-static void*
-grow_byte_buffer (void *p, size_t old_size, size_t new_size)
-{
-  void *new_p = scm_gc_malloc_pointerless (new_size, NULL);
-  memcpy (new_p, p, old_size);
-  return new_p;
-}
-
-static void*
-shrink_byte_buffer (void *p, size_t old_size, size_t new_size)
-{
-  void *new_p = scm_gc_malloc_pointerless (new_size, NULL);
-  memcpy (new_p, p, new_size);
-  return new_p;
-}
-
-
-
-
 /* Bytevector output port.  */
 
-/* Implementation of "bytevector output ports".
+static SCM open_bytevector_output_port_var;
+static scm_i_pthread_once_t bytevector_port_vars = SCM_I_PTHREAD_ONCE_INIT;
 
-   Each bytevector output port has an internal buffer, of type
-   `scm_t_bytevector_output_port_buffer', attached to it.  The procedure
-   returned along with the output port is actually an applicable SMOB.
-   The SMOB holds a reference to the port.  When applied, the SMOB
-   swallows the port's internal buffer, turning it into a bytevector,
-   and resets it.
-
-   XXX: Access to a bytevector output port's internal buffer is not
-   thread-safe.  */
-
-static scm_t_port_type *bytevector_output_port_type = 0;
-
-SCM_SMOB (bytevector_output_port_procedure,
-	  "r6rs-bytevector-output-port-procedure",
-	  0);
-
-#define SCM_GC_BYTEVECTOR_OUTPUT_PORT "r6rs-bytevector-output-port"
-#define SCM_BYTEVECTOR_OUTPUT_PORT_BUFFER_INITIAL_SIZE 4096
-
-/* Representation of a bytevector output port's internal buffer.  */
-typedef struct
+static void
+init_bytevector_port_vars (void)
 {
-  size_t total_len;
-  size_t len;
-  size_t pos;
-  char  *buffer;
-
-  /* The get-bytevector procedure will flush this port, if it's
-     open.  */
-  SCM port;
-} scm_t_bytevector_output_port_buffer;
-
-
-/* Accessing a bytevector output port's buffer.  */
-#define SCM_BYTEVECTOR_OUTPUT_PORT_BUFFER(_port) \
-  ((scm_t_bytevector_output_port_buffer *) SCM_STREAM (_port))
-#define SCM_SET_BYTEVECTOR_OUTPUT_PORT_BUFFER(_port, _buf) \
-  (SCM_SETSTREAM ((_port), (scm_t_bits) (_buf)))
-
-
-static inline void
-bytevector_output_port_buffer_init (scm_t_bytevector_output_port_buffer *buf)
-{
-  buf->total_len = buf->len = buf->pos = 0;
-  buf->buffer = NULL;
-  /* Don't clear the port.  */
+  open_bytevector_output_port_var =
+    scm_c_public_lookup ("ice-9 binary-ports", "open-bytevector-output-port");
 }
 
-static inline void
-bytevector_output_port_buffer_grow (scm_t_bytevector_output_port_buffer *buf,
-                                    size_t min_size)
+SCM
+scm_open_bytevector_output_port (SCM transcoder)
 {
-  char *new_buf;
-  size_t new_size;
-
-  if (buf->buffer)
-    {
-      if (INT_ADD_OVERFLOW (buf->total_len, buf->total_len))
-        scm_num_overflow ("bytevector_output_port_buffer_grow");
-      new_size = MAX (min_size, buf->total_len * 2);
-      new_buf = grow_byte_buffer (buf->buffer, buf->total_len, new_size);
-    }
-  else
-    {
-      new_size = MAX (min_size, SCM_BYTEVECTOR_OUTPUT_PORT_BUFFER_INITIAL_SIZE);
-      new_buf = scm_gc_malloc_pointerless (new_size,
-                                           SCM_GC_BYTEVECTOR_OUTPUT_PORT);
-    }
-
-  buf->buffer = new_buf;
-  buf->total_len = new_size;
-}
-
-static inline SCM
-make_bytevector_output_port (void)
-{
-  SCM port, proc;
-  scm_t_bytevector_output_port_buffer *buf;
-  const unsigned long mode_bits = SCM_WRTNG;
-
-  buf = (scm_t_bytevector_output_port_buffer *)
-    scm_gc_malloc (sizeof (* buf), SCM_GC_BYTEVECTOR_OUTPUT_PORT);
-  bytevector_output_port_buffer_init (buf);
-
-  port = scm_c_make_port_with_encoding (bytevector_output_port_type,
-                                        mode_bits,
-                                        sym_ISO_8859_1, sym_error,
-                                        (scm_t_bits)buf);
-  buf->port = port;
-
-  SCM_NEWSMOB (proc, bytevector_output_port_procedure, buf);
-
-  return scm_values_2 (port, proc);
-}
-
-/* Write octets from WRITE_BUF to the backing store.  */
-static size_t
-bytevector_output_port_write (SCM port, SCM src, size_t start, size_t count)
-#define FUNC_NAME "bytevector_output_port_write"
-{
-  scm_t_bytevector_output_port_buffer *buf;
-
-  buf = SCM_BYTEVECTOR_OUTPUT_PORT_BUFFER (port);
-
-  if (count > buf->total_len - buf->pos)
-    {
-      if (INT_ADD_OVERFLOW (buf->pos, count))
-        scm_num_overflow (FUNC_NAME);
-      bytevector_output_port_buffer_grow (buf, buf->pos + count);
-    }
-
-  memcpy (buf->buffer + buf->pos, SCM_BYTEVECTOR_CONTENTS (src) + start, count);
-
-  buf->pos += count;
-  buf->len = (buf->len > buf->pos) ? buf->len : buf->pos;
-
-  return count;
-}
-#undef FUNC_NAME
-
-static scm_t_off
-bytevector_output_port_seek (SCM port, scm_t_off offset, int whence)
-#define FUNC_NAME "bytevector_output_port_seek"
-{
-  scm_t_bytevector_output_port_buffer *buf;
-  size_t base;
-  scm_t_off target;
-
-  buf = SCM_BYTEVECTOR_OUTPUT_PORT_BUFFER (port);
-
-  if (whence == SEEK_CUR)
-    base = buf->pos;
-  else if (whence == SEEK_SET)
-    base = 0;
-  else if (whence == SEEK_END)
-    base = buf->len;
-  else
-    scm_wrong_type_arg_msg (FUNC_NAME, 0, port, "invalid `seek' parameter");
-
-  if (base > SCM_T_OFF_MAX
-      || INT_ADD_OVERFLOW ((scm_t_off) base, offset))
-    scm_num_overflow (FUNC_NAME);
-  target = (scm_t_off) base + offset;
-
-  if (target >= 0 && target <= buf->len)
-    buf->pos = target;
-  else
-    scm_out_of_range (FUNC_NAME, scm_from_off_t (offset));
-
-  return target;
-}
-#undef FUNC_NAME
-
-/* Fetch data from a bytevector output port.  */
-SCM_SMOB_APPLY (bytevector_output_port_procedure,
-		bytevector_output_port_proc_apply, 0, 0, 0, (SCM proc))
-{
-  SCM bv;
-  scm_t_bytevector_output_port_buffer *buf, result_buf;
-
-  buf = (scm_t_bytevector_output_port_buffer *) SCM_SMOB_DATA (proc);
-
-  if (SCM_OPPORTP (buf->port))
-    scm_flush (buf->port);
-
-  result_buf = *buf;
-  bytevector_output_port_buffer_init (buf);
-
-  if (result_buf.len == 0)
-    bv = scm_c_take_gc_bytevector (NULL, 0, SCM_BOOL_F);
-  else
-    {
-      if (result_buf.total_len > result_buf.len)
-	/* Shrink the buffer.  */
-	result_buf.buffer = shrink_byte_buffer (result_buf.buffer,
-                                                result_buf.total_len,
-                                                result_buf.len);
-
-      bv = scm_c_take_gc_bytevector ((signed char *) result_buf.buffer,
-                                     result_buf.len, SCM_BOOL_F);
-    }
-
-  return bv;
-}
-
-SCM_DEFINE (scm_open_bytevector_output_port,
-	    "open-bytevector-output-port", 0, 1, 0,
-	    (SCM transcoder),
-	    "Return two values: an output port and a procedure.  The latter "
-	    "should be called with zero arguments to obtain a bytevector "
-	    "containing the data accumulated by the port.")
-#define FUNC_NAME s_scm_open_bytevector_output_port
-{
-  if (!SCM_UNBNDP (transcoder) && !scm_is_false (transcoder))
-    transcoders_not_implemented ();
-
-  return make_bytevector_output_port ();
-}
-#undef FUNC_NAME
-
-static inline void
-initialize_bytevector_output_ports (void)
-{
-  bytevector_output_port_type =
-    scm_make_port_type ("r6rs-bytevector-output-port",
-			NULL, bytevector_output_port_write);
-
-  scm_set_port_seek (bytevector_output_port_type, bytevector_output_port_seek);
+  scm_i_pthread_once (&bytevector_port_vars, init_bytevector_port_vars);
+  return SCM_UNBNDP (transcoder)
+    ? scm_call_0 (scm_variable_ref (open_bytevector_output_port_var))
+    : scm_call_1 (scm_variable_ref (open_bytevector_output_port_var),
+                  transcoder);
 }
 
 
@@ -937,7 +725,6 @@ scm_register_r6rs_ports (void)
 			    NULL);
 
   initialize_bytevector_input_ports ();
-  initialize_bytevector_output_ports ();
   initialize_transcoded_ports ();
 }
 
