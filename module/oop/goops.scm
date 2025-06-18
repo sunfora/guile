@@ -72,7 +72,7 @@
             <keyword> <syntax> <atomic-box> <thread> <bitvector>
             <finalizer> <ephemeron> <ephemeron-table> <character-set>
             <mutex> <condition-variable> <continuation> <directory>
-            <array> <random-state> <regexp>
+            <array> <random-state> <regexp> <locale>
 
             ;; Numbers.
             <number> <complex> <real> <integer> <fraction>
@@ -1089,6 +1089,7 @@ slots as we go."
 (define-standard-class <macro> (<top>))
 (define-standard-class <random-state> (<top>))
 (define-standard-class <regexp> (<top>))
+(define-standard-class <locale> (<top>))
 (define-standard-class <thread> (<top>))
 (define-standard-class <number> (<top>))
 (define-standard-class <complex> (<number>))

@@ -394,6 +394,8 @@ scm_equal_p (SCM x, SCM y)
         case scm_tc16_directory:
         case scm_tc16_syntax_transformer:
         case scm_tc16_random_state:
+        case scm_tc16_regexp:
+        case scm_tc16_locale:
           return SCM_BOOL_F;
         default:
           abort ();

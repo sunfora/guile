@@ -760,6 +760,16 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
                 scm_uintprint (SCM_UNPACK (exp), 16, port);
                 scm_putc ('>', port);
                 break;
+              case scm_tc16_regexp:
+                scm_puts ("#<regexp ", port);
+                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_putc ('>', port);
+                break;
+              case scm_tc16_locale:
+                scm_puts ("#<locale ", port);
+                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_putc ('>', port);
+                break;
               default:
                 abort ();
             }

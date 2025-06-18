@@ -516,6 +516,7 @@ typedef uintptr_t scm_t_bits;
 #define scm_tc16_syntax_transformer	0x057f
 #define scm_tc16_random_state		0x067f
 #define scm_tc16_regexp			0x077f
+#define scm_tc16_locale			0x087f
 
 
 /* Definitions for tc16: */

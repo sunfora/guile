@@ -41,6 +41,7 @@
 #include "gc-internal.h"
 #include "gsubr.h"
 #include "init.h"
+#include "i18n.h"
 #include "numbers.h"
 #include "ports.h"
 #ifdef ENABLE_REGEX
@@ -82,6 +83,7 @@ enum builtin_finalizer_kind
     FINALIZE_KIND_PORT,
     FINALIZE_KIND_DIRECTORY,
     FINALIZE_KIND_REGEXP,
+    FINALIZE_KIND_LOCALE,
   };
 
 static SCM
@@ -135,6 +137,12 @@ SCM
 scm_i_add_directory_finalizer (struct scm_thread *thread, SCM obj)
 {
   return add_builtin_finalizer (thread, obj, FINALIZE_KIND_DIRECTORY);
+}
+
+SCM
+scm_i_add_locale_finalizer (struct scm_thread *thread, SCM obj)
+{
+  return add_builtin_finalizer (thread, obj, FINALIZE_KIND_LOCALE);
 }
 
 SCM
@@ -200,6 +208,9 @@ run_finalizer (struct scm_thread *thread, SCM obj, SCM closure)
 #else
           abort ();
 #endif
+          break;
+        case FINALIZE_KIND_LOCALE:
+          scm_i_finalize_locale (thread, obj);
           break;
         default:
           abort ();

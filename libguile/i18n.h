@@ -1,7 +1,7 @@
 #ifndef SCM_I18N_H
 #define SCM_I18N_H
 
-/* Copyright 2006,2008-2009,2018
+/* Copyright 2006,2008-2009,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -45,6 +45,7 @@ SCM_API SCM scm_locale_string_to_integer (SCM str, SCM base, SCM locale);
 SCM_API SCM scm_locale_string_to_inexact (SCM str, SCM locale);
 
 SCM_INTERNAL SCM scm_nl_langinfo (SCM item, SCM locale);
+SCM_INTERNAL void scm_i_finalize_locale (struct scm_thread *thread, SCM locale);
 
 SCM_INTERNAL void scm_init_i18n (void);
 SCM_INTERNAL void scm_bootstrap_i18n (void);

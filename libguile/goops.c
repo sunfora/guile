@@ -145,6 +145,7 @@ static SCM class_directory;
 static SCM class_macro;
 static SCM class_random_state;
 static SCM class_regexp;
+static SCM class_locale;
 
 static struct scm_ephemeron_table *vtable_class_map;
 static SCM pre_goops_vtables = SCM_EOL;
@@ -360,6 +361,8 @@ SCM_DEFINE (scm_class_of, "class-of", 1, 0, 0,
                 return class_random_state;
               case scm_tc16_regexp:
                 return class_regexp;
+              case scm_tc16_locale:
+                return class_locale;
               default:
                 abort ();
               }
@@ -1002,6 +1005,7 @@ SCM_DEFINE (scm_sys_goops_early_init, "%goops-early-init", 0, 0, 0,
   class_macro = scm_variable_ref (scm_c_lookup ("<macro>"));
   class_random_state = scm_variable_ref (scm_c_lookup ("<random-state>"));
   class_regexp = scm_variable_ref (scm_c_lookup ("<regexp>"));
+  class_locale = scm_variable_ref (scm_c_lookup ("<locale>"));
 
   create_smob_classes ();
   create_struct_classes ();

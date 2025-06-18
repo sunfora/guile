@@ -34,13 +34,13 @@
 #include "dynwind.h"
 #include "extensions.h"
 #include "feature.h"
+#include "finalizers.h"
 #include "gsubr.h"
 #include "list.h"
 #include "modules.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "posix.h"  /* for `scm_i_locale_mutex' */
-#include "smob.h"
 #include "strings.h"
 #include "symbols.h"
 #include "syscalls.h"
@@ -131,13 +131,44 @@ typedef locale_t scm_t_locale;
 SCM_GLOBAL_VARIABLE (scm_global_locale, "%global-locale");
 
 
+struct scm_locale
+{
+  scm_t_bits tag;
+  locale_t locale;
+};
+
+static inline int
+scm_is_locale (SCM x)
+{
+  return SCM_HAS_TYP16 (x, scm_tc16_locale);
+}
+
+static inline struct scm_locale *
+scm_to_locale (SCM x)
+{
+  if (!scm_is_locale (x))
+    abort ();
+  return (struct scm_locale *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_locale (struct scm_locale *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
+#define SCM_LOCALE_P(x) (scm_is_locale (x))
+#define SCM_VALIDATE_LOCALE(pos, x) \
+  SCM_MAKE_VALIDATE_MSG (pos, x, LOCALE_P, "locale")
+
+
 /* Validate parameter ARG as a locale object and set C_LOCALE to the
    corresponding C locale object.  */
 #define SCM_VALIDATE_LOCALE_COPY(_pos, _arg, _c_locale)		\
   do								\
     {								\
-      SCM_VALIDATE_SMOB ((_pos), (_arg), locale_smob_type);	\
-      (_c_locale) = (locale_t)SCM_SMOB_DATA (_arg);		\
+      SCM_VALIDATE_LOCALE ((_pos), (_arg));                     \
+      (_c_locale) = scm_to_locale (_arg)->locale;               \
     }								\
   while (0)
 
@@ -154,17 +185,12 @@ SCM_GLOBAL_VARIABLE (scm_global_locale, "%global-locale");
   while (0)
 
 
-SCM_SMOB (scm_tc16_locale_smob_type, "locale", 0);
-
-SCM_SMOB_FREE (scm_tc16_locale_smob_type, smob_locale_free, locale)
+void
+scm_i_finalize_locale (struct scm_thread *thread, SCM locale)
 {
-  locale_t c_locale;
-
-  c_locale = (locale_t) SCM_SMOB_DATA (locale);
+  locale_t c_locale = (locale_t) scm_to_locale (locale)->locale;
   if (c_locale)
     freelocale (c_locale);
-
-  return 0;
 }
 
 
@@ -272,7 +298,6 @@ SCM_DEFINE (scm_make_locale, "make-locale", 2, 1, 0,
 	    "categories not listed in @var{category_list}.")
 #define FUNC_NAME s_scm_make_locale
 {
-  SCM locale = SCM_BOOL_F;
   int err = 0;
   int c_category_mask;
   char *c_locale_name;
@@ -313,10 +338,13 @@ SCM_DEFINE (scm_make_locale, "make-locale", 2, 1, 0,
 	freelocale (c_base_locale);
       scm_locale_error (FUNC_NAME, errno);
     }
-  else
-    SCM_NEWSMOB (locale, scm_tc16_locale_smob_type, c_locale);
 
-  return locale;
+  struct scm_locale *locale = scm_gc_malloc (sizeof (*locale), "locale");
+  locale->tag = scm_tc16_locale;
+  locale->locale = c_locale;
+  scm_i_add_locale_finalizer (SCM_I_CURRENT_THREAD, scm_from_locale (locale));
+
+  return scm_from_locale (locale);
 
  fail:
   free (c_locale_name);
@@ -331,7 +359,7 @@ SCM_DEFINE (scm_locale_p, "locale?", 1, 0, 0,
 	    "Return true if @var{obj} is a locale object.")
 #define FUNC_NAME s_scm_locale_p
 {
-  return scm_from_bool (SCM_SMOB_PREDICATE (scm_tc16_locale_smob_type, obj));
+  return scm_from_bool (scm_is_locale (obj));
 }
 #undef FUNC_NAME
 
@@ -1441,19 +1469,20 @@ define_langinfo_items (void)
 void
 scm_init_i18n ()
 {
-  SCM global_locale_smob;
-
   scm_add_feature ("nl-langinfo");
   define_langinfo_items ();
 
 #include "i18n.x"
 
-  /* Initialize the global locale object with a special `locale' SMOB.  */
+  /* Initialize the global locale object with a special `locale'
+     object.  */
   /* XXX: We don't define it as `LC_GLOBAL_LOCALE' because of bugs as of
      glibc <= 2.11 not (yet) worked around by Gnulib.  See
      http://sourceware.org/bugzilla/show_bug.cgi?id=11009 for details.  */
-  SCM_NEWSMOB (global_locale_smob, scm_tc16_locale_smob_type, NULL);
-  SCM_VARIABLE_SET (scm_global_locale, global_locale_smob);
+  struct scm_locale *locale = scm_gc_malloc (sizeof (*locale), "locale");
+  locale->tag = scm_tc16_locale;
+  locale->locale = NULL;
+  SCM_VARIABLE_SET (scm_global_locale, scm_from_locale (locale));
 }
 
 void
@@ -1463,6 +1492,4 @@ scm_bootstrap_i18n ()
                             "scm_init_i18n",
 			    (scm_t_extension_init_func) scm_init_i18n,
 			    NULL);
-
 }
-
