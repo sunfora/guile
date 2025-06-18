@@ -116,11 +116,7 @@ verify (WEXITSTATUS (W_EXITCODE (127, 0)) == 127);
 
 #include <locale.h>
 
-#if (defined HAVE_NEWLOCALE) && (defined HAVE_STRCOLL_L)
-# define USE_GNU_LOCALE_API
-#endif
-
-#if (defined USE_GNU_LOCALE_API) && (defined HAVE_XLOCALE_H)
+#ifdef HAVE_XLOCALE_H
 # include <xlocale.h>
 #endif
 
