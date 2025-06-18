@@ -134,6 +134,20 @@ static const scm_t_wchar UNICODE_REPLACEMENT_CHARACTER = 0xFFFD;
 
 
 
+scm_t_bits
+scm_port_stream (struct scm_t_port *port)
+{
+  return port->stream;
+}
+
+scm_t_port_type*
+scm_port_type (struct scm_t_port *port)
+{
+  return port->ptob;
+}
+
+
+
 static void
 release_port (SCM port)
 {
@@ -247,9 +261,16 @@ scm_make_port_type (char *name,
   desc->read_wait_fd = default_read_wait_fd;
   desc->write_wait_fd = default_write_wait_fd;
   desc->random_access_p = default_random_access_p;
+  desc->stream_mode = SCM_PORT_STREAM_CONSERVATIVE;
   scm_make_port_classes (desc);
 
   return desc;
+}
+
+void
+scm_set_port_stream_mode (scm_t_port_type *ptob, enum scm_port_stream_mode mode)
+{
+  ptob->stream_mode = mode;
 }
 
 static SCM
@@ -779,15 +800,13 @@ scm_c_make_port_with_encoding (scm_t_port_type *ptob, unsigned long mode_bits,
                                SCM encoding, SCM conversion_strategy,
                                scm_t_bits stream)
 {
-  SCM ret;
-  scm_t_port *pt;
+  scm_t_port *pt = scm_gc_typed_calloc (scm_t_port);
+  pt->tag_and_flags = scm_tc7_port | mode_bits | SCM_OPN;
+  pt->ptob = ptob;
+  pt->stream = stream;
 
-  pt = scm_gc_typed_calloc (scm_t_port);
-
-  ret = scm_words (scm_tc7_port | mode_bits | SCM_OPN, 4);
-  SCM_SET_CELL_WORD_1 (ret, stream);
-  SCM_SET_CELL_WORD_2 (ret, (scm_t_bits) pt);
-  SCM_SET_CELL_WORD_3 (ret, (scm_t_bits) ptob);
+  /* FIXME: if ptob->stream_mode is SCM_PORT_STREAM_CONSERVATIVE, then
+   * disable evacuation. */
 
   pt->encoding = encoding;
   pt->conversion_strategy = conversion_strategy;
@@ -805,7 +824,9 @@ scm_c_make_port_with_encoding (scm_t_port_type *ptob, unsigned long mode_bits,
 
   pt->alist = SCM_EOL;
 
-  if (SCM_PORT_TYPE (ret)->flags & SCM_PORT_TYPE_NEEDS_CLOSE_ON_GC)
+  SCM ret = scm_from_port (pt);
+
+  if (ptob->flags & SCM_PORT_TYPE_NEEDS_CLOSE_ON_GC)
     {
       scm_i_add_port_finalizer (SCM_I_CURRENT_THREAD, ret);
       pt->close_handle = scm_c_make_ephemeron (ret, SCM_BOOL_T);
@@ -4195,6 +4216,8 @@ scm_init_ports (void)
 
   scm_void_port_type = scm_make_port_type ("void", void_port_read,
 					   void_port_write);
+  scm_set_port_stream_mode (scm_void_port_type,
+                            SCM_PORT_STREAM_UNMANAGED);
 
   cur_inport_fluid = scm_make_fluid ();
   cur_outport_fluid = scm_make_fluid ();

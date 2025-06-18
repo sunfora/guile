@@ -742,6 +742,7 @@ static scm_t_port_type *
 scm_make_fptob ()
 {
   scm_t_port_type *ptob = scm_make_port_type ("file", fport_read, fport_write);
+  scm_set_port_stream_mode (ptob, SCM_PORT_STREAM_MANAGED);
 
   scm_set_port_print                    (ptob, fport_print);
   scm_set_port_needs_close_on_gc        (ptob, 1);

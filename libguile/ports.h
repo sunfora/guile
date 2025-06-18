@@ -64,11 +64,32 @@
 typedef struct scm_t_port_type scm_t_port_type;
 typedef struct scm_t_port scm_t_port;
 
-#define SCM_STREAM(port) (SCM_CELL_WORD_1 (port))
-#define SCM_SETSTREAM(port, stream) (SCM_SET_CELL_WORD_1 (port, stream))
-#define SCM_PORT(x)         ((scm_t_port *) SCM_CELL_WORD_2 (x))
-#define SCM_PORT_TYPE(port) ((scm_t_port_type *) SCM_CELL_WORD_3 (port))
+static inline int
+scm_is_port (SCM x)
+{
+  return SCM_PORTP (x);
+}
 
+static inline scm_t_port*
+scm_to_port (SCM x)
+{
+  if (!scm_is_port (x))
+    abort ();
+  return (scm_t_port*) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_port (scm_t_port *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
+SCM_API scm_t_bits scm_port_stream (scm_t_port *port);
+SCM_API scm_t_port_type* scm_port_type (scm_t_port *port);
+
+#define SCM_PORT(x) scm_to_port (x)
+#define SCM_STREAM(port) scm_port_stream (scm_to_port (port))
+#define SCM_PORT_TYPE(port) scm_port_type (scm_to_port (port))
 
 #define SCM_VALIDATE_PORT(pos, port) \
   SCM_MAKE_VALIDATE_MSG (pos, port, PORTP, "port")
@@ -96,11 +117,20 @@ typedef struct scm_t_port scm_t_port;
 
 
 
+enum scm_port_stream_mode
+  {
+    SCM_PORT_STREAM_CONSERVATIVE,
+    SCM_PORT_STREAM_MANAGED,
+    SCM_PORT_STREAM_UNMANAGED
+  };
+
 /* Port types, and their vtables.  */
 SCM_API scm_t_port_type *scm_make_port_type
 	(char *name,
          size_t (*read) (SCM port, SCM dst, size_t start, size_t count),
          size_t (*write) (SCM port, SCM src, size_t start, size_t count));
+SCM_API void scm_set_port_stream_mode (scm_t_port_type *ptob,
+                                       enum scm_port_stream_mode mode);
 SCM_API void scm_set_port_scm_read (scm_t_port_type *ptob, SCM read);
 SCM_API void scm_set_port_scm_write (scm_t_port_type *ptob, SCM write);
 SCM_API void scm_set_port_read_wait_fd (scm_t_port_type *ptob,

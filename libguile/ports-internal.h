@@ -65,6 +65,7 @@ struct scm_t_port_type
   void (*truncate) (SCM port, scm_t_off length);
 
   unsigned flags;
+  enum scm_port_stream_mode stream_mode;
 
   /* GOOPS tomfoolery.  */
   SCM input_class, output_class, input_output_class;
@@ -315,6 +316,12 @@ scm_port_buffer_putback (SCM buf, const uint8_t *src, size_t count,
 
 struct scm_t_port
 {
+  scm_t_bits tag_and_flags;
+  scm_t_port_type *ptob;
+
+  /* Implementation-specific data; can be managed or not. */
+  scm_t_bits stream;
+
   /* Source location information.  */
   SCM file_name;
   SCM position;

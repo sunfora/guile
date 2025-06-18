@@ -1,4 +1,4 @@
-/* Copyright 2023
+/* Copyright 2023, 2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -175,6 +175,10 @@ scm_init_custom_ports (void)
   custom_port_type = scm_make_port_type ("custom-port", NULL, NULL);
   custom_port_type_with_close_on_gc =
     scm_make_port_type ("custom-port", NULL, NULL);
+
+  scm_set_port_stream_mode (custom_port_type, SCM_PORT_STREAM_MANAGED);
+  scm_set_port_stream_mode (custom_port_type_with_close_on_gc,
+                            SCM_PORT_STREAM_MANAGED);
 
 #define INIT_PORT_TYPE(c_name, scm_name)                                \
   scm_set_port_##c_name (custom_port_type, custom_port_##c_name);       \
