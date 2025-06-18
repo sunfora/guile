@@ -55,8 +55,7 @@
   (values
     `(let ((pointer 0)
            (tape (make-vector ,tape-size 0)))
-       ,@(compile-body (cdr exp))
-       (write-char #\newline))
+       ,@(compile-body exp))
     env
     env))
 
