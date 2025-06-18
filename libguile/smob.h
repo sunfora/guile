@@ -40,6 +40,8 @@ typedef struct scm_smob_descriptor
   SCM (*equalp) (SCM, SCM);
   scm_t_subr apply;
   SCM apply_trampoline;
+  size_t field_count;
+  uint32_t unmanaged_fields;
 } scm_smob_descriptor;
 
 
@@ -193,6 +195,10 @@ SCM_API int scm_smob_print (SCM exp, SCM port, scm_print_state *pstate);
  */
 
 SCM_API scm_t_bits scm_make_smob_type (char const *name, size_t size);
+SCM_API scm_t_bits scm_make_managed_smob_type (char const *name,
+                                               size_t nfields);
+
+SCM_API void scm_set_smob_field_is_unmanaged (scm_t_bits tc, size_t idx);
 
 SCM_API void scm_set_smob_free (scm_t_bits tc, size_t (*free) (SCM));
 SCM_API void scm_set_smob_print (scm_t_bits tc,
