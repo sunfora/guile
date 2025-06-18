@@ -70,9 +70,6 @@
             n-for-each-par-map
             %thread-handler))
 
-;; Note that this extension also defines %make-transcoded-port, which is
-;; not exported but is used by (rnrs io ports).
-
 (eval-when (expand eval load)
   (load-extension (string-append "libguile-" (effective-version))
                   "scm_init_ice_9_threads"))
