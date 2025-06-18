@@ -35,7 +35,9 @@
 ; language.
 
 (define (choose-compiler compilers optimization-level opts)
-  (cons 'tree-il compile-tree-il))
+  (if (eq? 'scheme (language-name compilers))
+      (cons 'scheme compile-scheme)
+      (cons 'tree-il compile-tree-il)))
 
 (define-language brainfuck
   #:title	"Brainfuck"
