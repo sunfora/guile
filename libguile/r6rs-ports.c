@@ -486,81 +486,6 @@ SCM scm_make_custom_binary_input_output_port (SCM id, SCM read_proc,
 
 
 
-
-/* Transcoded ports.  */
-
-static scm_t_port_type *transcoded_port_type = 0;
-
-#define SCM_TRANSCODED_PORT_BINARY_PORT(_port) SCM_PACK (SCM_STREAM (_port))
-
-static inline SCM
-make_transcoded_port (SCM binary_port, unsigned long mode)
-{
-  return scm_c_make_port (transcoded_port_type, mode,
-                          SCM_UNPACK (binary_port));
-}
-
-static size_t
-transcoded_port_write (SCM port, SCM src, size_t start, size_t count)
-{
-  SCM bport = SCM_TRANSCODED_PORT_BINARY_PORT (port);
-  scm_c_write_bytes (bport, src, start, count);
-  return count;
-}
-
-static size_t
-transcoded_port_read (SCM port, SCM dst, size_t start, size_t count)
-{
-  SCM bport = SCM_TRANSCODED_PORT_BINARY_PORT (port);
-  return scm_c_read_bytes (bport, dst, start, count);
-}
-
-static void
-transcoded_port_close (SCM port)
-{
-  scm_close_port (SCM_TRANSCODED_PORT_BINARY_PORT (port));
-}
-
-static inline void
-initialize_transcoded_ports (void)
-{
-  transcoded_port_type =
-    scm_make_port_type ("r6rs-transcoded-port", transcoded_port_read,
-                        transcoded_port_write);
-  scm_set_port_close (transcoded_port_type, transcoded_port_close);
-  scm_set_port_needs_close_on_gc (transcoded_port_type, 1);
-}
-
-SCM_INTERNAL SCM scm_i_make_transcoded_port (SCM);
-
-SCM_DEFINE (scm_i_make_transcoded_port,
-	    "%make-transcoded-port", 1, 0, 0,
-	    (SCM port),
-	    "Return a new port which reads and writes to @var{port}")
-#define FUNC_NAME s_scm_i_make_transcoded_port
-{
-  SCM result;
-  unsigned long mode = 0;
-  
-  SCM_VALIDATE_PORT (SCM_ARG1, port);
-
-  if (scm_is_true (scm_output_port_p (port)))
-    mode |= SCM_WRTNG;
-  if (scm_is_true (scm_input_port_p (port)))
-    mode |= SCM_RDNG;
-  
-  result = make_transcoded_port (port, mode);
-
-  /* FIXME: We should actually close `port' "in a special way" here,
-     according to R6RS.  As there is no way to do that in Guile without
-     rendering the underlying port unusable for our purposes as well, we
-     just leave it open. */
-  
-  return result;
-}
-#undef FUNC_NAME
-
-
 /* Textual I/O */
 
 SCM_DEFINE (scm_get_string_n_x,
@@ -610,8 +535,6 @@ scm_register_r6rs_ports (void)
                             "scm_init_r6rs_ports",
 			    (scm_t_extension_init_func) scm_init_r6rs_ports,
 			    NULL);
-
-  initialize_transcoded_ports ();
 }
 
 void

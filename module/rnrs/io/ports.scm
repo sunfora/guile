@@ -1,6 +1,6 @@
 ;;;; ports.scm --- R6RS port API                    -*- coding: utf-8 -*-
 
-;;;; Copyright (C) 2009-2011, 2013, 2019, 2023 Free Software Foundation, Inc.
+;;;; Copyright (C) 2009-2011, 2013, 2019, 2023, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -112,6 +112,7 @@
           &i/o-encoding i/o-encoding-error?
           make-i/o-encoding-error i/o-encoding-error-char)
   (import (ice-9 binary-ports)
+          (only (ice-9 custom-ports) make-custom-port)
           (only (ice-9 textual-ports)
                 make-custom-textual-input-port
                 make-custom-textual-output-port
@@ -297,12 +298,30 @@ I/O in Guile."
                    (lookahead-u8 port)
                    (lookahead-char port))))
 
+(define (%make-transcoded-port other)
+  "Return a new port which reads and writes to @var{other}."
+  (define (read port bv start count)
+    (let ((n (get-bytevector-n! other bv start count)))
+      (if (eof-object? n)
+          0
+          n)))
+  (define (write port bv start count)
+    (put-bytevector other bv start count)
+    count)
+  ;; FIXME: We should actually close `other' "in a special way" here,
+  ;; according to R6RS.  As there is no way to do that in Guile without
+  ;; rendering the underlying port unusable for our purposes as well, we
+  ;; just leave it open.
+  (make-custom-port #:id "r6rs-transcoded-port"
+                    #:read (and (input-port? other) read)
+                    #:write (and (output-port? other) write)
+                    #:close (lambda (p) (close-port other))))
+
 (define (transcoded-port port transcoder)
   "Return a new textual port based on @var{port}, using
 @var{transcoder} to encode and decode data written to or
 read from its underlying binary port @var{port}."
-  ;; Hackily get at %make-transcoded-port.
-  (let ((result ((@@ (ice-9 binary-ports) %make-transcoded-port) port)))
+  (let ((result (%make-transcoded-port port)))
     (set-port-encoding! result (transcoder-codec transcoder))
     (case (transcoder-error-handling-mode transcoder)
       ((raise)
