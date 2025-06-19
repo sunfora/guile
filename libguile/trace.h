@@ -23,11 +23,13 @@
 
 #include "libguile/scm.h"
 #include "gc-ref.h"
+#include "gc-edge.h"
 
 
 
 struct scm_thread;
 struct scm_vm;
+struct scm_dynstack;
 struct gc_heap;
 struct gc_heap_roots { int unused; };
 
@@ -78,5 +80,20 @@ scm_trace_loader_roots (void (*trace_ambiguous) (uintptr_t lo,
                         struct gc_heap *heap,
                         void *trace_data);
 
+SCM_INTERNAL void
+scm_trace_dynstack (struct scm_dynstack *dynstack,
+                    void (*trace) (struct gc_edge edge,
+                                   struct gc_heap *heap,
+                                   void *trace_data),
+                    struct gc_heap *heap,
+                    void *trace_data);
+
+SCM_INTERNAL void
+scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
+                          void (*trace_pinned) (struct gc_ref ref,
+                                                struct gc_heap *heap,
+                                                void *trace_data),
+                          struct gc_heap *heap,
+                          void *trace_data);
 
 #endif  /* SCM_THREADS_INTERNAL_H */

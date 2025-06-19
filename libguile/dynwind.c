@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998-2001,2003-2004,2006,2008,2010-2012,2018
+/* Copyright 1995-1996,1998-2001,2003-2004,2006,2008,2010-2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -99,7 +99,8 @@ scm_dynwind_unwind_handler_with_scm (void (*proc) (SCM), SCM data,
 				     scm_t_wind_flags flags)
 {
   /* FIXME: This is not a safe cast.  */
-  scm_dynwind_unwind_handler ((scm_t_guard) proc, SCM2PTR (data), flags);
+  scm_dynwind_unwind_handler ((scm_t_guard) proc, SCM2PTR (data),
+                              flags | SCM_F_WIND_MANAGED);
 }
 
 void
@@ -107,7 +108,8 @@ scm_dynwind_rewind_handler_with_scm (void (*proc) (SCM), SCM data,
 				     scm_t_wind_flags flags)
 {
   /* FIXME: This is not a safe cast.  */
-  scm_dynwind_rewind_handler ((scm_t_guard) proc, SCM2PTR (data), flags);
+  scm_dynwind_rewind_handler ((scm_t_guard) proc, SCM2PTR (data),
+                              flags | SCM_F_WIND_MANAGED);
 }
 
 void

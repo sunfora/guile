@@ -1,4 +1,4 @@
-/* Copyright 2012-2013,2018
+/* Copyright 2012-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -37,6 +37,7 @@
 #include "fluids.h"
 #include "variable.h"
 #include "threads.h"
+#include "trace.h"
 
 #include "dynstack.h"
 
@@ -44,7 +45,8 @@
 
 
 #define PROMPT_WORDS 6
-#define PROMPT_KEY(top) (SCM_PACK ((top)[0]))
+#define PROMPT_KEY_LOC(top) ((SCM*)(top))
+#define PROMPT_KEY(top) (*PROMPT_KEY_LOC(top))
 #define PROMPT_FP(top) ((ptrdiff_t) ((top)[1]))
 #define SET_PROMPT_FP(top, fp) do { top[1] = (scm_t_bits)(fp); } while (0)
 #define PROMPT_SP(top) ((ptrdiff_t) ((top)[2]))
@@ -55,18 +57,24 @@
 
 #define WINDER_WORDS 2
 #define WINDER_PROC(top) ((scm_t_guard) ((top)[0]))
-#define WINDER_DATA(top) ((void *) ((top)[1]))
+#define WINDER_DATA_LOC(top) ((void **) ((top) + 1))
+#define WINDER_DATA(top) (*WINDER_DATA_LOC(top))
 
 #define DYNWIND_WORDS 2
-#define DYNWIND_ENTER(top) (SCM_PACK ((top)[0]))
-#define DYNWIND_LEAVE(top) (SCM_PACK ((top)[1]))
+#define DYNWIND_ENTER_LOC(top) ((SCM*)(top))
+#define DYNWIND_LEAVE_LOC(top) ((SCM*)(top) + 1)
+#define DYNWIND_ENTER(top) (*DYNWIND_ENTER_LOC(top))
+#define DYNWIND_LEAVE(top) (*DYNWIND_LEAVE_LOC(top))
 
 #define WITH_FLUID_WORDS 2
-#define WITH_FLUID_FLUID(top) (SCM_PACK ((top)[0]))
-#define WITH_FLUID_VALUE_BOX(top) (SCM_PACK ((top)[1]))
+#define WITH_FLUID_FLUID_LOC(top) ((SCM*)(top))
+#define WITH_FLUID_VALUE_BOX_LOC(top) ((SCM*)(top) + 1)
+#define WITH_FLUID_FLUID(top) (*WITH_FLUID_FLUID_LOC(top))
+#define WITH_FLUID_VALUE_BOX(top) (*WITH_FLUID_VALUE_BOX_LOC(top))
 
 #define DYNAMIC_STATE_WORDS 1
-#define DYNAMIC_STATE_STATE_BOX(top) (SCM_PACK ((top)[0]))
+#define DYNAMIC_STATE_STATE_BOX_LOC(top) ((SCM*)(top))
+#define DYNAMIC_STATE_STATE_BOX(top) (*DYNAMIC_STATE_STATE_BOX_LOC(top))
 
 
 
@@ -100,20 +108,109 @@ dynstack_ensure_space (scm_t_dynstack *dynstack, size_t n)
 
   if (capacity < height + n)
     {
-      scm_t_bits *new_base;
-
+      scm_t_bits *old_base = dynstack->base;
       while (capacity < height + n)
         capacity = (capacity < 4) ? 8 : (capacity * 2);
 
-      new_base = scm_gc_malloc (capacity * sizeof(scm_t_bits), "dynstack");
+      dynstack->base = scm_malloc (capacity * sizeof(scm_t_bits));
+      dynstack->top = dynstack->base + height;
+      dynstack->limit = dynstack->base + capacity;
 
-      copy_scm_t_bits (new_base, dynstack->base, height);
-      clear_scm_t_bits (dynstack->base, height);
-        
-      dynstack->base = new_base;
-      dynstack->top = new_base + height;
-      dynstack->limit = new_base + capacity;
+      copy_scm_t_bits (dynstack->base, old_base, height);
+      clear_scm_t_bits (dynstack->base + height, capacity - height);
+      free (old_base);
     }
+}
+
+void
+scm_dynstack_init_for_thread (scm_t_dynstack *dynstack)
+{
+  dynstack->tag = -1;
+  dynstack->base = NULL;
+  dynstack->limit = NULL;
+  dynstack->top = NULL;
+  dynstack_ensure_space (dynstack, 1000);
+  dynstack->top += SCM_DYNSTACK_HEADER_LEN;
+}
+
+void
+scm_trace_dynstack (struct scm_dynstack *dynstack,
+                    void (*trace) (struct gc_edge edge,
+                                   struct gc_heap *heap,
+                                   void *trace_data),
+                    struct gc_heap *heap, void *trace_data)
+{
+  scm_t_bits *walk;
+
+  for (walk = SCM_DYNSTACK_PREV (dynstack->top); walk;
+       walk = SCM_DYNSTACK_PREV (walk))
+    {
+      scm_t_bits tag = SCM_DYNSTACK_TAG (walk);
+
+      switch (SCM_DYNSTACK_TAG_TYPE (tag))
+        {
+        case SCM_DYNSTACK_TYPE_FRAME:
+          break;
+        case SCM_DYNSTACK_TYPE_UNWINDER:
+        case SCM_DYNSTACK_TYPE_REWINDER:
+          if (SCM_DYNSTACK_TAG_FLAGS (tag) & SCM_F_DYNSTACK_WINDER_MANAGED)
+            trace (gc_edge (WINDER_DATA_LOC (walk)), heap, trace_data);
+          break;
+        case SCM_DYNSTACK_TYPE_WITH_FLUID:
+          trace (gc_edge (WITH_FLUID_FLUID_LOC (walk)), heap, trace_data);
+          trace (gc_edge (WITH_FLUID_VALUE_BOX_LOC (walk)), heap, trace_data);
+          break;
+        case SCM_DYNSTACK_TYPE_PROMPT:
+          trace (gc_edge (PROMPT_KEY_LOC (walk)), heap, trace_data);
+          // No need to trace the jmpbuf; either:
+          //   1. the prompt is active and thus the jmpbuf is on the
+          //      stack and traced conservatively already
+          //   2. the dynstack is part of a delimited continuation, in
+          //      which case the jmpbuf is garbage and will be rewound
+          //      if the dynstack is reinstated
+          //   2. the dynstack is part of an undelimited continuation, in
+          //      which case the jmpbuf is conservatively marked as part
+          //      of the associated continuation
+          break;
+        case SCM_DYNSTACK_TYPE_DYNWIND:
+          trace (gc_edge (DYNWIND_ENTER_LOC (walk)), heap, trace_data);
+          trace (gc_edge (DYNWIND_LEAVE_LOC (walk)), heap, trace_data);
+          break;
+        case SCM_DYNSTACK_TYPE_DYNAMIC_STATE:
+          trace (gc_edge (DYNAMIC_STATE_STATE_BOX_LOC (walk)), heap, trace_data);
+          break;
+        default:
+          abort ();
+        }
+    }
+}
+
+struct trace_pinned_trampoline
+{
+  void (*trace_pinned) (struct gc_ref ref,
+                        struct gc_heap *heap,
+                        void *trace_data);
+  void *trace_data;
+};
+
+static void
+trace_pinned_trampoline (struct gc_edge edge,
+                         struct gc_heap *heap,
+                         void *trace_data)
+{
+  struct trace_pinned_trampoline *data = trace_data;
+  return data->trace_pinned (gc_edge_ref (edge), heap, data->trace_data);
+}
+
+void
+scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
+                          void (*trace_pinned) (struct gc_ref ref,
+                                                struct gc_heap *heap,
+                                                void *trace_data),
+                          struct gc_heap *heap, void *trace_data)
+{
+  struct trace_pinned_trampoline data = { trace_pinned, trace_data };
+  return scm_trace_dynstack (dynstack, trace_pinned_trampoline, heap, &data);
 }
 
 static inline scm_t_bits *
@@ -280,7 +377,6 @@ scm_dynstack_capture_all (scm_t_dynstack *dynstack)
 scm_t_dynstack *
 scm_dynstack_capture (scm_t_dynstack *dynstack, scm_t_bits *item)
 {
-  char *mem;
   scm_t_dynstack *ret;
   size_t len;
 
@@ -288,9 +384,9 @@ scm_dynstack_capture (scm_t_dynstack *dynstack, scm_t_bits *item)
   assert (item <= dynstack->top);
 
   len = dynstack->top - item + SCM_DYNSTACK_HEADER_LEN;
-  mem = scm_gc_malloc (sizeof (*ret) + len * sizeof(scm_t_bits), "dynstack");
-  ret = (scm_t_dynstack *) mem;
-  ret->base = (scm_t_bits *) (mem + sizeof (*ret));
+  ret = scm_gc_malloc (sizeof (*ret) + len * sizeof(scm_t_bits), "dynstack");
+  ret->tag = scm_tc16_dynstack_slice;
+  ret->base = ret->inline_storage;
   ret->limit = ret->base + len;
   ret->top = ret->base + len;
 

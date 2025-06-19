@@ -1,7 +1,7 @@
 #ifndef SCM_DYNWIND_H
 #define SCM_DYNWIND_H
 
-/* Copyright 1995-1996,1998-2000,2003-2004,2006,2008,2011-2012,2018
+/* Copyright 1995-1996,1998-2000,2003-2004,2006,2008,2011-2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -37,7 +37,8 @@ typedef enum {
 } scm_t_dynwind_flags;
 
 typedef enum {
-  SCM_F_WIND_EXPLICITLY = SCM_F_DYNSTACK_WINDER_EXPLICIT
+  SCM_F_WIND_EXPLICITLY = SCM_F_DYNSTACK_WINDER_EXPLICIT,
+  SCM_F_WIND_MANAGED = SCM_F_DYNSTACK_WINDER_MANAGED
 } scm_t_wind_flags;
 
 SCM_API void scm_dynwind_begin (scm_t_dynwind_flags);

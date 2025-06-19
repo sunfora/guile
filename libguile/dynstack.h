@@ -1,7 +1,7 @@
 #ifndef SCM_DYNSTACK_H
 #define SCM_DYNSTACK_H
 
-/* Copyright 2012-2013,2018
+/* Copyright 2012-2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -36,9 +36,11 @@
 
 typedef struct scm_dynstack
 {
+  scm_t_bits tag;
   scm_t_bits *base;
   scm_t_bits *top;
   scm_t_bits *limit;
+  scm_t_bits inline_storage[];
 } scm_t_dynstack;
 
 
@@ -133,7 +135,8 @@ typedef enum {
 } scm_t_dynstack_frame_flags;
 
 typedef enum {
-  SCM_F_DYNSTACK_WINDER_EXPLICIT = (1 << SCM_DYNSTACK_TAG_FLAGS_SHIFT)
+  SCM_F_DYNSTACK_WINDER_EXPLICIT = (1 << SCM_DYNSTACK_TAG_FLAGS_SHIFT),
+  SCM_F_DYNSTACK_WINDER_MANAGED = (2 << SCM_DYNSTACK_TAG_FLAGS_SHIFT)
 } scm_t_dynstack_winder_flags;
 
 typedef enum {
@@ -144,6 +147,8 @@ typedef void (*scm_t_guard) (void *);
 
 
 
+
+SCM_INTERNAL void scm_dynstack_init_for_thread (scm_t_dynstack *);
 
 /* Pushing and popping entries on the dynamic stack.  */
 
