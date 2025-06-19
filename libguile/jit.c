@@ -6166,17 +6166,6 @@ compile (scm_jit_state *j)
 
 static scm_i_pthread_once_t initialize_jit_once = SCM_I_PTHREAD_ONCE_INIT;
 
-static void*
-jit_alloc_fn (size_t size)
-{
-  return scm_gc_malloc (size, "jit state");
-}
-
-static void
-jit_free_fn (void *unused)
-{
-}
-
 static scm_jit_state *
 initialize_thread_jit_state (scm_thread *thread)
 {
@@ -6184,10 +6173,10 @@ initialize_thread_jit_state (scm_thread *thread)
 
   ASSERT (!thread->jit_state);
 
-  j = scm_gc_malloc (sizeof (*j), "jit state");
+  j = scm_malloc (sizeof (*j));
   memset (j, 0, sizeof (*j));
   thread->jit_state = j;
-  j->jit = jit_new_state (jit_alloc_fn, jit_free_fn);
+  j->jit = jit_new_state (NULL, NULL);
 
   return j;
 }
@@ -6395,7 +6384,11 @@ scm_jit_clear_mcode_return_addresses (scm_thread *thread)
 void
 scm_jit_state_free (scm_jit_state *j)
 {
-  /* Nothing to do; we leave j->jit NULL between compilations.  */
+  if (j)
+    {
+      jit_destroy_state (j->jit);
+      free (j);
+    }
 }
 
 void
