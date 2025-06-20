@@ -234,9 +234,12 @@ scm_i_make_ratio_already_reduced (SCM numerator, SCM denominator)
   if (scm_is_eq (denominator, SCM_INUM1))
     return numerator;
 
-  return scm_double_cell (scm_tc16_fraction,
-			  SCM_UNPACK (numerator),
-			  SCM_UNPACK (denominator), 0);
+  struct scm_fraction *f = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                sizeof (*f));
+  f->tag = scm_tc16_fraction;
+  f->numerator = numerator;
+  f->denominator = denominator;
+  return scm_from_fraction (f);
 }
 
 static SCM scm_exact_integer_quotient (SCM x, SCM y);
@@ -3571,7 +3574,6 @@ scm_i_print_double (double val, SCM port)
 
 int
 scm_print_complex (SCM sexp, SCM port, scm_print_state *pstate SCM_UNUSED)
-
 {
   char num_buf[FLOBUFLEN];
   scm_lfwrite (num_buf, iflo2str (sexp, num_buf, 10), port);
