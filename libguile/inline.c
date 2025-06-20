@@ -28,4 +28,3 @@
 #include "chars.h"
 #include "pairs.h"
 #include "ports.h"
-#include "strings.h"

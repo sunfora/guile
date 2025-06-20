@@ -24,7 +24,6 @@
 
 #include <libguile/gc.h>
 #include <libguile/error.h>
-#include "libguile/inline.h"
 #include <libguile/snarf.h>
 
 
@@ -105,7 +104,6 @@ SCM_INTERNAL SCM scm_nullstr;
 SCM_INTERNAL scm_t_string_failed_conversion_handler
 scm_i_default_string_failed_conversion_handler (void);
 
-SCM_INLINE int scm_is_string (SCM x);
 SCM_API SCM scm_string_p (SCM x);
 SCM_API SCM scm_string (SCM chrs);
 SCM_API SCM scm_make_string (SCM k, SCM chr);
@@ -277,16 +275,11 @@ SCM_API SCM scm_sys_stringbuf_hist (void);
 
 
 
-#if SCM_CAN_INLINE || defined SCM_INLINE_C_IMPLEMENTING_INLINES
-/* Either inlining, or being included from inline.c.  */
-
-SCM_INLINE_IMPLEMENTATION int
+static inline int
 scm_is_string (SCM x)
 {
   return SCM_HAS_TYP7 (x, scm_tc7_string);
 }
-
-#endif
 
 
 
