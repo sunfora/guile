@@ -45,7 +45,7 @@
 #include "extensions.h"
 #include "finalizers.h"
 #include "filesys.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "foreign.h"
 #include "frames.h"
 #include "goops.h"

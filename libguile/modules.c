@@ -28,7 +28,7 @@
 #include "boolean.h"
 #include "deprecation.h"
 #include "eval.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "gsubr.h"
 #include "hashtab.h"
 #include "keywords.h"

@@ -69,7 +69,7 @@
 #include "feature.h"
 #include "filesys.h"
 #include "finalizers.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "foreign-object.h"
 #include "foreign.h"
 #include "fports.h"

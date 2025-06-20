@@ -47,7 +47,7 @@
 #include "eval.h"
 #include "extensions.h"
 #include "finalizers.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "gc-internal.h"
 #include "gc.h"
 #include "gsubr.h"

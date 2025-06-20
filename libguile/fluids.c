@@ -31,6 +31,7 @@
 #include "dynwind.h"
 #include "ephemerons.h"
 #include "eval.h"
+#include "fluids-internal.h"
 #include "gsubr.h"
 #include "hashtab.h"
 #include "list.h"
@@ -39,8 +40,6 @@
 #include "print.h"
 #include "threads.h"
 #include "variable.h"
-
-#include "fluids.h"
 
 
 /* A dynamic state associates fluids with values.  There are two
@@ -98,8 +97,18 @@
    hash trie or something, but we don't have such a data structure.  */
 
 #define FLUID_F_THREAD_LOCAL 0x100
-#define SCM_I_FLUID_THREAD_LOCAL_P(x) \
-  (SCM_CELL_WORD_0 (x) & FLUID_F_THREAD_LOCAL)
+
+static int
+fluid_is_thread_local (struct scm_fluid *fluid)
+{
+  return (fluid->tag_and_flags & FLUID_F_THREAD_LOCAL) != 0;
+}
+
+static SCM
+fluid_default_value (struct scm_fluid *fluid)
+{
+  return fluid->default_value;
+}
 
 static inline int
 is_dynamic_state (SCM x)
@@ -148,7 +157,7 @@ save_dynamic_state (scm_t_dynamic_state *state)
 
       if (!entry->key)
         continue;
-      if (SCM_I_FLUID_THREAD_LOCAL_P (key))
+      if (fluid_is_thread_local (scm_to_fluid (key)))
         {
           /* Because we don't include unflushed thread-local fluids in
              the result, we need to flush them to the table so that
@@ -187,7 +196,7 @@ saved_dynamic_state_ref (SCM saved, SCM fluid, SCM dflt)
 void
 scm_i_fluid_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
 {
-  if (SCM_I_FLUID_THREAD_LOCAL_P (exp))
+  if (fluid_is_thread_local (scm_to_fluid (exp)))
     scm_puts ("#<thread-local-fluid ", port);
   else
     scm_puts ("#<fluid ", port);
@@ -206,12 +215,15 @@ scm_i_dynamic_state_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED
 
 
 
-#define SCM_I_FLUID_DEFAULT(x)   (SCM_CELL_OBJECT_1 (x))
-
 static SCM
 new_fluid (SCM init, scm_t_bits flags)
 {
-  return scm_cell (scm_tc7_fluid | flags, SCM_UNPACK (init));
+  struct scm_fluid *fluid = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                 sizeof (*fluid));
+  fluid->tag_and_flags = scm_tc7_fluid | flags;
+  fluid->default_value = init;
+
+  return scm_from_fluid (fluid);
 }
 
 SCM
@@ -277,15 +289,9 @@ SCM_DEFINE (scm_fluid_thread_local_p, "fluid-thread-local?", 1, 0, 0,
 #define FUNC_NAME s_scm_fluid_thread_local_p
 {
   SCM_VALIDATE_FLUID (1, fluid);
-  return scm_from_bool (SCM_I_FLUID_THREAD_LOCAL_P (fluid));
+  return scm_from_bool (fluid_is_thread_local (scm_to_fluid (fluid)));
 }
 #undef FUNC_NAME
-
-int
-scm_is_fluid (SCM obj)
-{
-  return SCM_FLUID_P (obj);
-}
 
 static void
 fluid_set_x (scm_t_dynamic_state *dynamic_state, SCM fluid, SCM value)
@@ -307,7 +313,7 @@ fluid_set_x (scm_t_dynamic_state *dynamic_state, SCM fluid, SCM value)
       fluid = SCM_PACK (evicted.key);
       value = SCM_PACK (evicted.value);
 
-      if (SCM_I_FLUID_THREAD_LOCAL_P (fluid))
+      if (fluid_is_thread_local (scm_to_fluid (fluid)))
         {
           scm_hashq_set_x (dynamic_state->thread_local_values, fluid, value);
           return;
@@ -340,12 +346,12 @@ fluid_ref (scm_t_dynamic_state *dynamic_state, SCM fluid)
   if (scm_is_eq (SCM_PACK (entry->key), fluid))
     return SCM_PACK (entry->value);
 
-  if (SCM_I_FLUID_THREAD_LOCAL_P (fluid))
+  if (fluid_is_thread_local (scm_to_fluid (fluid)))
     val = scm_hashq_ref (dynamic_state->thread_local_values, fluid,
-                         SCM_I_FLUID_DEFAULT (fluid));
+                         fluid_default_value (scm_to_fluid (fluid)));
   else
     val = scm_c_ephemeron_hash_table_refq (dynamic_state->values, fluid,
-                                           SCM_I_FLUID_DEFAULT (fluid));
+                                           fluid_default_value (scm_to_fluid (fluid)));
 
   /* Cache this lookup.  */
   fluid_set_x (dynamic_state, fluid, val);
@@ -404,7 +410,7 @@ SCM_DEFINE (scm_fluid_ref_star, "fluid-ref*", 2, 0, 0,
         ret = SCM_PACK (entry->value);
       else
         {
-          if (SCM_I_FLUID_THREAD_LOCAL_P (fluid))
+          if (fluid_is_thread_local (scm_to_fluid (fluid)))
             ret = scm_hashq_ref (dynamic_state->thread_local_values, fluid,
                                  SCM_UNDEFINED);
           else
@@ -412,15 +418,16 @@ SCM_DEFINE (scm_fluid_ref_star, "fluid-ref*", 2, 0, 0,
                                                    SCM_UNDEFINED);
 
           if (SCM_UNBNDP (ret))
-            ret = SCM_I_FLUID_DEFAULT (fluid);
+            ret = fluid_default_value (scm_to_fluid (fluid));
 
           /* Don't cache the lookup.  */
         }
       }
   else
-    ret = scm_dynstack_find_old_fluid_value (&SCM_I_CURRENT_THREAD->dynstack,
-                                             fluid, c_depth - 1,
-                                             SCM_I_FLUID_DEFAULT (fluid));
+    ret = scm_dynstack_find_old_fluid_value
+      (&SCM_I_CURRENT_THREAD->dynstack,
+       fluid, c_depth - 1,
+       fluid_default_value (scm_to_fluid (fluid)));
 
   if (SCM_UNBNDP (ret))
     scm_misc_error ("fluid-ref*", "unbound fluid: ~S", scm_list_1 (fluid));

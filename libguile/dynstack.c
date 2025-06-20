@@ -34,7 +34,7 @@
 
 #include "control.h"
 #include "eval.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "variable.h"
 #include "threads.h"
 #include "trace.h"

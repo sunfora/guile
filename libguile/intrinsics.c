@@ -29,7 +29,7 @@
 #include "bytevectors.h"
 #include "cache-internal.h"
 #include "extensions.h"
-#include "fluids.h"
+#include "fluids-internal.h"
 #include "frames.h"
 #include "gc-inline.h"
 #include "goops.h"
