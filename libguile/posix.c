@@ -73,7 +73,7 @@
 #include "scmsigs.h"
 #include "srfi-13.h"
 #include "srfi-14.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
 #include "threads.h"

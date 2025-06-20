@@ -48,7 +48,7 @@
 #include "pairs.h"
 #include "srfi-4.h"
 #include "stime.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "threads.h"
 #include "variable.h"

@@ -1,4 +1,4 @@
-/* Copyright 2001,2006,2009,2011,2014,2018
+/* Copyright 2001,2006,2009,2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -40,7 +40,7 @@
 #include "numbers.h"
 #include "ports-internal.h"
 #include "ports.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strports.h"
 #include "syscalls.h"
 

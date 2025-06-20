@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2006,2011,2018
+/* Copyright 1995-2001,2006,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -33,7 +33,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "srfi-13.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strports.h"
 
 #include "rdelim.h"

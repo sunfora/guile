@@ -54,7 +54,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "srfi-4.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "threads.h"
 #include "uniform.h"

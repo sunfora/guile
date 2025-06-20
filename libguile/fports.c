@@ -63,7 +63,7 @@
 # include "posix-w32.h"
 #endif
 #include "read.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
 #include "variable.h"

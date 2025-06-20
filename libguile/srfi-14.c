@@ -37,7 +37,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "procs.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "threads.h"
 #include "values.h"

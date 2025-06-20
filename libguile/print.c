@@ -63,7 +63,7 @@
 #include "read.h"
 #include "smob.h"
 #include "srfi-14.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strports.h"
 #include "struct.h"
 #include "symbols.h"

@@ -39,7 +39,7 @@
 #include "procs.h"
 #include "read.h"
 #include "srfi-4.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
 #include "threads.h"

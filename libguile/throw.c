@@ -46,7 +46,7 @@
 #include "programs.h"
 #include "stackchk.h"
 #include "stacks.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "variable.h"
 #include "vm.h"

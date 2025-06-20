@@ -35,7 +35,7 @@
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "vectors.h"
 

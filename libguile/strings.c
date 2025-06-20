@@ -49,7 +49,7 @@
 #include "symbols.h"
 #include "threads.h"
 
-#include "strings.h"
+#include "strings-internal.h"
 
 
 #ifndef SCM_MAX_ALLOCA

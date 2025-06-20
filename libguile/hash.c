@@ -36,7 +36,7 @@
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "struct.h"
 #include "symbols.h"
 #include "syntax.h"

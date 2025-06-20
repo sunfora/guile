@@ -70,7 +70,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "simpos.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "threads.h"
 #include "values.h"
 

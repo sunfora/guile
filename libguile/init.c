@@ -127,7 +127,7 @@
 #include "stackchk.h"
 #include "stacks.h"
 #include "stime.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strorder.h"
 #include "strports.h"
 #include "struct.h"

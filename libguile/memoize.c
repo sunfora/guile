@@ -40,7 +40,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "print.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "threads.h"
 #include "throw.h"

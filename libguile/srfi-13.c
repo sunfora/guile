@@ -1,4 +1,4 @@
-/* Copyright 2001,2004-2006,2008-2013,2017-2019
+/* Copyright 2001,2004-2006,2008-2013,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -36,6 +36,7 @@
 #include "pairs.h"
 #include "procs.h"
 #include "srfi-14.h"
+#include "strings-internal.h"
 #include "symbols.h"
 
 #include "srfi-13.h"

@@ -45,7 +45,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "srfi-13.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "symbols.h"
 
 #include "struct.h"

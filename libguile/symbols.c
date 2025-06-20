@@ -41,7 +41,7 @@
 #include "private-options.h"
 #include "read.h"
 #include "srfi-13.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strorder.h"
 #include "threads.h"
 #include "variable.h"

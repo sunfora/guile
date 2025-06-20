@@ -55,7 +55,7 @@
 #include "procs.h"
 #include "read.h"
 #include "srfi-13.h"
-#include "strings.h"
+#include "strings-internal.h"
 #include "strports.h"
 #include "symbols.h"
 #include "threads.h"

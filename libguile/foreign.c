@@ -51,6 +51,7 @@
 #include "ports.h"
 #include "programs.h"
 #include "stacks.h"
+#include "strings-internal.h"
 #include "symbols.h"
 #include "threads.h"
 #include "version.h"
