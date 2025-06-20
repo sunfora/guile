@@ -110,18 +110,6 @@ fluid_default_value (struct scm_fluid *fluid)
   return fluid->default_value;
 }
 
-static inline int
-is_dynamic_state (SCM x)
-{
-  return SCM_HAS_TYP7 (x, scm_tc7_dynamic_state);
-}
-
-static inline SCM
-get_dynamic_state (SCM dynamic_state)
-{
-  return SCM_CELL_OBJECT_1 (dynamic_state);
-}
-
 /* Precondition: It's OK to throw away any unflushed data in the current
    cache.  */
 static inline void
@@ -575,8 +563,12 @@ scm_dynwind_fluid (SCM fluid, SCM value)
 SCM
 scm_i_make_initial_dynamic_state (void)
 {
-  return scm_cell (scm_tc7_dynamic_state,
-                   (uintptr_t) scm_c_make_ephemeron_table (47));
+  struct scm_dynamic_state_snapshot *snapshot =
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*snapshot));
+  snapshot->tag = scm_tc7_dynamic_state;
+  snapshot->bindings =
+    scm_from_ephemeron_table (scm_c_make_ephemeron_table (47));
+  return scm_from_dynamic_state (snapshot);
 }
 
 SCM_DEFINE (scm_dynamic_state_p, "dynamic-state?", 1, 0, 0,
@@ -585,25 +577,22 @@ SCM_DEFINE (scm_dynamic_state_p, "dynamic-state?", 1, 0, 0,
 	    "return @code{#f} otherwise")
 #define FUNC_NAME s_scm_dynamic_state_p
 {
-  return scm_from_bool (is_dynamic_state (obj));
+  return scm_from_bool (scm_is_dynamic_state (obj));
 }
 #undef FUNC_NAME
 
-int
-scm_is_dynamic_state (SCM obj)
-{
-  return is_dynamic_state (obj);
-}
-
 SCM_DEFINE (scm_current_dynamic_state, "current-dynamic-state", 0, 0, 0,
-	    (),
+	    (void),
 	    "Return a snapshot of the current fluid-value associations\n"
             "as a fresh dynamic state object.")
 #define FUNC_NAME s_scm_current_dynamic_state
 {
-  struct scm_dynamic_state *state = SCM_I_CURRENT_THREAD->dynamic_state;
-  return scm_cell (scm_tc7_dynamic_state,
-                   SCM_UNPACK (save_dynamic_state (state)));
+  struct scm_thread *thr = SCM_I_CURRENT_THREAD;
+  struct scm_dynamic_state_snapshot *snapshot =
+    scm_allocate_tagged (thr, sizeof (*snapshot));
+  snapshot->tag = scm_tc7_dynamic_state;
+  snapshot->bindings = save_dynamic_state (thr->dynamic_state);
+  return scm_from_dynamic_state (snapshot);
 }
 #undef FUNC_NAME
 
@@ -615,8 +604,9 @@ SCM_DEFINE (scm_set_current_dynamic_state, "set-current-dynamic-state", 1,0,0,
 {
   scm_thread *t = SCM_I_CURRENT_THREAD;
   SCM old = scm_current_dynamic_state ();
-  SCM_ASSERT (is_dynamic_state (state), state, SCM_ARG1, FUNC_NAME);
-  restore_dynamic_state (get_dynamic_state (state), t->dynamic_state);
+  SCM_ASSERT (scm_is_dynamic_state (state), state, SCM_ARG1, FUNC_NAME);
+  restore_dynamic_state (scm_to_dynamic_state (state)->bindings,
+                         t->dynamic_state);
   return old;
 }
 #undef FUNC_NAME
@@ -624,9 +614,10 @@ SCM_DEFINE (scm_set_current_dynamic_state, "set-current-dynamic-state", 1,0,0,
 SCM
 scm_dynamic_state_ref (SCM state, SCM fluid, SCM dflt)
 {
-  SCM_ASSERT (is_dynamic_state (state), state, SCM_ARG1,
+  SCM_ASSERT (scm_is_dynamic_state (state), state, SCM_ARG1,
               "dynamic-state-ref");
-  return saved_dynamic_state_ref (get_dynamic_state (state), fluid, dflt);
+  return saved_dynamic_state_ref (scm_to_dynamic_state (state)->bindings,
+                                  fluid, dflt);
 }
 
 static void
@@ -639,7 +630,7 @@ void
 scm_dynwind_current_dynamic_state (SCM state)
 {
   SCM loc = scm_cons (state, SCM_EOL);
-  SCM_ASSERT (is_dynamic_state (state), state, SCM_ARG1, NULL);
+  SCM_ASSERT (scm_is_dynamic_state (state), state, SCM_ARG1, NULL);
   scm_dynwind_rewind_handler_with_scm (swap_dynamic_state, loc,
 				     SCM_F_WIND_EXPLICITLY);
   scm_dynwind_unwind_handler_with_scm (swap_dynamic_state, loc,

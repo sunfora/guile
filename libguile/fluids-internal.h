@@ -32,6 +32,12 @@ struct scm_fluid
   SCM default_value;
 };
 
+struct scm_dynamic_state_snapshot
+{
+  scm_t_bits tag;
+  SCM bindings;
+};
+
 static inline struct scm_fluid*
 scm_to_fluid (SCM x)
 {
@@ -45,6 +51,22 @@ scm_from_fluid (struct scm_fluid *fluid)
 {
   return SCM_PACK_POINTER (fluid);
 }
+
+static inline struct scm_dynamic_state_snapshot*
+scm_to_dynamic_state (SCM x)
+{
+  if (!scm_is_dynamic_state (x))
+    abort ();
+  return (struct scm_dynamic_state_snapshot *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_dynamic_state (struct scm_dynamic_state_snapshot *dynstate)
+{
+  return SCM_PACK_POINTER (dynstate);
+}
+
+
 
 struct scm_ephemeron_table;
 struct scm_dynamic_state

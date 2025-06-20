@@ -68,6 +68,12 @@ SCM_API SCM scm_with_fluid (SCM fluid, SCM val, SCM thunk);
 
 SCM_API void scm_dynwind_fluid (SCM fluid, SCM value);
 
+static inline int
+scm_is_dynamic_state (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_dynamic_state);
+}
+
 SCM_API SCM scm_dynamic_state_p (SCM obj);
 SCM_API int scm_is_dynamic_state (SCM obj);
 SCM_API SCM scm_current_dynamic_state (void);
