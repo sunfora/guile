@@ -39,13 +39,6 @@
 #define SCM_DEBUG 0
 #endif
 
-/* If SCM_DEBUG_PAIR_ACCESSES is set to 1, accesses to cons cells will
-   be exhaustively checked.  Note:  If this option is enabled, guile
-   will run slower than normally.  */
-#ifndef SCM_DEBUG_PAIR_ACCESSES
-#define SCM_DEBUG_PAIR_ACCESSES SCM_DEBUG
-#endif
-
 /* If SCM_DEBUG_REST_ARGUMENT is set to 1, functions that take rest
    arguments will check whether the rest arguments are actually passed
    as a proper list.  Otherwise, if SCM_DEBUG_REST_ARGUMENT is 0,

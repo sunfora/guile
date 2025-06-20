@@ -28,6 +28,7 @@
 #include "boolean.h"
 #include "gc-internal.h"
 #include "trace.h"
+#include "threads.h"
 #include "gsubr.h"
 
 #include "pairs.h"
@@ -49,26 +50,33 @@ verify (SCM_BITS_DIFFER_IN_EXACTLY_ONE_BIT_POSITION		\
         (SCM_ELISP_NIL_BITS, SCM_EOL_BITS));
 
 
-#if (SCM_DEBUG_PAIR_ACCESSES == 1)
-
-#include "ports.h"
-#include "strings.h"
-
-void scm_error_pair_access (SCM non_pair)
+/* Return a newly allocated pair whose car is @var{x} and whose cdr is
+   @var{y}.  The pair is guaranteed to be different (in the sense of
+   @code{eq?}) from every previously existing object.  */
+SCM
+scm_cons (SCM x, SCM y)
 {
-  static unsigned int running = 0;
-  SCM message = scm_from_utf8_string ("Non-pair accessed with SCM_C[AD]R: `~S'\n");
-
-  if (!running)
-    {
-      running = 1;
-      scm_simple_format (scm_current_error_port (),
-			 message, scm_list_1 (non_pair));
-      abort ();
-    }
+  struct scm_pair *p = scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*p));
+  p->car = x;
+  p->cdr = y;
+  return scm_from_pair (p);
 }
 
-#endif
+SCM
+scm_car (SCM x)
+{
+  if (SCM_UNLIKELY (!scm_is_pair (x)))
+    scm_wrong_type_arg_msg ("car", 0, x, "pair");
+  return SCM_CAR (x);
+}
+
+SCM
+scm_cdr (SCM x)
+{
+  if (SCM_UNLIKELY (!scm_is_pair (x)))
+    scm_wrong_type_arg_msg ("cdr", 0, x, "pair");
+  return SCM_CDR (x);
+}
 
 SCM 
 scm_cons2 (SCM w, SCM x, SCM y)

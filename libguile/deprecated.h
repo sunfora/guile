@@ -120,6 +120,8 @@ SCM_DEPRECATED SCM scm_regexp_exec (SCM rx, SCM str, SCM start, SCM flags);
 #define SCM_RGXP(X)	(scm_is_true (scm_regexp_p (x)))
 #define SCM_VALIDATE_RGXP(pos, a) SCM_MAKE_VALIDATE_MSG (pos, a, RGXP, "regexp")
 
+#define SCM_VALIDATE_PAIR(cell, expr) SCM_VALIDATE_PAIR__Gone__Inline_second_argument_at_use
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);
