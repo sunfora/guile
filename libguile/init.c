@@ -87,7 +87,7 @@
 #include "intrinsics.h"
 #include "ioext.h"
 #include "jit.h"
-#include "keywords.h"
+#include "keywords-internal.h"
 #include "list.h"
 #include "load.h"
 #include "loader.h"

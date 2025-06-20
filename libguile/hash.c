@@ -32,7 +32,7 @@
 #include "chars.h"
 #include "foreign.h"
 #include "gsubr.h"
-#include "keywords.h"
+#include "keywords-internal.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "ports.h"

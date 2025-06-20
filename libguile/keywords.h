@@ -1,7 +1,7 @@
 #ifndef SCM_KEYWORDS_H
 #define SCM_KEYWORDS_H
 
-/* Copyright 1995-1996,1999-2001,2006,2008,2015,2018-2019
+/* Copyright 1995-1996,1999-2001,2006,2008,2015,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -24,6 +24,7 @@
 
 #include <libguile/error.h>
 #include <libguile/snarf.h>
+#include <libguile/scm.h>
 
 
 
@@ -31,14 +32,16 @@ SCM_API SCM scm_keyword_p (SCM obj);
 SCM_API SCM scm_symbol_to_keyword (SCM symbol);
 SCM_API SCM scm_keyword_to_symbol (SCM keyword);
 
-SCM_API int scm_is_keyword (SCM val);
+static inline int
+scm_is_keyword (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_keyword);
+}
+
 SCM_API SCM scm_from_locale_keyword (const char *name);
 SCM_API SCM scm_from_locale_keywordn (const char *name, size_t len);
 SCM_API SCM scm_from_latin1_keyword (const char *name);
 SCM_API SCM scm_from_utf8_keyword (const char *name);
-
-#define SCM_VALIDATE_KEYWORD(pos, v) \
-  SCM_MAKE_VALIDATE_MSG (pos, v, KEYWORDP, "keyword")
 
 #define SCM_KEYWORD(c_name, scheme_name) \
 SCM_SNARF_HERE(static SCM c_name) \
@@ -59,9 +62,5 @@ typedef enum scm_keyword_arguments_flags scm_t_keyword_arguments_flags;
 SCM_API void
 scm_c_bind_keyword_arguments (const char *subr, SCM rest,
                               scm_t_keyword_arguments_flags flags, ...);
-
-#define SCM_I_KEYWORD_HASH(x) scm_i_symbol_hash (SCM_CELL_OBJECT_1 (x))
-
-SCM_INTERNAL void scm_init_keywords (void);
 
 #endif  /* SCM_KEYWORDS_H */

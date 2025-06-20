@@ -35,15 +35,13 @@
 #include "ports.h"
 #include "strings.h"
 #include "symbols.h"
+#include "threads.h"
 
-#include "keywords.h"
+#include "keywords-internal.h"
 
 
 
 static SCM keyword_obarray;
-
-#define SCM_KEYWORDP(x) (SCM_HAS_TYP7 (x, scm_tc7_keyword))
-#define SCM_KEYWORD_SYMBOL(x) (SCM_CELL_OBJECT_1 (x))
 
 SCM_DEFINE (scm_keyword_p, "keyword?", 1, 0, 0, 
             (SCM obj),
@@ -51,7 +49,7 @@ SCM_DEFINE (scm_keyword_p, "keyword?", 1, 0, 0,
 	    "@code{#f}.")
 #define FUNC_NAME s_scm_keyword_p
 {
-  return scm_from_bool (SCM_KEYWORDP (obj));
+  return scm_from_bool (scm_is_keyword (obj));
 }
 #undef FUNC_NAME
 
@@ -66,12 +64,16 @@ SCM_DEFINE (scm_symbol_to_keyword, "symbol->keyword", 1, 0, 0,
 
   scm_dynwind_begin (0);
   scm_i_dynwind_pthread_mutex_lock (&scm_i_misc_mutex);
-  /* Note: `scm_cell' and `scm_hashq_set_x' can raise an out-of-memory
+  /* Note: allocating and `scm_hashq_set_x' can raise an out-of-memory
      error.  */
   keyword = scm_hashq_ref (keyword_obarray, symbol, SCM_BOOL_F);
   if (scm_is_false (keyword))
     {
-      keyword = scm_cell (scm_tc7_keyword, SCM_UNPACK (symbol));
+      struct scm_keyword *kw = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                    sizeof (*kw));
+      kw->tag = scm_tc7_keyword;
+      kw->symbol = symbol;
+      keyword = scm_from_keyword (kw);
       scm_hashq_set_x (keyword_obarray, symbol, keyword);
     }
   scm_dynwind_end ();
@@ -85,15 +87,9 @@ SCM_DEFINE (scm_keyword_to_symbol, "keyword->symbol", 1, 0, 0,
 #define FUNC_NAME s_scm_keyword_to_symbol
 {
   SCM_VALIDATE_KEYWORD (1, keyword);
-  return SCM_KEYWORD_SYMBOL (keyword);
+  return scm_to_keyword (keyword)->symbol;
 }
 #undef FUNC_NAME
-
-int
-scm_is_keyword (SCM val)
-{
-  return SCM_KEYWORDP (val);
-}
 
 SCM
 scm_from_locale_keyword (const char *name)

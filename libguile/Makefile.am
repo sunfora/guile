@@ -521,6 +521,7 @@ noinst_HEADERS = custom-ports.h					\
                  gc-inline.h					\
                  gc-internal.h					\
                  gsubr-internal.h				\
+                 keywords-internal.h				\
                  posix-w32.h					\
 		 private-options.h 				\
 		 programs.h					\
