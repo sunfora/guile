@@ -117,11 +117,26 @@ scm_pair_set_cdr_x (struct scm_pair *pair, SCM cdr)
   pair->cdr = cdr;
 }
 
+static inline SCM*
+scm_pair_car_loc (struct scm_pair *pair)
+{
+  return &pair->car;
+}
+
+static inline SCM*
+scm_pair_cdr_loc (struct scm_pair *pair)
+{
+  return &pair->cdr;
+}
+
 #define SCM_CAR(x) (scm_pair_car (scm_to_pair (x)))
 #define SCM_CDR(x) (scm_pair_cdr (scm_to_pair (x)))
 
 #define SCM_SETCAR(x, v) (scm_pair_set_car_x (scm_to_pair (x), v))
 #define SCM_SETCDR(x, v) (scm_pair_set_cdr_x (scm_to_pair (x), v))
+
+#define SCM_CARLOC(x) (scm_pair_car_loc (scm_to_pair (x)))
+#define SCM_CDRLOC(x) (scm_pair_cdr_loc (scm_to_pair (x)))
 
 #define SCM_CAAR(OBJ)		SCM_CAR (SCM_CAR (OBJ))
 #define SCM_CDAR(OBJ)		SCM_CDR (SCM_CAR (OBJ))

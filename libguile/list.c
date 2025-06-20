@@ -1,4 +1,4 @@
-/* Copyright 1995-1997,2000-2001,2003-2004,2008-2011,2014,2018
+/* Copyright 1995-1997,2000-2001,2003-2004,2008-2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -40,36 +40,22 @@
 
 /* creating lists */
 
-#define SCM_I_CONS(cell, x, y)                          \
-  do {                                                  \
-    cell = scm_cell (SCM_UNPACK (x), SCM_UNPACK (y));   \
-  } while (0)
-
 SCM
 scm_list_1 (SCM e1)
 {
-  SCM c1;
-  SCM_I_CONS (c1, e1, SCM_EOL);
-  return c1;
+  return scm_cons (e1, SCM_EOL);
 }
 
 SCM
 scm_list_2 (SCM e1, SCM e2)
 {
-  SCM c1, c2;
-  SCM_I_CONS (c2, e2, SCM_EOL);
-  SCM_I_CONS (c1, e1, c2);
-  return c1;
+  return scm_cons (e1, scm_cons (e2, SCM_EOL));
 }
 
 SCM
 scm_list_3 (SCM e1, SCM e2, SCM e3)
 {
-  SCM c1, c2, c3;
-  SCM_I_CONS (c3, e3, SCM_EOL);
-  SCM_I_CONS (c2, e2, c3);
-  SCM_I_CONS (c1, e1, c2);
-  return c1;
+  return scm_cons (e1, scm_cons (e2, scm_cons (e3, SCM_EOL)));
 }
 
 SCM
