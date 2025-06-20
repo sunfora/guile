@@ -820,7 +820,7 @@ make_cif (SCM return_type, SCM arg_types, const char *caller)
   cif_len = (ROUND_UP (cif_len, alignof_type (ffi_type))
 	     + (nargs + n_struct_elts + 1)*sizeof(ffi_type));
 
-  mem = scm_gc_malloc_pointerless (cif_len, "foreign");
+  mem = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, cif_len);
   /* ensure all the memory is initialized, even the holes */
   memset (mem, 0, cif_len);
   cif = (ffi_cif *) mem;
@@ -952,8 +952,8 @@ cif_to_procedure (SCM cif, SCM func_ptr, int with_errno)
   c_cif = (ffi_cif *) SCM_POINTER_VALUE (cif);
 
   struct scm_program *ret =
-    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
-                   "foreign procedure");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_program) + nfree * sizeof(SCM));
   ret->tag_flags_and_free_variable_count = tag;
   ret->code = get_foreign_stub_code (c_cif->nargs, with_errno);
   ret->free_variables[0] = cif;
@@ -1136,7 +1136,7 @@ pack (const ffi_type * type, const void *loc, int return_value_p)
 
     case FFI_TYPE_STRUCT:
       {
-	void *mem = scm_gc_malloc_pointerless (type->size, "foreign");
+	void *mem = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, type->size);
 	memcpy (mem, loc, type->size);
 	return scm_from_pointer (mem, NULL);
       }

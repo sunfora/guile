@@ -27,6 +27,7 @@
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
+#include "threads.h"
 
 #include "values.h"
 
@@ -101,7 +102,8 @@ SCM_DEFINE (scm_values, "values", 0, 0, 1,
                SCM_EOL, SCM_EOL);
 
   struct scm_values *values =
-    scm_gc_malloc (sizeof (struct scm_values) + n * sizeof (SCM), "values");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_values) + n * sizeof (SCM));
   values->tag_and_count = scm_tc7_values | (n << 8);
   for (i = 0; i < n; i++, args = SCM_CDR (args))
     values->values[i] = SCM_CAR (args);
@@ -123,7 +125,8 @@ scm_c_values (SCM *base, size_t nvalues)
                SCM_EOL, SCM_EOL);
 
   struct scm_values *values =
-    scm_gc_malloc (sizeof (struct scm_values) + nvalues * sizeof (SCM), "values");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_values) + nvalues * sizeof (SCM));
 
   values->tag_and_count = scm_tc7_values | (nvalues << 8);
 
@@ -137,7 +140,8 @@ SCM
 scm_values_2 (SCM a, SCM b)
 {
   struct scm_values *values =
-    scm_gc_malloc (sizeof (struct scm_values) + 2 * sizeof (SCM), "values");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_values) + 2 * sizeof (SCM));
 
   values->tag_and_count = scm_tc7_values | (2 << 8);
   values->values[0] = a;
@@ -150,7 +154,8 @@ SCM
 scm_values_3 (SCM a, SCM b, SCM c)
 {
   struct scm_values *values =
-    scm_gc_malloc (sizeof (struct scm_values) + 3 * sizeof (SCM), "values");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_values) + 3 * sizeof (SCM));
 
   values->tag_and_count = scm_tc7_values | (3 << 8);
   values->values[0] = a;

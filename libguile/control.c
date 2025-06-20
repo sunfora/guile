@@ -98,8 +98,8 @@ scm_i_make_composable_continuation (SCM vmcont)
   scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
 
   struct scm_program *ret =
-    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
-                   "foreign procedure");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_program) + nfree * sizeof(SCM));
   ret->tag_flags_and_free_variable_count = tag;
   ret->code = compose_continuation_code.code;
   ret->free_variables[0] = vmcont;

@@ -454,8 +454,8 @@ scm_i_fdes_to_port (int fdes, long mode_bits, SCM name, unsigned options)
         }
     }
 
-  fp = (scm_t_fport *) scm_gc_malloc_pointerless (sizeof (scm_t_fport),
-                                                  "file port");
+  fp = (scm_t_fport *) scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                                 sizeof (scm_t_fport));
   fp->fdes = fdes;
   fp->options = options;
   fp->revealed = 0;

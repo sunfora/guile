@@ -39,6 +39,7 @@
 #include "procs.h"
 #include "strings.h"
 #include "symbols.h"
+#include "threads.h"
 #include "values.h"
 #include "version.h"
 
@@ -164,8 +165,8 @@ static struct scm_bytevector *empty_charset_ranges;
 static struct scm_charset *
 make_charset (struct scm_bytevector *ranges)
 {
-  struct scm_charset *p = scm_gc_malloc (sizeof (struct scm_charset),
-                                         "charset");
+  struct scm_charset *p = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                               sizeof (struct scm_charset));
   p->tag_and_flags = scm_tc16_charset;
   p->ranges = ranges;
   return p;

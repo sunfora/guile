@@ -249,7 +249,7 @@ scm_make_port_type (char *name,
 {
   scm_t_port_type *desc;
 
-  desc = scm_gc_malloc_pointerless (sizeof (*desc), "port-type");
+  desc = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (*desc));
   memset (desc, 0, sizeof (*desc));
 
   desc->name = name;

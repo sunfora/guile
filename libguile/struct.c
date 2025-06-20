@@ -141,8 +141,8 @@ set_vtable_access_fields (SCM vtable)
     {
       size_t bitmask_size = (nfields + 31U) / 32U;
       unboxed_fields =
-        scm_gc_malloc_pointerless (bitmask_size * sizeof (*unboxed_fields),
-                                   "unboxed fields");
+        scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                  bitmask_size * sizeof (*unboxed_fields));
       memset (unboxed_fields, 0, bitmask_size * sizeof (*unboxed_fields));
       for (size_t field = 0; field < nfields; field++)
         if (c_layout[field*2] == 'u')

@@ -91,8 +91,8 @@ make_continuation_trampoline (struct scm_continuation *cont)
   scm_t_bits tag = scm_tc7_program | (nfree << 16) | flags;
 
   struct scm_program *ret =
-    scm_gc_malloc (sizeof (struct scm_program) + nfree * sizeof(SCM),
-                   "foreign procedure");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_program) + nfree * sizeof(SCM));
   ret->tag_flags_and_free_variable_count = tag;
   ret->code = goto_continuation_code.code;
   ret->free_variables[0] = scm_from_continuation (cont);
@@ -173,8 +173,8 @@ capture_auxiliary_stack (scm_thread *thread, struct scm_continuation *continuati
   continuation->auxiliary_stack_size =
     top - (char *) thread->auxiliary_stack_base;
   continuation->auxiliary_stack =
-    scm_gc_malloc (continuation->auxiliary_stack_size,
-                   "continuation auxiliary stack");
+    scm_allocate_sloppy (SCM_I_CURRENT_THREAD,
+                         continuation->auxiliary_stack_size);
   memcpy (continuation->auxiliary_stack, thread->auxiliary_stack_base,
           continuation->auxiliary_stack_size);
 
@@ -199,9 +199,9 @@ scm_i_make_continuation (scm_thread *thread, struct scm_vm_cont *vm_cont)
   SCM_FLUSH_REGISTER_WINDOWS;
   long stack_size = scm_stack_size (thread->continuation_base);
   struct scm_continuation *continuation =
-    scm_gc_malloc (sizeof (struct scm_continuation)
-                   + stack_size * sizeof (SCM_STACKITEM),
-                   "continuation");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_continuation)
+                         + stack_size * sizeof (SCM_STACKITEM));
   continuation->tag = scm_tc16_continuation;
   memcpy (continuation->jmpbuf, thread->vm.registers, sizeof (jmp_buf));
   pin_conservative_roots (thread, continuation->jmpbuf, sizeof (jmp_buf));

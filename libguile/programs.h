@@ -21,6 +21,7 @@
 #define _SCM_PROGRAMS_H_
 
 #include <libguile/gc.h>
+#include <libguile/threads.h>
 
 /*
  * Programs
@@ -122,11 +123,14 @@ scm_program_free_variable_set_x (struct scm_program *program, size_t idx, SCM v)
   program->free_variables[idx] = v;
 }
 
+#include "threads.h"
+
 static inline SCM
 scm_i_make_program (const uint32_t *code)
 {
   struct scm_program *ret =
-    scm_gc_malloc_pointerless (sizeof (struct scm_program), "program");
+    scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                              sizeof (struct scm_program));
   ret->tag_flags_and_free_variable_count = scm_tc7_program;
   ret->code = code;
   return scm_from_program (ret);

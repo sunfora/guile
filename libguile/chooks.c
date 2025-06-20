@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998-2001,2003,2006,2008-2009,2011,2018
+/* Copyright 1995-1996,1998-2001,2003,2006,2008-2009,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -28,15 +28,13 @@
 #include "gc.h"
 
 #include "chooks.h"
+#include "threads.h"
 
 
 
 /* C level hooks
  *
  */
-
-/* Hint for `scm_gc_malloc ()' and friends.  */
-static const char hook_entry_gc_hint[] = "hook entry";
 
 void
 scm_c_hook_init (scm_t_c_hook *hook, void *hook_data, scm_t_c_hook_type type)
@@ -55,7 +53,8 @@ scm_c_hook_add (scm_t_c_hook *hook,
   scm_t_c_hook_entry *entry;
   scm_t_c_hook_entry **loc = &hook->first;
 
-  entry = scm_gc_malloc (sizeof (scm_t_c_hook_entry), hook_entry_gc_hint);
+  entry = scm_allocate_sloppy (SCM_I_CURRENT_THREAD,
+                               sizeof (scm_t_c_hook_entry));
   if (appendp)
     while (*loc)
       loc = &(*loc)->next;

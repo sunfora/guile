@@ -46,8 +46,8 @@
 SCM
 scm_c_make_frame (enum scm_vm_frame_kind kind, const struct scm_frame *frame)
 {
-  struct scm_vm_frame *p = scm_gc_malloc (sizeof (struct scm_vm_frame),
-                                          "vmframe");
+  struct scm_vm_frame *p = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                sizeof (struct scm_vm_frame));
   p->tag_and_flags = scm_tc7_frame | (kind << 8);
   p->frame.stack_holder = frame->stack_holder;
   p->frame.fp_offset = frame->fp_offset;

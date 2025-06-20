@@ -507,7 +507,7 @@ make_hash_table (unsigned long k, const char *func_name)
 
   vector = scm_c_make_vector (n, SCM_EOL);
 
-  t = scm_gc_malloc_pointerless (sizeof (*t), s_hashtable);
+  t = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (*t));
   t->min_size_index = t->size_index = i;
   t->n_items = 0;
   t->lower = 0;

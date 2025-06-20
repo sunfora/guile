@@ -33,6 +33,7 @@
 #include "boolean.h"
 #include "numbers.h"
 #include "strings.h"
+#include "threads.h"
 
 #include "integers.h"
 
@@ -138,7 +139,7 @@ allocate_bignum (size_t nlimbs)
   ASSERT (nlimbs <= NLIMBS_MAX);
 
   size_t size = sizeof (struct scm_bignum) + nlimbs * sizeof(mp_limb_t);
-  struct scm_bignum *z = scm_gc_malloc_pointerless (size, "bignum");
+  struct scm_bignum *z = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, size);
 
   z->tag = scm_tc16_big;
   z->size = nlimbs;

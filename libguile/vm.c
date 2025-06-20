@@ -171,8 +171,8 @@ capture_stack (scm_thread *thread,
 
   stack_size = stack_top - sp;
 
-  p = scm_gc_malloc (sizeof (*p) + stack_size * sizeof (p->stack_slice[0]),
-                     "capture_vm_cont");
+  p = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                           sizeof (*p) + stack_size * sizeof (p->stack_slice[0]));
   p->tag_and_flags = scm_tc7_vm_cont | flags;
   p->dynstack = dynstack;
   p->vra = vra;
@@ -480,12 +480,13 @@ define_vm_builtins (void)
     SCM_PACK_OP_24 (return_from_interrupt, 0)
   };
 
+  struct scm_thread *thr = SCM_I_CURRENT_THREAD;
 #define DEFINE_BUILTIN(builtin, BUILTIN, req, opt, rest)                \
   {                                                                     \
     size_t sz = sizeof (builtin##_code);                                \
     vm_builtin_##builtin##_code = instrumented_code (builtin##_code, sz); \
     struct scm_program *p =                                             \
-      scm_gc_malloc_pointerless (sizeof (struct scm_program), "builtin"); \
+      scm_allocate_pointerless (thr, sizeof (struct scm_program));      \
     scm_t_bits tag = scm_tc7_program | SCM_F_PROGRAM_IS_PRIMITIVE;      \
     p->tag_flags_and_free_variable_count = tag;                         \
     p->code = vm_builtin_##builtin##_code;                              \

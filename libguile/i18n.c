@@ -339,7 +339,8 @@ SCM_DEFINE (scm_make_locale, "make-locale", 2, 1, 0,
       scm_locale_error (FUNC_NAME, errno);
     }
 
-  struct scm_locale *locale = scm_gc_malloc (sizeof (*locale), "locale");
+  struct scm_locale *locale = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                   sizeof (*locale));
   locale->tag = scm_tc16_locale;
   locale->locale = c_locale;
   scm_i_add_locale_finalizer (SCM_I_CURRENT_THREAD, scm_from_locale (locale));
@@ -1479,7 +1480,8 @@ scm_init_i18n ()
   /* XXX: We don't define it as `LC_GLOBAL_LOCALE' because of bugs as of
      glibc <= 2.11 not (yet) worked around by Gnulib.  See
      http://sourceware.org/bugzilla/show_bug.cgi?id=11009 for details.  */
-  struct scm_locale *locale = scm_gc_malloc (sizeof (*locale), "locale");
+  struct scm_locale *locale = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                   sizeof (*locale));
   locale->tag = scm_tc16_locale;
   locale->locale = NULL;
   SCM_VARIABLE_SET (scm_global_locale, scm_from_locale (locale));

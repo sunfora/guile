@@ -32,6 +32,7 @@
 #include "procs.h"
 #include "random.h"
 #include "symbols.h"
+#include "threads.h"
 #include "variable.h"
 
 #include "macros.h"
@@ -92,8 +93,8 @@ SCM
 scm_i_make_primitive_syntax_transformer (const char *name,
                                          scm_t_macro_primitive fn)
 {
-  struct scm_syntax_transformer *tx = scm_gc_malloc (sizeof (*tx),
-                                                     "syntax transformer");
+  struct scm_syntax_transformer *tx =
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*tx));
   tx->tag = scm_tc16_syntax_transformer;
   tx->primitive = fn;
   tx->name = scm_from_utf8_symbol (name);
@@ -122,8 +123,8 @@ SCM_DEFINE (scm_make_syntax_transformer, "make-syntax-transformer", 3, 0, 0,
 
   SCM_VALIDATE_SYMBOL (2, type);
 
-  struct scm_syntax_transformer *tx = scm_gc_malloc (sizeof (*tx),
-                                                     "syntax transformer");
+  struct scm_syntax_transformer *tx = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                           sizeof (*tx));
   tx->tag = scm_tc16_syntax_transformer;
   tx->primitive = NULL;
   tx->name = name;

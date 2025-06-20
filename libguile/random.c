@@ -50,6 +50,7 @@
 #include "stime.h"
 #include "strings.h"
 #include "symbols.h"
+#include "threads.h"
 #include "variable.h"
 #include "vectors.h"
 
@@ -136,8 +137,8 @@ scm_i_copy_rstate (scm_t_rstate *state)
 {
   scm_t_rstate *new_state;
 
-  new_state = scm_gc_malloc_pointerless (state->rng->rstate_size,
-					 "random-state");
+  new_state = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                        state->rng->rstate_size);
   return memcpy (new_state, state, state->rng->rstate_size);
 }
 
@@ -182,8 +183,8 @@ scm_c_make_rstate (const char *seed, int n)
 {
   scm_t_rstate *state;
 
-  state = scm_gc_malloc_pointerless (scm_the_rng.rstate_size,
-				     "random-state");
+  state = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                    scm_the_rng.rstate_size);
   state->tag = scm_tc16_random_state;
   state->rng = &scm_the_rng;
   state->normal_next = 0.0;
@@ -196,8 +197,8 @@ scm_c_rstate_from_datum (SCM datum)
 {
   scm_t_rstate *state;
 
-  state = scm_gc_malloc_pointerless (scm_the_rng.rstate_size,
-				     "random-state");
+  state = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                    scm_the_rng.rstate_size);
   state->tag = scm_tc16_random_state;
   state->rng = &scm_the_rng;
   state->normal_next = 0.0;

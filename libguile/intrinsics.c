@@ -463,13 +463,14 @@ error_wrong_number_of_values (uint32_t expected)
 static SCM
 allocate_words (scm_thread *thread, size_t n)
 {
-  return SCM_PACK_POINTER (scm_inline_gc_malloc_words (thread, n));
+  return SCM_PACK_POINTER (scm_inline_allocate_tagged (thread, n * sizeof(SCM)));
 }
 
 static SCM
 allocate_pointerless_words (scm_thread *thread, size_t n)
 {
-  return SCM_PACK_POINTER (scm_inline_gc_malloc_pointerless_words (thread, n));
+  return SCM_PACK_POINTER (scm_inline_allocate_pointerless (thread,
+                                                            n * sizeof (SCM)));
 }
 
 static SCM

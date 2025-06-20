@@ -486,9 +486,10 @@ SCM_DEFINE (scm_shared_array_increments, "shared-array-increments", 1, 0, 0,
 struct scm_array *
 scm_i_make_array (SCM v, size_t base, int ndim)
 {
-  struct scm_array *array = scm_gc_malloc (sizeof (struct scm_array)
-                                           + ndim * sizeof (scm_t_array_dim),
-                                           "array");
+  struct scm_array *array =
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (struct scm_array)
+                         + ndim * sizeof (scm_t_array_dim));
   /* FIXME: Shift ndim by something more reasonable instead.  */
   array->tag_and_ndims = scm_tc7_array | (ndim << 16);
   array->vector = v;

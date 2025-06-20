@@ -698,9 +698,9 @@ register_elf (char *data, size_t len, char *frame_maps)
 
         prev = mapped_elf_images;
         mapped_elf_images =
-          scm_gc_malloc_pointerless (sizeof (*mapped_elf_images)
-                                     * mapped_elf_images_allocated,
-                                     "mapped elf images");
+          scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                    sizeof (*mapped_elf_images)
+                                     * mapped_elf_images_allocated);
 
         for (n = 0; n < mapped_elf_images_count; n++)
           {

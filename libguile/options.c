@@ -28,6 +28,7 @@
 #include "pairs.h"
 #include "strings.h"
 #include "symbols.h"
+#include "threads.h"
 
 #include "options.h"
 
@@ -183,8 +184,8 @@ change_option_setting (SCM args, scm_t_option options[], const char *s,
   unsigned int i;
   scm_t_bits *new_vals;
 
-  new_vals = scm_gc_malloc (options_length (options) * sizeof (scm_t_bits),
-                            "new-options");
+  new_vals = scm_allocate_sloppy (SCM_I_CURRENT_THREAD,
+                                  options_length (options) * sizeof (scm_t_bits));
 
   for (i = 0; options[i].name; ++i)
     {

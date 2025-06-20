@@ -2236,7 +2236,8 @@ SCM_DEFINE (scm_opendir, "opendir", 1, 0, 0,
 	    "stream.")
 #define FUNC_NAME s_scm_opendir
 {
-  struct scm_directory *d = scm_gc_malloc (sizeof (*d), "directory stream");
+  struct scm_directory *d = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                 sizeof (*d));
   d->tag_and_flags = scm_tc16_directory | SCM_DIR_FLAG_OPEN;
   
   STRING_SYSCALL (dirname, c_dirname, d->ds = opendir (c_dirname));

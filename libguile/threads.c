@@ -1017,7 +1017,7 @@ SCM_DEFINE (scm_make_mutex_with_kind, "make-mutex", 0, 1, 0,
 	SCM_MISC_ERROR ("unsupported mutex kind: ~a", scm_list_1 (kind));
     }
 
-  m = scm_gc_malloc (sizeof (struct scm_mutex), "mutex");
+  m = scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (struct scm_mutex));
   m->tag_and_flags = scm_tc16_mutex | (mkind << 16);
   m->owner = SCM_BOOL_F;
   m->waiting = make_queue ();
@@ -1353,7 +1353,7 @@ SCM_DEFINE (scm_make_condition_variable, "make-condition-variable", 0, 0, 0,
 #define FUNC_NAME s_scm_make_condition_variable
 {
   struct scm_cond *c =
-    scm_gc_malloc (sizeof (struct scm_cond), "condition variable");
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (struct scm_cond));
   c->tag = scm_tc16_condition_variable;
   c->waiting = make_queue ();
   return scm_from_condvar (c);

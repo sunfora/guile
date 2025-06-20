@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998-2001,2004,2006,2008-2019,2022
+/* Copyright 1995-1996,1998-2001,2004,2006,2008-2019,2022,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -58,6 +58,7 @@
 #include "strings.h"
 #include "strports.h"
 #include "symbols.h"
+#include "threads.h"
 #include "throw.h"
 #include "variable.h"
 #include "version.h"
@@ -429,7 +430,8 @@ stringbuf_grow (struct stringbuf *buf)
   ptroff = buf->ptr - buf->buf;
 
   buf->buf_len *= 2;
-  buf->buf = scm_gc_malloc_pointerless (buf->buf_len, "search-path");
+  buf->buf = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                       buf->buf_len);
   memcpy (buf->buf, prev_buf, prev_len);
   buf->ptr = buf->buf + ptroff;
 }

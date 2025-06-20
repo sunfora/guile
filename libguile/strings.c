@@ -137,8 +137,9 @@ make_stringbuf (size_t len)
   if (INT_ADD_OVERFLOW (len, STRINGBUF_HEADER_BYTES + 32))
     scm_num_overflow ("make_stringbuf");
 
-  buf = SCM_PACK_POINTER (scm_gc_malloc_pointerless (STRINGBUF_HEADER_BYTES + len + 1,
-					    "string"));
+  buf = SCM_PACK_POINTER
+    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                               STRINGBUF_HEADER_BYTES + len + 1));
 
   SCM_SET_CELL_TYPE (buf, STRINGBUF_TAG);
   SCM_SET_CELL_WORD_1 (buf, (scm_t_bits) len);
@@ -171,8 +172,9 @@ make_wide_stringbuf (size_t len)
     scm_num_overflow ("make_wide_stringbuf");
 
   raw_len = (len + 1) * sizeof (scm_t_wchar);
-  buf = SCM_PACK_POINTER (scm_gc_malloc_pointerless (STRINGBUF_HEADER_BYTES + raw_len,
-                                                     "string"));
+  buf = SCM_PACK_POINTER
+    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                               STRINGBUF_HEADER_BYTES + raw_len));
 
   SCM_SET_CELL_TYPE (buf, STRINGBUF_TAG | STRINGBUF_F_WIDE);
   SCM_SET_CELL_WORD_1 (buf, (scm_t_bits) len);
@@ -1499,7 +1501,7 @@ decoding_error (const char *func_name, int errno_save,
   SCM bv;
   signed char *buf;
 
-  buf = scm_gc_malloc_pointerless (len, "bytevector");
+  buf = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, len);
   memcpy (buf, str, len);
   bv = scm_c_take_gc_bytevector (buf, len, SCM_BOOL_F);
 

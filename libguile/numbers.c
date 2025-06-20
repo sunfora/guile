@@ -71,6 +71,7 @@
 #include "ports.h"
 #include "simpos.h"
 #include "strings.h"
+#include "threads.h"
 #include "values.h"
 
 #include "numbers.h"
@@ -420,7 +421,8 @@ scm_i_from_double (double val)
 {
   SCM z;
 
-  z = SCM_PACK_POINTER (scm_gc_malloc_pointerless (sizeof (scm_t_double), "real"));
+  z = SCM_PACK_POINTER
+    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (scm_t_double)));
 
   SCM_SET_CELL_TYPE (z, scm_tc16_real);
   SCM_REAL_VALUE (z) = val;
@@ -6072,8 +6074,8 @@ scm_c_make_rectangular (double re, double im)
 {
   SCM z;
 
-  z = SCM_PACK_POINTER (scm_gc_malloc_pointerless (sizeof (scm_t_complex),
-					  "complex"));
+  z = SCM_PACK_POINTER
+    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (scm_t_complex)));
   SCM_SET_CELL_TYPE (z, scm_tc16_complex);
   SCM_COMPLEX_REAL (z) = re;
   SCM_COMPLEX_IMAG (z) = im;

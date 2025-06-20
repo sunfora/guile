@@ -384,7 +384,8 @@ scm_dynstack_capture (scm_t_dynstack *dynstack, scm_t_bits *item)
   assert (item <= dynstack->top);
 
   len = dynstack->top - item + SCM_DYNSTACK_HEADER_LEN;
-  ret = scm_gc_malloc (sizeof (*ret) + len * sizeof(scm_t_bits), "dynstack");
+  ret = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                             sizeof (*ret) + len * sizeof(scm_t_bits));
   ret->tag = scm_tc16_dynstack_slice;
   ret->base = ret->inline_storage;
   ret->limit = ret->base + len;

@@ -257,7 +257,8 @@ scm_c_make_ephemeron_table (size_t size)
 {
   size_t byte_size = sizeof (struct scm_ephemeron_table);
   byte_size += sizeof (struct gc_ephemeron*) * size;
-  struct scm_ephemeron_table *table = scm_gc_malloc (byte_size, NULL);
+  struct scm_ephemeron_table *table = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                           byte_size);
   table->tag = scm_tc7_ephemeron_table;
   table->size = size;
   return table;

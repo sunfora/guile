@@ -344,7 +344,7 @@ scm_make_subr_from_code (struct scm_thread *thread, const uint32_t *code,
                          scm_t_bits program_flags, size_t nfree)
 {
   size_t bytes = sizeof(struct scm_program) + nfree * sizeof (SCM);
-  struct scm_program *proc = scm_inline_gc_malloc (thread, bytes);
+  struct scm_program *proc = scm_allocate_tagged (thread, bytes);
   proc->tag_flags_and_free_variable_count =
     scm_tc7_program | program_flags | (nfree << 16);
   proc->code = code;

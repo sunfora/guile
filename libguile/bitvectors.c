@@ -37,6 +37,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "srfi-4.h"
+#include "threads.h"
 
 #include "bitvectors.h"
 
@@ -199,9 +200,9 @@ make_bitvector (size_t len, int fill)
   size_t word_len = bit_count_to_word_count (len);
   struct scm_bitvector *bv;
 
-  bv = scm_gc_malloc_pointerless (sizeof (struct scm_bitvector)
-                                  + sizeof (scm_t_bits) * word_len,
-                                  "bitvector");
+  bv = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
+                                 sizeof (struct scm_bitvector)
+                                  + sizeof (scm_t_bits) * word_len);
 
   bv->tag_and_flags = scm_tc7_bitvector;
   bv->length = len;
