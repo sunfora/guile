@@ -1,7 +1,7 @@
 #ifndef SCM_VARIABLE_H
 #define SCM_VARIABLE_H
 
-/* Copyright 1995-1996,2000-2001,2006,2008,2011,2018
+/* Copyright 1995-1996,2000-2001,2006,2008,2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -30,10 +30,42 @@
 
 /* Variables 
  */
-#define SCM_VARIABLEP(X)      (SCM_HAS_TYP7 (X, scm_tc7_variable))
-#define SCM_VARIABLE_REF(V)   SCM_CELL_OBJECT_1 (V)
-#define SCM_VARIABLE_SET(V, X) SCM_SET_CELL_OBJECT_1 (V, X)
-#define SCM_VARIABLE_LOC(V)   (SCM_CELL_OBJECT_LOC ((V), 1))
+struct scm_variable
+{
+  scm_t_bits tag;
+  SCM value;
+};
+
+static inline int
+scm_is_variable (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_variable);
+}
+
+static inline struct scm_variable *
+scm_to_variable (SCM x)
+{
+  if (!scm_is_variable (x))
+    abort ();
+  return (struct scm_variable *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_variable (struct scm_variable *var)
+{
+  return SCM_PACK_POINTER (var);
+}
+
+static inline SCM*
+scm_variable_loc (struct scm_variable *var)
+{
+  return &var->value;
+}
+
+#define SCM_VARIABLEP(x)      scm_is_variable (x)
+#define SCM_VARIABLE_REF(v)   (scm_to_variable (v)->value)
+#define SCM_VARIABLE_SET(v, x) (scm_to_variable (v)->value = (x))
+#define SCM_VARIABLE_LOC(v)   scm_variable_loc (scm_to_variable (v))
 
 #define SCM_VALIDATE_VARIABLE(pos, var) \
   SCM_MAKE_VALIDATE_MSG (pos, var, VARIABLEP, "variable")

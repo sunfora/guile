@@ -30,6 +30,7 @@
 #include "gsubr.h"
 #include "list.h"
 #include "ports.h"
+#include "threads.h"
 
 #include "variable.h"
 
@@ -51,7 +52,11 @@ scm_i_variable_print (SCM exp, SCM port, scm_print_state *pstate)
 static SCM
 make_variable (SCM init)
 {
-  return scm_cell (scm_tc7_variable, SCM_UNPACK (init));
+  struct scm_variable *var = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                  sizeof (*var));
+  var->tag = scm_tc7_variable;
+  var->value = init;
+  return scm_from_variable (var);
 }
 
 SCM_DEFINE (scm_make_variable, "make-variable", 1, 0, 0, 
