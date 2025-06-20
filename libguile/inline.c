@@ -26,7 +26,6 @@
 
 #include "array-handle.h"
 #include "chars.h"
-#include "gc.h"
 #include "pairs.h"
 #include "ports.h"
 #include "strings.h"
