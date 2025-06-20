@@ -182,7 +182,6 @@ SCM_API SCM scm_makfromstrs (int argc, char **argv);
 
 /* Snarfing support.  See snarf.h.  */
 
-#ifdef SCM_SUPPORT_STATIC_ALLOCATION
 #define SCM_IMMUTABLE_STRINGBUF(c_name, contents)	\
   static SCM_UNUSED SCM_ALIGNED(8) const		\
   struct						\
@@ -206,8 +205,6 @@ SCM_API SCM scm_makfromstrs (int argc, char **argv);
 							_stringbuf),	\
 			     (scm_t_bits) 0,				\
                              (scm_t_bits) (sizeof (contents) - 1))
-
-#endif /* SCM_SUPPORT_STATIC_ALLOCATION */
 
 
 

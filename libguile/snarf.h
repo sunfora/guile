@@ -1,7 +1,7 @@
 #ifndef SCM_SNARF_H
 #define SCM_SNARF_H
 
-/* Copyright 1995-2004,2006,2009-2011,2013-2014,2017-2019
+/* Copyright 1995-2004,2006,2009-2011,2013-2014,2017-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -27,11 +27,6 @@
 
 
 /* Macros for snarfing initialization actions from C source. */
-
-#ifdef SCM_ALIGNED
-/* We support static allocation of some `SCM' objects.  */
-# define SCM_SUPPORT_STATIC_ALLOCATION
-#endif
 
 /* C preprocessor token concatenation.  */
 #define scm_i_paste(x, y)      x ## y
@@ -86,8 +81,6 @@ DOCSTRING ^^ }
 
 /* Low-level snarfing for static memory allocation.  */
 
-#ifdef SCM_SUPPORT_STATIC_ALLOCATION
-
 #define SCM_IMMUTABLE_CELL(c_name, car, cdr)		\
   static SCM_ALIGNED (8) const SCM c_name ## _raw [2] =			\
     { SCM_PACK (car), SCM_PACK (cdr) };					\
@@ -97,7 +90,6 @@ DOCSTRING ^^ }
   static SCM_ALIGNED (8) const SCM c_name ## _raw [4] =			\
     { SCM_PACK (car), SCM_PACK (cbr), SCM_PACK (ccr), SCM_PACK (cdr) };	\
   static SCM_UNUSED const SCM c_name = SCM_PACK (& c_name ## _raw)
-#endif /* SCM_SUPPORT_STATIC_ALLOCATION */
 
 
 

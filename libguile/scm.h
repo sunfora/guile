@@ -793,15 +793,12 @@ enum scm_tc8_tags
 #define SCM_LIKELY(_expr)    SCM_EXPECT ((_expr), 1)
 #define SCM_UNLIKELY(_expr)  SCM_EXPECT ((_expr), 0)
 
-/* The SCM_ALIGNED macro, when defined, can be used to instruct the
-   compiler to honor the given alignment constraint.  Sun Studio
-   supports alignment since Sun Studio 12.  */
-#if defined __GNUC__ || (defined( __SUNPRO_C ) && (__SUNPRO_C - 0 >= 0x590))
+#if defined __GNUC__
 # define SCM_ALIGNED(x)  __attribute__ ((aligned (x)))
 #elif defined __INTEL_COMPILER
 # define SCM_ALIGNED(x)  __declspec (align (x))
 #else
-# undef SCM_ALIGNED
+# define SCM_ALIGNED(x) _Alignas(x)
 #endif
 
 /* Thread-local storage (TLS).  */

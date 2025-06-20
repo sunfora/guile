@@ -1,7 +1,7 @@
 #ifndef SCM_SYMBOLS_H
 #define SCM_SYMBOLS_H
 
-/* Copyright 1995-1998,2000-2001,2003-2004,2006,2008,2010-2011,2018,2022
+/* Copyright 1995-1998,2000-2001,2003-2004,2006,2008,2010-2011,2018,2022,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -45,8 +45,6 @@
 
 
 
-#ifdef SCM_SUPPORT_STATIC_ALLOCATION
-
 # define SCM_SYMBOL(c_name, scheme_name)				\
 SCM_SNARF_HERE(								\
   SCM_IMMUTABLE_STRING (scm_i_paste (c_name, _string), scheme_name);	\
@@ -62,18 +60,6 @@ SCM_SNARF_HERE(								\
 SCM_SNARF_INIT(								\
   c_name = scm_string_to_symbol (scm_i_paste (c_name, _string))		\
 )
-
-#else /* !SCM_SUPPORT_STATIC_ALLOCATION */
-
-# define SCM_SYMBOL(c_name, scheme_name)				\
-SCM_SNARF_HERE(static SCM c_name)					\
-SCM_SNARF_INIT(c_name = scm_from_utf8_symbol (scheme_name))
-
-# define SCM_GLOBAL_SYMBOL(c_name, scheme_name)				\
-SCM_SNARF_HERE(SCM c_name)						\
-SCM_SNARF_INIT(c_name = scm_from_utf8_symbol (scheme_name))
-
-#endif /* !SCM_SUPPORT_STATIC_ALLOCATION */
 
 
 
