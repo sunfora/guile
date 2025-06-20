@@ -506,7 +506,8 @@ uninstall-hook:
 ## compile, since they are #included.  So instead we list them here.
 ## Perhaps we can deal with them normally once the merge seems to be
 ## working.
-noinst_HEADERS = custom-ports.h					\
+noinst_HEADERS = atomic.h					\
+		 custom-ports.h					\
                  elf.h						\
                  ephemerons.h					\
                  integers.h					\
@@ -588,7 +589,6 @@ modinclude_HEADERS =				\
 	array-handle.h				\
 	arrays.h				\
 	async.h					\
-	atomic.h				\
 	backtrace.h				\
 	boolean.h				\
 	bitvectors.h				\

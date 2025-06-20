@@ -32,7 +32,6 @@ extern "C" {
 #include "libguile/array-handle.h"
 #include "libguile/arrays.h"
 #include "libguile/async.h"
-#include "libguile/atomic.h"
 #include "libguile/boolean.h"
 #include "libguile/bitvectors.h"
 #include "libguile/bytevectors.h"

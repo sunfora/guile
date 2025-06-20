@@ -1,4 +1,4 @@
-/* Copyright 2016,2018-2019
+/* Copyright 2016,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -29,6 +29,7 @@
 #include "extensions.h"
 #include "gsubr.h"
 #include "ports.h"
+#include "threads.h"
 #include "version.h"
 
 #include "atomic.h"
@@ -41,9 +42,11 @@ SCM_DEFINE (scm_make_atomic_box, "make-atomic-box", 1, 0, 0,
             "Return an atomic box initialized to value @var{init}.")
 #define FUNC_NAME s_scm_make_atomic_box
 {
-  SCM ret = scm_cell (scm_tc7_atomic_box, SCM_UNPACK (SCM_UNDEFINED));
-  scm_atomic_box_set_x (ret, init);
-  return ret;
+  struct scm_atomic_box *box = scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                                                    sizeof (*box));
+  box->tag = scm_tc7_atomic_box;
+  scm_atomic_set_scm (scm_atomic_box_loc (box), init);
+  return scm_from_atomic_box (box);
 }
 #undef FUNC_NAME
 
@@ -64,7 +67,7 @@ SCM_DEFINE (scm_atomic_box_ref, "atomic-box-ref", 1, 0, 0,
 #define FUNC_NAME s_scm_atomic_box_ref
 {
   SCM_VALIDATE_ATOMIC_BOX (1, box);
-  return scm_atomic_ref_scm (scm_atomic_box_loc (box));
+  return scm_atomic_ref_scm (scm_atomic_box_loc (scm_to_atomic_box (box)));
 }
 #undef FUNC_NAME
 
@@ -74,7 +77,7 @@ SCM_DEFINE (scm_atomic_box_set_x, "atomic-box-set!", 2, 0, 0,
 #define FUNC_NAME s_scm_atomic_box_set_x
 {
   SCM_VALIDATE_ATOMIC_BOX (1, box);
-  scm_atomic_set_scm (scm_atomic_box_loc (box), val);
+  scm_atomic_set_scm (scm_atomic_box_loc (scm_to_atomic_box (box)), val);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
@@ -87,7 +90,7 @@ SCM_DEFINE (scm_atomic_box_swap_x, "atomic-box-swap!", 2, 0, 0,
 #define FUNC_NAME s_scm_atomic_box_swap_x
 {
   SCM_VALIDATE_ATOMIC_BOX (1, box);
-  return scm_atomic_swap_scm (scm_atomic_box_loc (box), val);
+  return scm_atomic_swap_scm (scm_atomic_box_loc (scm_to_atomic_box (box)), val);
 }
 #undef FUNC_NAME
 
@@ -103,8 +106,8 @@ SCM_DEFINE (scm_atomic_box_compare_and_swap_x,
 #define FUNC_NAME s_scm_atomic_box_compare_and_swap_x
 {
   SCM_VALIDATE_ATOMIC_BOX (1, box);
-  return scm_atomic_compare_and_swap_scm (scm_atomic_box_loc (box),
-                                          expected, desired);
+  return scm_atomic_compare_and_swap_scm
+    (scm_atomic_box_loc (scm_to_atomic_box (box)), expected, desired);
 }
 #undef FUNC_NAME
 
