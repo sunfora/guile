@@ -845,18 +845,18 @@ SCM_DEFINE (scm_module_reverse_lookup, "module-reverse-lookup", 2, 0, 0,
   /* XXX - We do not use scm_hash_fold here to avoid searching the
      whole obarray.  We should have a scm_hash_find procedure. */
 
-  n = SCM_HASHTABLE_N_BUCKETS (obarray);
+  struct scm_t_hashtable *ht = scm_to_hashtable (obarray);
+  SCM buckets = ht->buckets;
+  n = SCM_SIMPLE_VECTOR_LENGTH (buckets);
   for (i = 0; i < n; ++i)
     {
-      SCM ls = SCM_HASHTABLE_BUCKET (obarray, i), handle;
-      while (!scm_is_null (ls))
+      for (SCM ls = SCM_SIMPLE_VECTOR_REF (buckets, i);
+           !scm_is_null (ls);
+           ls = SCM_CDR (ls))
 	{
-	  handle = SCM_CAR (ls);
-
+	  SCM handle = SCM_CAR (ls);
           if (scm_is_eq (SCM_CDR (handle), variable))
             return SCM_CAR (handle);
-
-	  ls = SCM_CDR (ls);
 	}
     }
 

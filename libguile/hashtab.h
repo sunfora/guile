@@ -26,26 +26,6 @@
 
 
 
-#define SCM_HASHTABLE_P(x) (SCM_HAS_TYP7 (x, scm_tc7_hashtable))
-#define SCM_VALIDATE_HASHTABLE(pos, arg) \
-  SCM_MAKE_VALIDATE_MSG (pos, arg, HASHTABLE_P, "hash-table")
-#define SCM_HASHTABLE_VECTOR(h)  SCM_CELL_OBJECT_1 (h)
-#define SCM_SET_HASHTABLE_VECTOR(x, v) SCM_SET_CELL_OBJECT_1 ((x), (v))
-#define SCM_HASHTABLE(x)	   ((scm_t_hashtable *) SCM_CELL_WORD_2 (x))
-#define SCM_HASHTABLE_N_ITEMS(x)   (SCM_HASHTABLE (x)->n_items)
-#define SCM_SET_HASHTABLE_N_ITEMS(x, n)   (SCM_HASHTABLE (x)->n_items = n)
-#define SCM_HASHTABLE_INCREMENT(x) (SCM_HASHTABLE_N_ITEMS(x)++)
-#define SCM_HASHTABLE_DECREMENT(x) (SCM_HASHTABLE_N_ITEMS(x)--)
-#define SCM_HASHTABLE_UPPER(x)     (SCM_HASHTABLE (x)->upper)
-#define SCM_HASHTABLE_LOWER(x)     (SCM_HASHTABLE (x)->lower)
-
-#define SCM_HASHTABLE_N_BUCKETS(h) \
- SCM_SIMPLE_VECTOR_LENGTH (SCM_HASHTABLE_VECTOR (h))
-#define SCM_HASHTABLE_BUCKET(h, i) \
-  SCM_SIMPLE_VECTOR_REF (SCM_HASHTABLE_VECTOR (h), i)
-#define SCM_SET_HASHTABLE_BUCKET(h, i, x) \
-  SCM_SIMPLE_VECTOR_SET (SCM_HASHTABLE_VECTOR (h), i, x)
-
 /* Function that computes a hash of OBJ modulo MAX.  */
 typedef unsigned long (*scm_t_hash_fn) (SCM obj, unsigned long max,
 					void *closure);
@@ -63,6 +43,8 @@ typedef SCM (*scm_t_hash_fold_fn) (void *closure, SCM key, SCM value,
 typedef SCM (*scm_t_hash_handle_fn) (void *closure, SCM handle);
 
 typedef struct scm_t_hashtable {
+  scm_t_bits tag;
+  SCM buckets;
   unsigned long n_items;	/* number of items in table */
   unsigned long lower;		/* when to shrink */
   unsigned long upper;		/* when to grow */
@@ -71,6 +53,30 @@ typedef struct scm_t_hashtable {
   scm_t_hash_fn hash_fn;  /* for rehashing after a GC. */
 } scm_t_hashtable;
 
+static inline int
+scm_is_hashtable (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_hashtable);
+}
+
+static inline struct scm_t_hashtable*
+scm_to_hashtable (SCM x)
+{
+  if (!scm_is_hashtable (x))
+    abort ();
+  return (struct scm_t_hashtable *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_hashtable (struct scm_t_hashtable *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
+#define SCM_HASHTABLE_P(x) scm_is_hashtable (x)
+#define SCM_VALIDATE_HASHTABLE(pos, arg) \
+  SCM_MAKE_VALIDATE_MSG (pos, arg, HASHTABLE_P, "hash-table")
+
 
 
 SCM_API SCM scm_vector_to_hash_table (SCM vector);
@@ -78,10 +84,6 @@ SCM_API SCM scm_c_make_hash_table (unsigned long k);
 SCM_API SCM scm_make_hash_table (SCM n);
 
 SCM_API SCM scm_hash_table_p (SCM h);
-
-SCM_INTERNAL void scm_i_rehash (SCM table, scm_t_hash_fn hash_fn,
-				void *closure, const char *func_name);
-
 
 SCM_API SCM scm_hash_fn_get_handle (SCM table, SCM obj,
 				    scm_t_hash_fn hash_fn,
