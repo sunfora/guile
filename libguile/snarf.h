@@ -79,20 +79,6 @@ DOCSTRING ^^ }
 #endif
 
 
-/* Low-level snarfing for static memory allocation.  */
-
-#define SCM_IMMUTABLE_CELL(c_name, car, cdr)		\
-  static SCM_ALIGNED (8) const SCM c_name ## _raw [2] =			\
-    { SCM_PACK (car), SCM_PACK (cdr) };					\
-  static SCM_UNUSED const SCM c_name = SCM_PACK (& c_name ## _raw)
-
-#define SCM_IMMUTABLE_DOUBLE_CELL(c_name, car, cbr, ccr, cdr)		\
-  static SCM_ALIGNED (8) const SCM c_name ## _raw [4] =			\
-    { SCM_PACK (car), SCM_PACK (cbr), SCM_PACK (ccr), SCM_PACK (cdr) };	\
-  static SCM_UNUSED const SCM c_name = SCM_PACK (& c_name ## _raw)
-
-
-
 /* Documentation.  */
 
 #ifdef SCM_MAGIC_SNARF_DOCS
