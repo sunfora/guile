@@ -1202,15 +1202,14 @@ SCM_DEFINE (scm_string_eq, "string=", 2, 4, 0,
 
       if (len1 != len2)
 	return SCM_BOOL_F;
+      else if (scm_i_is_narrow_string (s1))
+        return scm_from_bool (memcmp (scm_i_string_chars (s1),
+                                      scm_i_string_chars (s2),
+                                      len1) == 0);
       else
-	{
-	  if (!scm_i_is_narrow_string (s1))
-	    len1 *= 4;
-
-	  return scm_from_bool (memcmp (scm_i_string_data (s1),
-					scm_i_string_data (s2),
-					len1) == 0);
-	}
+        return scm_from_bool (memcmp (scm_i_string_wide_chars (s1),
+                                      scm_i_string_wide_chars (s2),
+                                      len1 * 4) == 0);
     }
 
   return compare_strings (FUNC_NAME, 0, 

@@ -79,13 +79,6 @@
 
 
 
-/* Character printers.  */
-
-static void write_string (const void *, int, size_t, SCM);
-static void write_character (scm_t_wchar, SCM);
-
-
-
 /* {Names of immediate symbols}
  * 
  * This table must agree with the declarations in scm.h: {Immediate Symbols}.
@@ -487,6 +480,98 @@ print_r7rs_extended_symbol (SCM sym, SCM port)
   scm_putc ('|', port);
 }
 
+static void
+write_char_in_string (scm_t_wchar ch, SCM port)
+{
+  /* Write CH to PORT, escaping it if it's non-graphic or not
+     representable in PORT's encoding.  If CH needs to be escaped,
+     it is escaped using the in-string escape syntax.  */
+  if (ch == '"')
+    scm_c_put_latin1_chars (port, (const uint8_t *) "\\\"", 2);
+  else if (ch == '\\')
+    scm_c_put_latin1_chars (port, (const uint8_t *) "\\\\", 2);
+  else if (ch == '\n' && SCM_PRINT_ESCAPE_NEWLINES_P)
+    scm_c_put_latin1_chars (port, (const uint8_t *) "\\n", 2);
+  else if (ch == ' ' || ch == '\n'
+           || (uc_is_general_category_withtable (ch,
+                                                 UC_CATEGORY_MASK_L |
+                                                 UC_CATEGORY_MASK_M |
+                                                 UC_CATEGORY_MASK_N |
+                                                 UC_CATEGORY_MASK_P |
+                                                 UC_CATEGORY_MASK_S)
+               && scm_c_can_put_char (port, ch)))
+    scm_c_put_char (port, ch);
+  else
+    scm_c_put_escaped_char (port, ch);
+}
+
+static void
+write_narrow_string (const char *str, size_t len, SCM port)
+{
+  scm_c_put_char (port, (uint8_t) '"');
+
+  for (size_t i = 0; i < len; ++i)
+    write_char_in_string ((unsigned char) str[i], port);
+
+  scm_c_put_char (port, (uint8_t) '"');
+}
+
+static void
+write_wide_string (const scm_t_wchar *str, size_t len, SCM port)
+{
+  scm_c_put_char (port, (uint8_t) '"');
+
+  for (size_t i = 0; i < len; ++i)
+    write_char_in_string (str[i], port);
+
+  scm_c_put_char (port, (uint8_t) '"');
+}
+
+/* Write CH to PORT, escaping it if it's non-graphic or not
+   representable in PORT's encoding.  The character escape syntax is
+   used.  */
+static void
+write_character (scm_t_wchar ch, SCM port)
+{
+  scm_puts ("#\\", port);
+
+  /* Pretty-print a combining characters over dotted circles, if
+     possible, to make them more visible.  */
+  if (uc_combining_class (ch) != UC_CCC_NR
+      && scm_c_can_put_char (port, SCM_CODEPOINT_DOTTED_CIRCLE)
+      && scm_c_can_put_char (port, ch))
+    {
+      scm_c_put_char (port, SCM_CODEPOINT_DOTTED_CIRCLE);
+      scm_c_put_char (port, ch);
+    }
+  else if (uc_is_general_category_withtable (ch,
+                                             UC_CATEGORY_MASK_L |
+                                             UC_CATEGORY_MASK_M |
+                                             UC_CATEGORY_MASK_N |
+                                             UC_CATEGORY_MASK_P |
+                                             UC_CATEGORY_MASK_S)
+           && scm_c_can_put_char (port, ch))
+    /* CH is graphic and encodeable; display it.  */
+    scm_c_put_char (port, ch);
+  else
+    /* CH isn't graphic or cannot be represented in PORT's encoding.  */
+    {
+      /* Represent CH using the character escape syntax.  */
+      const char *name;
+
+      name = scm_i_charname (SCM_MAKE_CHAR (ch));
+      if (name != NULL)
+        scm_puts (name, port);
+      else if (!SCM_R6RS_ESCAPES_P)
+        scm_intprint (ch, 8, port);
+      else
+        {
+          scm_puts ("x", port);
+          scm_intprint (ch, 16, port);
+        }
+    }
+}
+
 /* FIXME: allow R6RS hex escapes instead of #{...}# or |...|.  */
 static void
 print_symbol (SCM sym, SCM port)
@@ -629,9 +714,12 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	    size_t len = scm_i_string_length (exp);
 
 	    if (pstate->writingp)
-              write_string (scm_i_string_data (exp),
-                            scm_i_is_narrow_string (exp),
-                            len, port);
+              {
+                if (scm_i_is_narrow_string (exp))
+                  write_narrow_string (scm_i_string_chars (exp), len, port);
+                else
+                  write_wide_string (scm_i_string_wide_chars (exp), len, port);
+              }
 	    else
               scm_c_put_string (port, exp, 0, len);
 	  }
@@ -820,91 +908,6 @@ scm_prin1 (SCM exp, SCM port, int writingp)
   scm_iprin1 (exp, port, state);
 
   scm_dynwind_end ();
-}
-
-static void
-write_string (const void *str, int narrow_p, size_t len, SCM port)
-{
-  size_t i;
-
-  scm_c_put_char (port, (uint8_t) '"');
-
-  for (i = 0; i < len; ++i)
-    {
-      scm_t_wchar ch;
-      if (narrow_p)
-        ch = (scm_t_wchar) ((unsigned char *) (str))[i];
-      else
-        ch = ((scm_t_wchar *) (str))[i];
-
-      /* Write CH to PORT, escaping it if it's non-graphic or not
-         representable in PORT's encoding.  If CH needs to be escaped,
-         it is escaped using the in-string escape syntax.  */
-      if (ch == '"')
-        scm_c_put_latin1_chars (port, (const uint8_t *) "\\\"", 2);
-      else if (ch == '\\')
-        scm_c_put_latin1_chars (port, (const uint8_t *) "\\\\", 2);
-      else if (ch == '\n' && SCM_PRINT_ESCAPE_NEWLINES_P)
-        scm_c_put_latin1_chars (port, (const uint8_t *) "\\n", 2);
-      else if (ch == ' ' || ch == '\n'
-               || (uc_is_general_category_withtable (ch,
-                                                     UC_CATEGORY_MASK_L |
-                                                     UC_CATEGORY_MASK_M |
-                                                     UC_CATEGORY_MASK_N |
-                                                     UC_CATEGORY_MASK_P |
-                                                     UC_CATEGORY_MASK_S)
-                   && scm_c_can_put_char (port, ch)))
-        scm_c_put_char (port, ch);
-      else
-        scm_c_put_escaped_char (port, ch);
-    }
-
-  scm_c_put_char (port, (uint8_t) '"');
-}
-
-/* Write CH to PORT, escaping it if it's non-graphic or not
-   representable in PORT's encoding.  The character escape syntax is
-   used.  */
-static void
-write_character (scm_t_wchar ch, SCM port)
-{
-  scm_puts ("#\\", port);
-
-  /* Pretty-print a combining characters over dotted circles, if
-     possible, to make them more visible.  */
-  if (uc_combining_class (ch) != UC_CCC_NR
-      && scm_c_can_put_char (port, SCM_CODEPOINT_DOTTED_CIRCLE)
-      && scm_c_can_put_char (port, ch))
-    {
-      scm_c_put_char (port, SCM_CODEPOINT_DOTTED_CIRCLE);
-      scm_c_put_char (port, ch);
-    }
-  else if (uc_is_general_category_withtable (ch,
-                                             UC_CATEGORY_MASK_L |
-                                             UC_CATEGORY_MASK_M |
-                                             UC_CATEGORY_MASK_N |
-                                             UC_CATEGORY_MASK_P |
-                                             UC_CATEGORY_MASK_S)
-           && scm_c_can_put_char (port, ch))
-    /* CH is graphic and encodeable; display it.  */
-    scm_c_put_char (port, ch);
-  else
-    /* CH isn't graphic or cannot be represented in PORT's encoding.  */
-    {
-      /* Represent CH using the character escape syntax.  */
-      const char *name;
-
-      name = scm_i_charname (SCM_MAKE_CHAR (ch));
-      if (name != NULL)
-        scm_puts (name, port);
-      else if (!SCM_R6RS_ESCAPES_P)
-        scm_intprint (ch, 8, port);
-      else
-        {
-          scm_puts ("x", port);
-          scm_intprint (ch, 16, port);
-        }
-    }
 }
 
 

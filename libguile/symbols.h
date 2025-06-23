@@ -30,7 +30,33 @@
 
 
 
-#define scm_is_symbol(x)            (SCM_HAS_TYP7 (x, scm_tc7_symbol))
+struct scm_symbol
+{
+  scm_t_bits tag_and_flags;
+  struct scm_stringbuf *name;
+  scm_t_bits hash;
+};
+
+static inline int
+scm_is_symbol (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_symbol);
+}
+
+static inline struct scm_symbol*
+scm_to_symbol (SCM x)
+{
+  if (!scm_is_symbol (x))
+    abort ();
+  return (struct scm_symbol *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_symbol (struct scm_symbol *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
 #define scm_i_symbol_hash(x)        ((unsigned long) SCM_CELL_WORD_2 (x))
 #define scm_i_symbol_is_interned(x) \
   (!(SCM_CELL_WORD_0 (x) & SCM_I_F_SYMBOL_UNINTERNED))
