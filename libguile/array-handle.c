@@ -37,7 +37,7 @@
 #include "pairs.h"
 #include "strings-internal.h"
 #include "symbols.h"
-#include "vectors.h"
+#include "vectors-internal.h"
 
 #include "array-handle.h"
 
@@ -202,8 +202,8 @@ scm_array_get_handle (SCM array, scm_t_array_handle *h)
       initialize_vector_handle (h, scm_c_vector_length (array),
                                 SCM_ARRAY_ELEMENT_TYPE_SCM,
                                 scm_c_vector_ref, scm_c_vector_set_x,
-                                SCM_I_VECTOR_WELTS (array),
-                                SCM_I_IS_MUTABLE_VECTOR (array));
+                                scm_i_vector_slots (scm_to_vector (array)),
+                                scm_is_mutable_vector (array));
       break;
     case scm_tc7_bitvector:
       initialize_vector_handle (h, scm_c_bitvector_length (array),

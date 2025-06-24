@@ -138,7 +138,7 @@
 #include "uniform.h"
 #include "values.h"
 #include "variable.h"
-#include "vectors.h"
+#include "vectors-internal.h"
 #include "version.h"
 #include "vm.h"
 

@@ -1,7 +1,7 @@
 #ifndef SCM_VECTORS_H
 #define SCM_VECTORS_H
 
-/* Copyright 1995-1996,1998,2000-2002,2004-2006,2008-2009,2011,2014,2018
+/* Copyright 1995-1996,1998,2000-2002,2004-2006,2008-2009,2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -24,14 +24,15 @@
 
 #include "libguile/array-handle.h"
 #include <libguile/error.h>
-#include "libguile/gc.h"
 
 
 
+#define SCM_F_VECTOR_IMMUTABLE 0x80UL
+
 static inline int
-scm_is_vector (SCM obj)
+scm_is_vector (SCM x)
 {
-  return SCM_HAS_TYP7 (obj, scm_tc7_vector);
+  return SCM_HAS_TYP7 (x, scm_tc7_vector);
 }
 
 SCM_API SCM scm_vector_p (SCM x);
@@ -71,22 +72,5 @@ SCM_API SCM *scm_vector_writable_elements (SCM array,
     SCM_ASSERT (scm_is_vector (v) && len == scm_c_vector_length (v), v, pos, FUNC_NAME); \
   } while (0)
 
-
-/* Internals */
-
-/* Vectors residualized into compiled objects have scm_tc7_vector in the
-   low 7 bits, but also an additional bit set to indicate
-   immutability.  */
-#define SCM_F_VECTOR_IMMUTABLE 0x80UL
-#define SCM_I_IS_MUTABLE_VECTOR(x)                              \
-  (SCM_NIMP (x) &&                                              \
-   ((SCM_CELL_TYPE (x) & (0x7f | SCM_F_VECTOR_IMMUTABLE))       \
-    == scm_tc7_vector))
-#define SCM_I_VECTOR_ELTS(x)   ((const SCM *) SCM_I_VECTOR_WELTS (x))
-#define SCM_I_VECTOR_WELTS(x)  (SCM_CELL_OBJECT_LOC (x, 1))
-#define SCM_I_VECTOR_LENGTH(x) (((size_t) SCM_CELL_WORD_0 (x)) >> 8)
-
-SCM_INTERNAL SCM scm_i_vector_equal_p (SCM x, SCM y);
-SCM_INTERNAL void scm_init_vectors (void);
 
 #endif  /* SCM_VECTORS_H */

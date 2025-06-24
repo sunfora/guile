@@ -44,7 +44,7 @@
 #include "strorder.h"
 #include "struct.h"
 #include "syntax.h"
-#include "vectors.h"
+#include "vectors-internal.h"
 
 #include "eq.h"
 

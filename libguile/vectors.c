@@ -35,7 +35,8 @@
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
-#include "vectors.h"
+#include "threads.h"
+#include "vectors-internal.h"
 
 
 
@@ -43,7 +44,7 @@
 
 #define SCM_VALIDATE_MUTABLE_VECTOR(pos, v)                             \
   do {                                                                  \
-    SCM_ASSERT_TYPE (SCM_I_IS_MUTABLE_VECTOR (v), v, pos, FUNC_NAME,    \
+    SCM_ASSERT_TYPE (scm_is_mutable_vector (v), v, pos, FUNC_NAME,      \
                      "mutable vector");                                 \
   } while (0)
 
@@ -105,7 +106,7 @@ scm_c_vector_length (SCM v)
 {
   SCM_VALIDATE_VECTOR (1, v);
 
-  return SCM_I_VECTOR_LENGTH (v);
+  return scm_i_vector_length (scm_to_vector (v));
 }
 #undef FUNC_NAME
 
@@ -136,7 +137,7 @@ SCM_DEFINE (scm_vector, "vector", 0, 0, 1,
   SCM_VALIDATE_LIST_COPYLEN (1, l, len);
 
   res = scm_c_make_vector (len, SCM_UNSPECIFIED);
-  data = SCM_I_VECTOR_WELTS (res);
+  data = scm_i_vector_slots (scm_to_vector (res));
   i = 0;
   while (scm_is_pair (l) && i < len) 
     {
@@ -173,11 +174,12 @@ scm_c_vector_ref (SCM v, size_t k)
 #define FUNC_NAME s_scm_vector_ref
 {
   SCM_VALIDATE_VECTOR (1, v);
+  struct scm_vector *vv = scm_to_vector (v);
 
-  if (k >= SCM_I_VECTOR_LENGTH (v))
+  if (k >= scm_i_vector_length (vv))
     scm_out_of_range (NULL, scm_from_size_t (k));
 
-  return SCM_I_VECTOR_ELTS (v)[k];
+  return scm_i_vector_ref (vv, k);
 }
 #undef FUNC_NAME
 
@@ -204,11 +206,12 @@ scm_c_vector_set_x (SCM v, size_t k, SCM obj)
 #define FUNC_NAME s_scm_vector_set_x
 {
   SCM_VALIDATE_MUTABLE_VECTOR (1, v);
+  struct scm_vector *vv = scm_to_vector (v);
 
-  if (k >= SCM_I_VECTOR_LENGTH (v))
+  if (k >= scm_i_vector_length (vv))
     scm_out_of_range (NULL, scm_from_size_t (k)); 
 
-  SCM_I_VECTOR_WELTS (v)[k] = obj;
+  scm_i_vector_set_x (vv, k, obj);
 }
 #undef FUNC_NAME
 
@@ -229,26 +232,27 @@ SCM_DEFINE (scm_make_vector, "make-vector", 1, 1, 0,
 }
 #undef FUNC_NAME
 
-static SCM
+static struct scm_vector *
 make_vector (size_t size)
 {
-  return scm_words ((size << 8) | scm_tc7_vector, size + 1);
+  struct scm_vector *ret =
+    scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                         sizeof (*ret) + size * sizeof (SCM));
+  ret->tag_and_size = (size << 8) | scm_tc7_vector;
+  return ret;
 }
 
 SCM
 scm_c_make_vector (size_t k, SCM fill)
 #define FUNC_NAME s_scm_make_vector
 {
-  SCM vector;
-
   SCM_ASSERT_RANGE (1, scm_from_size_t (k), k <= VECTOR_MAX_LENGTH);
 
-  vector = make_vector (k);
-  SCM *slots = SCM_I_VECTOR_WELTS (vector);
+  struct scm_vector *vector = make_vector (k);
   for (size_t i = 0; i < k; ++i)
-    slots[i] = fill;
+    scm_i_vector_set_x (vector, i, fill);
 
-  return vector;
+  return scm_from_vector (vector);
 }
 #undef FUNC_NAME
 
@@ -260,10 +264,9 @@ SCM_DEFINE (scm_vector_copy_partial, "vector-copy", 1, 2, 0,
             "length of @var{vec}.")
 #define FUNC_NAME s_scm_vector_copy_partial
 {
-  SCM result;
-
   SCM_VALIDATE_VECTOR (1, vec);
-  size_t cstart = 0, cend = SCM_I_VECTOR_LENGTH (vec);
+  struct scm_vector *src = scm_to_vector (vec);
+  size_t cstart = 0, cend = scm_i_vector_length (src);
       
   if (!SCM_UNBNDP (start))
     {
@@ -278,11 +281,11 @@ SCM_DEFINE (scm_vector_copy_partial, "vector-copy", 1, 2, 0,
         }
     }
 
-  size_t len = cend-cstart;
-  result = make_vector (len);
-  memcpy (SCM_I_VECTOR_WELTS (result), SCM_I_VECTOR_ELTS (vec) + cstart,
+  size_t len = cend - cstart;
+  struct scm_vector *dst = make_vector (len);
+  memcpy (scm_i_vector_slots (dst), scm_i_vector_slots (src) + cstart,
           len * sizeof(SCM));
-  return result;
+  return scm_from_vector (dst);
 }
 #undef FUNC_NAME
 
@@ -306,10 +309,12 @@ SCM_DEFINE (scm_vector_copy_x, "vector-copy!", 3, 2, 0,
 {
   SCM_VALIDATE_MUTABLE_VECTOR (1, dst);
   SCM_VALIDATE_VECTOR (3, src);
+  struct scm_vector *vdst = scm_to_vector (dst);
+  struct scm_vector *vsrc = scm_to_vector (src);
   size_t src_org = 0;
   size_t dst_org = scm_to_size_t (at);
-  size_t src_end = SCM_I_VECTOR_LENGTH (src);
-  size_t dst_end = SCM_I_VECTOR_LENGTH (dst);
+  size_t src_end = scm_i_vector_length (vsrc);
+  size_t dst_end = scm_i_vector_length (vdst);
 
   if (!SCM_UNBNDP (start))
     {
@@ -326,7 +331,8 @@ SCM_DEFINE (scm_vector_copy_x, "vector-copy!", 3, 2, 0,
   size_t len = src_end-src_org;
   SCM_ASSERT_RANGE (SCM_ARG2, at, dst_org<=dst_end && len<=dst_end-dst_org);
 
-  memmove (SCM_I_VECTOR_WELTS (dst) + dst_org, SCM_I_VECTOR_ELTS (src) + src_org,
+  memmove (scm_i_vector_slots (vdst) + dst_org,
+           scm_i_vector_slots (vsrc) + src_org,
            len * sizeof(SCM));
 
   return SCM_UNSPECIFIED;
@@ -347,11 +353,11 @@ SCM_DEFINE (scm_vector_to_list, "vector->list", 1, 0, 0,
   SCM res = SCM_EOL;
 
   SCM_VALIDATE_VECTOR (1, vec);
+  struct scm_vector *v = scm_to_vector (vec);
 
-  ssize_t len = SCM_I_VECTOR_LENGTH (vec);
-  const SCM * data = SCM_I_VECTOR_ELTS (vec);
+  ssize_t len = scm_i_vector_length (v);
   for (ssize_t i = len-1; i >= 0; --i)
-    res = scm_cons (data[i], res);
+    res = scm_cons (scm_i_vector_ref (v, i), res);
 
   return res;
 }
@@ -367,11 +373,12 @@ SCM_DEFINE_STATIC (scm_vector_fill_partial_x, "vector-fill!", 2, 2, 0,
             "returned by @code{vector-fill!} is unspecified.")
 #define FUNC_NAME s_scm_vector_fill_partial_x
 {
-  SCM_VALIDATE_MUTABLE_VECTOR(1, vec);
+  SCM_VALIDATE_MUTABLE_VECTOR (1, vec);
+  struct scm_vector *v = scm_to_vector (vec);
 
   size_t i = 0;
-  size_t c_end = SCM_I_VECTOR_LENGTH (vec);
-  SCM *data = SCM_I_VECTOR_WELTS (vec);
+  size_t c_end = scm_i_vector_length (v);
+  SCM *data = scm_i_vector_slots (v);
 
   if (!SCM_UNBNDP (start))
     i = scm_to_unsigned_integer (start, 0, c_end);
@@ -399,9 +406,11 @@ SCM
 scm_i_vector_equal_p (SCM x, SCM y)
 {
   long i;
-  for (i = SCM_I_VECTOR_LENGTH (x) - 1; i >= 0; i--)
-    if (scm_is_false (scm_equal_p (SCM_I_VECTOR_ELTS (x)[i],
-				   SCM_I_VECTOR_ELTS (y)[i])))
+  struct scm_vector *vx = scm_to_vector (x);
+  struct scm_vector *vy = scm_to_vector (y);
+  for (i = scm_i_vector_length (vx) - 1; i >= 0; i--)
+    if (scm_is_false (scm_equal_p (scm_i_vector_ref (vx, i),
+                                   scm_i_vector_ref (vy, i))))
       return SCM_BOOL_F;
   return SCM_BOOL_T;
 }
@@ -419,13 +428,14 @@ SCM_DEFINE (scm_vector_move_left_x, "vector-move-left!", 5, 0, 0,
 #define FUNC_NAME s_scm_vector_move_left_x
 {
   SCM_VALIDATE_VECTOR (1, vec1);
-  SCM_VALIDATE_VECTOR (4, vec2);
+  SCM_VALIDATE_MUTABLE_VECTOR (4, vec2);
+  struct scm_vector *v1 = scm_to_vector (vec1);
+  struct scm_vector *v2 = scm_to_vector (vec2);
 
-  SCM_VALIDATE_MUTABLE_VECTOR (1, vec2);
-  const SCM *elts1 = SCM_I_VECTOR_ELTS (vec1);
-  SCM *elts2 = SCM_I_VECTOR_WELTS (vec2);
-  size_t len1 = SCM_I_VECTOR_LENGTH (vec1);
-  size_t len2 = SCM_I_VECTOR_LENGTH (vec2);
+  const SCM *elts1 = scm_i_vector_slots (v1);
+  SCM *elts2 = scm_i_vector_slots (v2);
+  size_t len1 = scm_i_vector_length (v1);
+  size_t len2 = scm_i_vector_length (v2);
 
   size_t i, j, e;
   i = scm_to_unsigned_integer (start1, 0, len1);
@@ -452,13 +462,14 @@ SCM_DEFINE (scm_vector_move_right_x, "vector-move-right!", 5, 0, 0,
 #define FUNC_NAME s_scm_vector_move_right_x
 {
   SCM_VALIDATE_VECTOR (1, vec1);
-  SCM_VALIDATE_VECTOR (4, vec2);
+  SCM_VALIDATE_MUTABLE_VECTOR (4, vec2);
+  struct scm_vector *v1 = scm_to_vector (vec1);
+  struct scm_vector *v2 = scm_to_vector (vec2);
 
-  SCM_VALIDATE_MUTABLE_VECTOR (1, vec2);
-  const SCM *elts1 = SCM_I_VECTOR_ELTS (vec1);
-  SCM *elts2 = SCM_I_VECTOR_WELTS (vec2);
-  size_t len1 = SCM_I_VECTOR_LENGTH (vec1);
-  size_t len2 = SCM_I_VECTOR_LENGTH (vec2);
+  const SCM *elts1 = scm_i_vector_slots (v1);
+  SCM *elts2 = scm_i_vector_slots (v2);
+  size_t len1 = scm_i_vector_length (v1);
+  size_t len2 = scm_i_vector_length (v2);
 
   size_t i, j, e;
   i = scm_to_unsigned_integer (start1, 0, len1);
