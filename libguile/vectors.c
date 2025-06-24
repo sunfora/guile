@@ -214,7 +214,7 @@ scm_c_vector_set_x (SCM v, size_t k, SCM obj)
   if (k >= SCM_I_VECTOR_LENGTH (v))
     scm_out_of_range (NULL, scm_from_size_t (k)); 
 
-  SCM_SIMPLE_VECTOR_SET (v, k, obj);
+  SCM_I_VECTOR_WELTS (v)[k] = obj;
 }
 #undef FUNC_NAME
 
@@ -246,13 +246,13 @@ scm_c_make_vector (size_t k, SCM fill)
 #define FUNC_NAME s_scm_make_vector
 {
   SCM vector;
-  size_t j;
 
   SCM_ASSERT_RANGE (1, scm_from_size_t (k), k <= VECTOR_MAX_LENGTH);
 
   vector = make_vector (k);
-  for (j = 0; j < k; ++j)
-    SCM_SIMPLE_VECTOR_SET (vector, j, fill);
+  SCM *slots = SCM_I_VECTOR_WELTS (vector);
+  for (size_t i = 0; i < k; ++i)
+    slots[i] = fill;
 
   return vector;
 }

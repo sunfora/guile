@@ -610,7 +610,7 @@ rehash (struct scm_t_hashtable *table, scm_t_hash_fn hash_fn,
   table->buckets = new_buckets;
   table->n_items = 0;
 
-  size_t old_size = SCM_SIMPLE_VECTOR_LENGTH (buckets);
+  size_t old_size = scm_c_vector_length (buckets);
   for (i = 0; i < old_size; ++i)
     {
       SCM ls = scm_c_vector_ref (buckets, i);
