@@ -1035,14 +1035,22 @@ bind_kwargs (scm_thread *thread, uint32_t npositional, uint32_t nlocals,
 }
 
 static SCM
+cons (scm_thread *thread, SCM car, SCM cdr)
+{
+  struct scm_pair *pair = scm_allocate_tagged (thread, sizeof (*pair));
+  scm_pair_set_car_x (pair, car);
+  scm_pair_set_cdr_x (pair, cdr);
+  return scm_from_pair (pair);
+}
+
+static SCM
 cons_rest (scm_thread *thread, uint32_t base)
 {
   SCM rest = SCM_EOL;
   uint32_t n = frame_locals_count (thread) - base;
 
   while (n--)
-    rest = scm_inline_cons (thread, SCM_FRAME_LOCAL (thread->vm.fp, base + n),
-                            rest);
+    rest = cons (thread, SCM_FRAME_LOCAL (thread->vm.fp, base + n), rest);
 
   return rest;
 }
