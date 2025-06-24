@@ -192,7 +192,7 @@
   (print)
   (name #:class <protected-hidden-slot>)
   (nfields #:class <hidden-slot>)
-  (%reserved-6 #:class <hidden-slot>)
+  (unboxed-fields #:class <protected-hidden-slot>)
   (%reserved-7 #:class <hidden-slot>)
   (direct-supers)
   (direct-slots)
