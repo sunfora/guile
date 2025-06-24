@@ -128,7 +128,7 @@ set_vtable_access_fields (SCM vtable)
   size_t len, nfields;
   SCM layout;
   const char *c_layout;
-  uint32_t *unboxed_fields;
+  SCM unboxed_fields = SCM_INUM0;
 
   layout = SCM_VTABLE_LAYOUT (vtable);
   c_layout = scm_i_symbol_chars (layout);
@@ -137,25 +137,16 @@ set_vtable_access_fields (SCM vtable)
   assert (len % 2 == 0);
   nfields = len / 2;
 
-  if (nfields)
-    {
-      size_t bitmask_size = (nfields + 31U) / 32U;
-      unboxed_fields =
-        scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
-                                  bitmask_size * sizeof (*unboxed_fields));
-      memset (unboxed_fields, 0, bitmask_size * sizeof (*unboxed_fields));
-      for (size_t field = 0; field < nfields; field++)
-        if (c_layout[field*2] == 'u')
-          unboxed_fields[field/32U] |= 1U << (field%32U);
-    }
-  else
-    unboxed_fields = NULL;
+  for (size_t field = 0; field < nfields; field++)
+    if (c_layout[field*2] == 'u')
+      unboxed_fields = scm_logior (unboxed_fields,
+                                   scm_ash (SCM_INUM1,
+                                            scm_from_size_t (field)));
 
   /* Record computed size of vtable's instances.  */
   SCM_SET_VTABLE_FLAGS (vtable, 0);
   SCM_STRUCT_DATA_SET (vtable, scm_vtable_index_size, nfields);
-  SCM_STRUCT_DATA_SET (vtable, scm_vtable_index_unboxed_fields,
-                       (uintptr_t) unboxed_fields);
+  SCM_STRUCT_SLOT_SET (vtable, scm_vtable_index_unboxed_fields, unboxed_fields);
 }
 
 static int
