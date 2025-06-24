@@ -841,7 +841,7 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
   ndim = 0;
   for (k = 0; k < scm_array_dimension_count (ra); k++)
     {
-      i = scm_to_signed_integer (SCM_SIMPLE_VECTOR_REF (vargs, k),
+      i = scm_to_signed_integer (scm_c_vector_ref (vargs, k),
                                  0, scm_array_dimension_count (ra));
       if (ndim < i)
         ndim = i;
@@ -858,7 +858,7 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
 
   for (k = scm_array_dimension_count (ra); k--;)
     {
-      i = scm_to_int (SCM_SIMPLE_VECTOR_REF (vargs, k));
+      i = scm_to_int (scm_c_vector_ref (vargs, k));
       s = &(ra->dims[k]);
       r = &(res->dims[i]);
       if (r->ubnd < r->lbnd)

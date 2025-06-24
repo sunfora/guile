@@ -829,7 +829,7 @@ fill_select_type (fd_set *set, SCM *ports_ready, SCM list_or_vec, int pos)
       while (--i >= 0)
 	{
 	  int fd = set_element (set, ports_ready,
-				SCM_SIMPLE_VECTOR_REF (list_or_vec, i), pos);
+				scm_c_vector_ref (list_or_vec, i), pos);
 
 	  if (fd > max_fd)
 	    max_fd = fd;
@@ -890,7 +890,7 @@ retrieve_select_type (fd_set *set, SCM ports_ready, SCM list_or_vec)
       while (--i >= 0)
 	{
 	  answer_list = get_element (set,
-				     SCM_SIMPLE_VECTOR_REF (list_or_vec, i),
+				     scm_c_vector_ref (list_or_vec, i),
 				     answer_list);
 	}
       return scm_vector (answer_list);

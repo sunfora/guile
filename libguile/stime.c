@@ -510,23 +510,23 @@ bdtime2c (SCM sbd_time, struct tm *lt, int pos, const char *subr)
 	      && scm_c_vector_length (sbd_time) == 11,
 	      sbd_time, pos, subr);
 
-  lt->tm_sec = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 0));
-  lt->tm_min = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 1));
-  lt->tm_hour = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 2));
-  lt->tm_mday = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 3));
-  lt->tm_mon = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 4));
-  lt->tm_year = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 5));
-  lt->tm_wday = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 6));
-  lt->tm_yday = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 7));
-  lt->tm_isdst = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 8));
+  lt->tm_sec = scm_to_int (scm_c_vector_ref (sbd_time, 0));
+  lt->tm_min = scm_to_int (scm_c_vector_ref (sbd_time, 1));
+  lt->tm_hour = scm_to_int (scm_c_vector_ref (sbd_time, 2));
+  lt->tm_mday = scm_to_int (scm_c_vector_ref (sbd_time, 3));
+  lt->tm_mon = scm_to_int (scm_c_vector_ref (sbd_time, 4));
+  lt->tm_year = scm_to_int (scm_c_vector_ref (sbd_time, 5));
+  lt->tm_wday = scm_to_int (scm_c_vector_ref (sbd_time, 6));
+  lt->tm_yday = scm_to_int (scm_c_vector_ref (sbd_time, 7));
+  lt->tm_isdst = scm_to_int (scm_c_vector_ref (sbd_time, 8));
 #if HAVE_STRUCT_TM_TM_GMTOFF
-  lt->tm_gmtoff = - scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 9));
+  lt->tm_gmtoff = - scm_to_int (scm_c_vector_ref (sbd_time, 9));
 #endif
 #ifdef HAVE_STRUCT_TM_TM_ZONE
-  if (scm_is_false (SCM_SIMPLE_VECTOR_REF (sbd_time, 10)))
+  if (scm_is_false (scm_c_vector_ref (sbd_time, 10)))
     lt->tm_zone = NULL;
   else
-    lt->tm_zone  = scm_to_locale_string (SCM_SIMPLE_VECTOR_REF (sbd_time, 10));
+    lt->tm_zone  = scm_to_locale_string (scm_c_vector_ref (sbd_time, 10));
 #endif
 }
 
@@ -689,7 +689,7 @@ SCM_DEFINE (scm_strftime, "strftime", 2, 0, 0,
        environment.  interrupts and thread switching must be deferred
        until TZ is restored.  */
     char **oldenv = NULL;
-    SCM zone_spec = SCM_SIMPLE_VECTOR_REF (stime, 10);
+    SCM zone_spec = scm_c_vector_ref (stime, 10);
     int have_zone = 0;
 
     if (scm_is_true (zone_spec) && scm_c_string_length (zone_spec) > 0)

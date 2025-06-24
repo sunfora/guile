@@ -183,7 +183,7 @@ scm_c_vector_ref (SCM v, size_t k)
   if (k >= SCM_I_VECTOR_LENGTH (v))
     scm_out_of_range (NULL, scm_from_size_t (k));
 
-  return SCM_SIMPLE_VECTOR_REF (v, k);
+  return SCM_I_VECTOR_ELTS (v)[k];
 }
 #undef FUNC_NAME
 

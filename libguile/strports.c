@@ -63,19 +63,19 @@ scm_t_port_type *scm_string_port_type;
 static SCM
 stream_bytevector (SCM stream)
 {
-  return SCM_SIMPLE_VECTOR_REF (stream, 0);
+  return scm_c_vector_ref (stream, 0);
 }
 
 static SCM
 stream_pos (SCM stream)
 {
-  return SCM_SIMPLE_VECTOR_REF (stream, 1);
+  return scm_c_vector_ref (stream, 1);
 }
 
 static SCM
 stream_len (SCM stream)
 {
-  return SCM_SIMPLE_VECTOR_REF (stream, 2);
+  return scm_c_vector_ref (stream, 2);
 }
 
 static SCM

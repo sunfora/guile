@@ -79,7 +79,7 @@
 #define CADDR(x) SCM_CADDR(x)
 #define CDDDR(x) SCM_CDDDR(x)
 
-#define VECTOR_REF(v, i) (SCM_SIMPLE_VECTOR_REF (v, i))
+#define VECTOR_REF(v, i) (scm_c_vector_ref (v, i))
 #define VECTOR_SET(v, i, x) (SCM_SIMPLE_VECTOR_SET (v, i, x))
 #define VECTOR_LENGTH(v) (scm_c_vector_length (v))
 

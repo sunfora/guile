@@ -120,13 +120,13 @@ enum scm_port_buffer_field {
 static inline SCM
 scm_port_buffer_bytevector (SCM buf)
 {
-  return SCM_SIMPLE_VECTOR_REF (buf, SCM_PORT_BUFFER_FIELD_BYTEVECTOR);
+  return scm_c_vector_ref (buf, SCM_PORT_BUFFER_FIELD_BYTEVECTOR);
 }
 
 static inline SCM
 scm_port_buffer_cur (SCM buf)
 {
-  return SCM_SIMPLE_VECTOR_REF (buf, SCM_PORT_BUFFER_FIELD_CUR);
+  return scm_c_vector_ref (buf, SCM_PORT_BUFFER_FIELD_CUR);
 }
 
 static inline void
@@ -138,7 +138,7 @@ scm_port_buffer_set_cur (SCM buf, SCM cur)
 static inline SCM
 scm_port_buffer_end (SCM buf)
 {
-  return SCM_SIMPLE_VECTOR_REF (buf, SCM_PORT_BUFFER_FIELD_END);
+  return scm_c_vector_ref (buf, SCM_PORT_BUFFER_FIELD_END);
 }
 
 static inline void
@@ -150,7 +150,7 @@ scm_port_buffer_set_end (SCM buf, SCM end)
 static inline SCM
 scm_port_buffer_has_eof_p (SCM buf)
 {
-  return SCM_SIMPLE_VECTOR_REF (buf, SCM_PORT_BUFFER_FIELD_HAS_EOF_P);
+  return scm_c_vector_ref (buf, SCM_PORT_BUFFER_FIELD_HAS_EOF_P);
 }
 
 static inline void
@@ -166,7 +166,7 @@ scm_port_buffer_set_has_eof_p (SCM buf, SCM has_eof_p)
 static inline SCM
 scm_port_buffer_position (SCM buf)
 {
-  return SCM_SIMPLE_VECTOR_REF (buf, SCM_PORT_BUFFER_FIELD_POSITION);
+  return scm_c_vector_ref (buf, SCM_PORT_BUFFER_FIELD_POSITION);
 }
 
 static inline SCM

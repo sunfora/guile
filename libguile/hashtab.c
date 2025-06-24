@@ -515,7 +515,7 @@ hashtable_bucket_count (struct scm_t_hashtable *ht)
 static inline SCM
 hashtable_bucket (struct scm_t_hashtable *ht, size_t idx)
 {
-  return SCM_SIMPLE_VECTOR_REF (hashtable_buckets (ht), idx);
+  return scm_c_vector_ref (hashtable_buckets (ht), idx);
 }
 
 static inline void
@@ -613,7 +613,7 @@ rehash (struct scm_t_hashtable *table, scm_t_hash_fn hash_fn,
   size_t old_size = SCM_SIMPLE_VECTOR_LENGTH (buckets);
   for (i = 0; i < old_size; ++i)
     {
-      SCM ls = SCM_SIMPLE_VECTOR_REF (buckets, i);
+      SCM ls = scm_c_vector_ref (buckets, i);
       SCM_SIMPLE_VECTOR_SET (buckets, i, SCM_EOL);
 
       while (scm_is_pair (ls))
@@ -627,7 +627,7 @@ rehash (struct scm_t_hashtable *table, scm_t_hash_fn hash_fn,
 	  h = hash_fn (SCM_CAR (handle), new_size, closure);
 	  if (h >= new_size)
 	    scm_out_of_range (func_name, scm_from_ulong (h));
-	  SCM_SETCDR (cell, SCM_SIMPLE_VECTOR_REF (new_buckets, h));
+	  SCM_SETCDR (cell, scm_c_vector_ref (new_buckets, h));
 	  SCM_SIMPLE_VECTOR_SET (new_buckets, h, cell);
 	  hashtable_increment (table);
 	}
@@ -703,7 +703,7 @@ scm_hash_fn_get_handle (SCM table, SCM obj,
   if (k >= scm_c_vector_length (buckets))
     scm_out_of_range (FUNC_NAME, scm_from_ulong (k));
 
-  h = assoc_fn (obj, SCM_SIMPLE_VECTOR_REF (buckets, k), closure);
+  h = assoc_fn (obj, scm_c_vector_ref (buckets, k), closure);
 
   return h;
 }
@@ -730,7 +730,7 @@ scm_hash_fn_create_handle_x (SCM table, SCM obj, SCM init,
   if (k >= scm_c_vector_length (buckets))
     scm_out_of_range ("hash_fn_create_handle_x", scm_from_ulong (k));
 
-  it = assoc_fn (obj, SCM_SIMPLE_VECTOR_REF (buckets, k), closure);
+  it = assoc_fn (obj, scm_c_vector_ref (buckets, k), closure);
 
   if (scm_is_pair (it))
     return it;
@@ -750,7 +750,7 @@ scm_hash_fn_create_handle_x (SCM table, SCM obj, SCM init,
 	  if (k >= scm_c_vector_length (buckets))
 	    scm_out_of_range ("hash_fn_create_handle_x", scm_from_ulong (k));
 	}
-      SCM_SETCDR (new_bucket, SCM_SIMPLE_VECTOR_REF (buckets, k));
+      SCM_SETCDR (new_bucket, scm_c_vector_ref (buckets, k));
       SCM_SIMPLE_VECTOR_SET (buckets, k, new_bucket);
       hashtable_increment (ht);
 
@@ -815,12 +815,12 @@ scm_hash_fn_remove_x (SCM table, SCM obj,
   if (k >= scm_c_vector_length (buckets))
     scm_out_of_range (FUNC_NAME, scm_from_ulong (k));
 
-  h = assoc_fn (obj, SCM_SIMPLE_VECTOR_REF (buckets, k), closure);
+  h = assoc_fn (obj, scm_c_vector_ref (buckets, k), closure);
 
   if (scm_is_true (h))
     {
       SCM_SIMPLE_VECTOR_SET 
-	(buckets, k, scm_delq_x (h, SCM_SIMPLE_VECTOR_REF (buckets, k)));
+	(buckets, k, scm_delq_x (h, scm_c_vector_ref (buckets, k)));
       hashtable_decrement (ht);
       if (hashtable_n_items (ht) < hashtable_lower (ht))
         rehash (ht, hash_fn, closure, FUNC_NAME);
@@ -1556,7 +1556,7 @@ scm_internal_hash_fold (scm_t_hash_fold_fn fn, void *closure,
     {
       SCM ls, handle;
 
-      for (ls = SCM_SIMPLE_VECTOR_REF (buckets, i); !scm_is_null (ls);
+      for (ls = scm_c_vector_ref (buckets, i); !scm_is_null (ls);
 	   ls = SCM_CDR (ls))
 	{
 	  handle = SCM_CAR (ls);
@@ -1589,7 +1589,7 @@ scm_internal_hash_for_each_handle (scm_t_hash_handle_fn fn, void *closure,
 
   for (i = 0; i < n; ++i)
     {
-      SCM ls = SCM_SIMPLE_VECTOR_REF (buckets, i), handle;
+      SCM ls = scm_c_vector_ref (buckets, i), handle;
       while (!scm_is_null (ls))
 	{
 	  if (!scm_is_pair (ls))

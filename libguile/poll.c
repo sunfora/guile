@@ -106,7 +106,7 @@ scm_primitive_poll (SCM pollfds, SCM nfds, SCM ports, SCM timeout)
   
   for (i = 0; i < c_nfds; i++)
     {
-      SCM port = SCM_SIMPLE_VECTOR_REF (ports, i);
+      SCM port = scm_c_vector_ref (ports, i);
       short int revents = 0;
 
       if (SCM_PORTP (port))
@@ -145,7 +145,7 @@ scm_primitive_poll (SCM pollfds, SCM nfds, SCM ports, SCM timeout)
   if (have_buffered_io)
     for (i = 0; i < c_nfds; i++)
       {
-        SCM port = SCM_SIMPLE_VECTOR_REF (ports, i);
+        SCM port = scm_c_vector_ref (ports, i);
         short int revents = 0;
 
         if (SCM_PORTP (port))
