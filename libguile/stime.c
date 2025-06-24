@@ -1,4 +1,4 @@
-/* Copyright 1995-2001,2003-2009,2011,2013-2014,2016-2020
+/* Copyright 1995-2001,2003-2009,2011,2013-2014,2016-2020,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -507,7 +507,7 @@ static void
 bdtime2c (SCM sbd_time, struct tm *lt, int pos, const char *subr)
 {
   SCM_ASSERT (scm_is_vector (sbd_time)
-	      && SCM_SIMPLE_VECTOR_LENGTH (sbd_time) == 11,
+	      && scm_c_vector_length (sbd_time) == 11,
 	      sbd_time, pos, subr);
 
   lt->tm_sec = scm_to_int (SCM_SIMPLE_VECTOR_REF (sbd_time, 0));

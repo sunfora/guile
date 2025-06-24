@@ -212,7 +212,7 @@ push_print_state (SCM port, struct scm_print_state *state,
   state->prev = prev;
   state->port = port;
   state->ref_vect = scm_c_make_vector (PSTATE_SIZE, SCM_UNDEFINED);
-  state->ceiling = SCM_SIMPLE_VECTOR_LENGTH (state->ref_vect);
+  state->ceiling = scm_c_vector_length (state->ref_vect);
   scm_i_pthread_setspecific (print_state_key, state);
 }
 
@@ -237,7 +237,7 @@ static void
 grow_ref_stack (scm_print_state *pstate)
 {
   SCM old_vect = pstate->ref_vect;
-  size_t old_size = SCM_SIMPLE_VECTOR_LENGTH (old_vect);
+  size_t old_size = scm_c_vector_length (old_vect);
   size_t new_size = 2 * pstate->ceiling;
   SCM new_vect = scm_c_make_vector (new_size, SCM_UNDEFINED);
   unsigned long int i;
@@ -806,7 +806,7 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	case scm_tc7_vector:
 	  ENTER_NESTED_DATA (pstate, exp, circref);
 	  scm_puts ("#(", port);
-          print_vector (exp, SCM_SIMPLE_VECTOR_LENGTH (exp), scm_c_vector_ref,
+          print_vector (exp, scm_c_vector_length (exp), scm_c_vector_ref,
                         port, pstate);
 	  EXIT_NESTED_DATA (pstate);
 	  break;

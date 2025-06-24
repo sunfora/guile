@@ -319,7 +319,7 @@ scm_raw_ihash (SCM obj, size_t depth)
       return scm_raw_ihashq ((uintptr_t) SCM_POINTER_VALUE (obj));
     case scm_tc7_vector:
       {
-	size_t len = SCM_SIMPLE_VECTOR_LENGTH (obj);
+	size_t len = scm_c_vector_length (obj);
         size_t i = depth / 2;
         unsigned long h = scm_raw_ihashq (SCM_CELL_WORD_0 (obj));
         if (len)

@@ -1127,7 +1127,7 @@ scm_to_sockaddr (SCM address, size_t *address_size)
     {
     case AF_INET:
       {
-	if (SCM_SIMPLE_VECTOR_LENGTH (address) != 3)
+	if (scm_c_vector_length (address) != 3)
 	  scm_misc_error (FUNC_NAME,
 			  "invalid inet address representation: ~A",
 			  scm_list_1 (address));
@@ -1158,7 +1158,7 @@ scm_to_sockaddr (SCM address, size_t *address_size)
 #ifdef HAVE_IPV6
     case AF_INET6:
       {
-	if (SCM_SIMPLE_VECTOR_LENGTH (address) != 5)
+	if (scm_c_vector_length (address) != 5)
 	  scm_misc_error (FUNC_NAME, "invalid inet6 address representation: ~A",
 			  scm_list_1 (address));
 	else
@@ -1190,7 +1190,7 @@ scm_to_sockaddr (SCM address, size_t *address_size)
 #ifdef HAVE_UNIX_DOMAIN_SOCKETS
     case AF_UNIX:
       {
-	if (SCM_SIMPLE_VECTOR_LENGTH (address) != 2)
+	if (scm_c_vector_length (address) != 2)
 	  scm_misc_error (FUNC_NAME, "invalid unix address representation: ~A",
 			  scm_list_1 (address));
 	else

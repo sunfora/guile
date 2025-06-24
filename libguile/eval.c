@@ -81,7 +81,7 @@
 
 #define VECTOR_REF(v, i) (SCM_SIMPLE_VECTOR_REF (v, i))
 #define VECTOR_SET(v, i, x) (SCM_SIMPLE_VECTOR_SET (v, i, x))
-#define VECTOR_LENGTH(v) (SCM_SIMPLE_VECTOR_LENGTH (v))
+#define VECTOR_LENGTH(v) (scm_c_vector_length (v))
 
 
 

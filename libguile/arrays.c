@@ -836,7 +836,7 @@ SCM_DEFINE (scm_transpose_array, "transpose-array", 1, 0, 1,
 
   SCM vargs = scm_vector (args);
   struct scm_array *ra = scm_to_array (array);
-  if (SCM_SIMPLE_VECTOR_LENGTH (vargs) != scm_array_dimension_count (ra))
+  if (scm_c_vector_length (vargs) != scm_array_dimension_count (ra))
     SCM_WRONG_NUM_ARGS ();
   ndim = 0;
   for (k = 0; k < scm_array_dimension_count (ra); k++)

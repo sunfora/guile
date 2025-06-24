@@ -847,7 +847,7 @@ SCM_DEFINE (scm_module_reverse_lookup, "module-reverse-lookup", 2, 0, 0,
 
   struct scm_t_hashtable *ht = scm_to_hashtable (obarray);
   SCM buckets = ht->buckets;
-  n = SCM_SIMPLE_VECTOR_LENGTH (buckets);
+  n = scm_c_vector_length (buckets);
   for (i = 0; i < n; ++i)
     {
       for (SCM ls = SCM_SIMPLE_VECTOR_REF (buckets, i);

@@ -1,4 +1,4 @@
-/* Copyright 2010,2013,2018
+/* Copyright 2010,2013,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -99,7 +99,7 @@ scm_primitive_poll (SCM pollfds, SCM nfds, SCM ports, SCM timeout)
     SCM_OUT_OF_RANGE (SCM_ARG2, nfds);
   
   SCM_VALIDATE_VECTOR (SCM_ARG3, ports);
-  if (SCM_UNLIKELY (SCM_SIMPLE_VECTOR_LENGTH (ports) < c_nfds))
+  if (SCM_UNLIKELY (scm_c_vector_length (ports) < c_nfds))
     SCM_OUT_OF_RANGE (SCM_ARG3, ports);
     
   fds = (struct pollfd*)SCM_BYTEVECTOR_CONTENTS (pollfds);

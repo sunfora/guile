@@ -824,7 +824,7 @@ fill_select_type (fd_set *set, SCM *ports_ready, SCM list_or_vec, int pos)
 
   if (scm_is_vector (list_or_vec))
     {
-      int i = SCM_SIMPLE_VECTOR_LENGTH (list_or_vec);
+      int i = scm_c_vector_length (list_or_vec);
       
       while (--i >= 0)
 	{
@@ -958,7 +958,7 @@ SCM_DEFINE (scm_select, "select", 3, 2, 0,
 
   if (scm_is_vector (reads))
     {
-      read_count = SCM_SIMPLE_VECTOR_LENGTH (reads);
+      read_count = scm_c_vector_length (reads);
     }
   else
     {
@@ -967,7 +967,7 @@ SCM_DEFINE (scm_select, "select", 3, 2, 0,
     }
   if (scm_is_vector (writes))
     {
-      write_count = SCM_SIMPLE_VECTOR_LENGTH (writes);
+      write_count = scm_c_vector_length (writes);
     }
   else
     {
@@ -976,7 +976,7 @@ SCM_DEFINE (scm_select, "select", 3, 2, 0,
     }
   if (scm_is_vector (excepts))
     {
-      except_count = SCM_SIMPLE_VECTOR_LENGTH (excepts);
+      except_count = scm_c_vector_length (excepts);
     }
   else
     {
