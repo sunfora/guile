@@ -48,12 +48,6 @@
   } while (0)
 
 
-int
-scm_is_vector (SCM obj)
-{
-  return SCM_I_IS_VECTOR (obj);
-}
-
 const SCM *
 scm_vector_elements (SCM array, scm_t_array_handle *h,
 		     size_t *lenp, ssize_t *incp)

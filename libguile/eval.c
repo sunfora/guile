@@ -218,7 +218,7 @@ next_rib (SCM env)
 static SCM
 env_tail (SCM env)
 {
-  while (SCM_I_IS_VECTOR (env))
+  while (scm_is_vector (env))
     env = next_rib (env);
   return env;
 }
