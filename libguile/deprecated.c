@@ -33,6 +33,7 @@
 #include "symbols.h"
 #include "threads.h"
 #include "variable.h"
+#include "vectors.h"
 
 #include "deprecated.h"
 
@@ -734,6 +735,32 @@ scm_regexp_exec (SCM rx, SCM str, SCM start, SCM flags)
   if (SCM_UNBNDP (flags))
     flags = SCM_INUM0;
   return scm_call_4 (scm_variable_ref (regexp_exec_var), rx, str, start, flags);
+}
+
+
+
+size_t
+scm_i_simple_vector_length (SCM v)
+{
+  scm_c_issue_deprecation_warning
+    ("SCM_SIMPLE_VECTOR_LENGTH is deprecated.  Use scm_c_vector_length instead.");
+  return scm_c_vector_length (v);
+}
+    
+SCM
+scm_i_simple_vector_ref (SCM v, size_t k)
+{
+  scm_c_issue_deprecation_warning
+    ("SCM_SIMPLE_VECTOR_REF is deprecated.  Use scm_c_vector_ref instead.");
+  return scm_c_vector_ref (v, k);
+}
+
+void
+scm_i_simple_vector_set_x (SCM v, size_t k, SCM val)
+{
+  scm_c_issue_deprecation_warning
+    ("SCM_SIMPLE_VECTOR_SET is deprecated.  Use scm_c_vector_set_x instead.");
+  scm_c_vector_set_x (v, k, val);
 }
 
 

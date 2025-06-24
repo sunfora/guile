@@ -122,6 +122,14 @@ SCM_DEPRECATED SCM scm_regexp_exec (SCM rx, SCM str, SCM start, SCM flags);
 
 #define SCM_VALIDATE_PAIR(cell, expr) SCM_VALIDATE_PAIR__Gone__Inline_second_argument_at_use
 
+SCM_DEPRECATED size_t scm_i_simple_vector_length (SCM v);
+SCM_DEPRECATED SCM scm_i_simple_vector_ref (SCM v, size_t k);
+SCM_DEPRECATED void scm_i_simple_vector_set_x (SCM v, size_t k, SCM val);
+
+#define SCM_SIMPLE_VECTOR_LENGTH(x)      (scm_i_simple_vector_length (x))
+#define SCM_SIMPLE_VECTOR_REF(x,idx)     (scm_i_simple_vector_ref (x, idx))
+#define SCM_SIMPLE_VECTOR_SET(x,idx,val) (scm_i_simple_vector_set_x (x, idx, val))
+
 /* Deprecated declarations go here.  */
 
 void scm_i_init_deprecated (void);
