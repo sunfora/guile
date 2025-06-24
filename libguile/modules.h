@@ -1,7 +1,7 @@
 #ifndef SCM_MODULES_H
 #define SCM_MODULES_H
 
-/* Copyright 1998,2000-2003,2006-2008,2011-2012,2018
+/* Copyright 1998,2000-2003,2006-2008,2011-2012,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -23,6 +23,7 @@
 
 
 #include "libguile/gc.h"
+#include "libguile/struct.h"
 
 
 
@@ -48,19 +49,19 @@ SCM_API scm_t_bits scm_module_tag;
 #define scm_module_index_import_obarray 8
 
 #define SCM_MODULE_OBARRAY(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module) [scm_module_index_obarray])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_obarray)
 #define SCM_MODULE_USES(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module) [scm_module_index_uses])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_uses)
 #define SCM_MODULE_BINDER(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module) [scm_module_index_binder])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_binder)
 #define SCM_MODULE_EVAL_CLOSURE(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_eval_closure])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_eval_closure)
 #define SCM_MODULE_TRANSFORMER(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_transformer])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_transformer)
 #define SCM_MODULE_DUPLICATE_HANDLERS(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_duplicate_handlers])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_duplicate_handlers)
 #define SCM_MODULE_IMPORT_OBARRAY(module) \
-  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_import_obarray])
+  SCM_STRUCT_SLOT_REF (module, scm_module_index_import_obarray)
 
 
 
