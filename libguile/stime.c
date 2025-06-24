@@ -228,16 +228,16 @@ SCM_DEFINE (scm_times, "times", 0, 0, 0,
   factor = scm_quotient (scm_from_long (TIME_UNITS_PER_SECOND),
                          scm_from_long (ticks_per_second));
 
-  SCM_SIMPLE_VECTOR_SET (result, 0,
-                         scm_product (scm_from_long (rv), factor));
-  SCM_SIMPLE_VECTOR_SET (result, 1,
-                         scm_product (scm_from_long (t.tms_utime), factor));
-  SCM_SIMPLE_VECTOR_SET (result, 2,
-                         scm_product (scm_from_long (t.tms_stime), factor));
-  SCM_SIMPLE_VECTOR_SET (result ,3,
-                         scm_product (scm_from_long (t.tms_cutime), factor));
-  SCM_SIMPLE_VECTOR_SET (result, 4,
-                         scm_product (scm_from_long (t.tms_cstime), factor));
+  scm_c_vector_set_x (result, 0,
+                      scm_product (scm_from_long (rv), factor));
+  scm_c_vector_set_x (result, 1,
+                      scm_product (scm_from_long (t.tms_utime), factor));
+  scm_c_vector_set_x (result, 2,
+                      scm_product (scm_from_long (t.tms_stime), factor));
+  scm_c_vector_set_x (result ,3,
+                      scm_product (scm_from_long (t.tms_cutime), factor));
+  scm_c_vector_set_x (result, 4,
+                      scm_product (scm_from_long (t.tms_cstime), factor));
   return result;
 }
 #undef FUNC_NAME
@@ -312,19 +312,19 @@ filltime (struct tm *bd_time, int zoff, const char *zname)
 {
   SCM result = scm_c_make_vector (11, SCM_UNDEFINED);
 
-  SCM_SIMPLE_VECTOR_SET (result,0, scm_from_int (bd_time->tm_sec));
-  SCM_SIMPLE_VECTOR_SET (result,1, scm_from_int (bd_time->tm_min));
-  SCM_SIMPLE_VECTOR_SET (result,2, scm_from_int (bd_time->tm_hour));
-  SCM_SIMPLE_VECTOR_SET (result,3, scm_from_int (bd_time->tm_mday));
-  SCM_SIMPLE_VECTOR_SET (result,4, scm_from_int (bd_time->tm_mon));
-  SCM_SIMPLE_VECTOR_SET (result,5, scm_from_int (bd_time->tm_year));
-  SCM_SIMPLE_VECTOR_SET (result,6, scm_from_int (bd_time->tm_wday));
-  SCM_SIMPLE_VECTOR_SET (result,7, scm_from_int (bd_time->tm_yday));
-  SCM_SIMPLE_VECTOR_SET (result,8, scm_from_int (bd_time->tm_isdst));
-  SCM_SIMPLE_VECTOR_SET (result,9, scm_from_int (zoff));
-  SCM_SIMPLE_VECTOR_SET (result,10, (zname 
-				     ? scm_from_locale_string (zname)
-				     : SCM_BOOL_F));
+  scm_c_vector_set_x (result, 0, scm_from_int (bd_time->tm_sec));
+  scm_c_vector_set_x (result, 1, scm_from_int (bd_time->tm_min));
+  scm_c_vector_set_x (result, 2, scm_from_int (bd_time->tm_hour));
+  scm_c_vector_set_x (result, 3, scm_from_int (bd_time->tm_mday));
+  scm_c_vector_set_x (result, 4, scm_from_int (bd_time->tm_mon));
+  scm_c_vector_set_x (result, 5, scm_from_int (bd_time->tm_year));
+  scm_c_vector_set_x (result, 6, scm_from_int (bd_time->tm_wday));
+  scm_c_vector_set_x (result, 7, scm_from_int (bd_time->tm_yday));
+  scm_c_vector_set_x (result, 8, scm_from_int (bd_time->tm_isdst));
+  scm_c_vector_set_x (result, 9, scm_from_int (zoff));
+  scm_c_vector_set_x (result, 10, (zname 
+                                   ? scm_from_locale_string (zname)
+                                   : SCM_BOOL_F));
   return result;
 }
 

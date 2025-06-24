@@ -78,22 +78,22 @@ stream_len (SCM stream)
   return scm_c_vector_ref (stream, 2);
 }
 
-static SCM
+static void
 stream_set_bytevector (SCM stream, SCM bv)
 {
-  return SCM_SIMPLE_VECTOR_SET (stream, 0, bv);
+  scm_c_vector_set_x (stream, 0, bv);
 }
 
-static SCM
+static void
 stream_set_pos (SCM stream, SCM pos)
 {
-  return SCM_SIMPLE_VECTOR_SET (stream, 1, pos);
+  scm_c_vector_set_x (stream, 1, pos);
 }
 
-static SCM
+static void
 stream_set_len (SCM stream, SCM len)
 {
-  return SCM_SIMPLE_VECTOR_SET (stream, 2, len);
+  scm_c_vector_set_x (stream, 2, len);
 }
 
 static SCM

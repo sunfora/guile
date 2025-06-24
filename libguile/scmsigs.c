@@ -366,8 +366,8 @@ install_handler (int signum, SCM thread, SCM handler)
 {
   if (scm_is_false (handler))
     {
-      SCM_SIMPLE_VECTOR_SET (*signal_handlers, signum, SCM_BOOL_F);
-      SCM_SIMPLE_VECTOR_SET (signal_handler_asyncs, signum, SCM_BOOL_F);
+      scm_c_vector_set_x (*signal_handlers, signum, SCM_BOOL_F);
+      scm_c_vector_set_x (signal_handler_asyncs, signum, SCM_BOOL_F);
     }
   else
     {
@@ -375,11 +375,11 @@ install_handler (int signum, SCM thread, SCM handler)
 #if !SCM_USE_PTHREAD_THREADS
       async = scm_cons (async, SCM_BOOL_F);
 #endif
-      SCM_SIMPLE_VECTOR_SET (*signal_handlers, signum, handler);
-      SCM_SIMPLE_VECTOR_SET (signal_handler_asyncs, signum, async);
+      scm_c_vector_set_x (*signal_handlers, signum, handler);
+      scm_c_vector_set_x (signal_handler_asyncs, signum, async);
     }
 
-  SCM_SIMPLE_VECTOR_SET (signal_handler_threads, signum, thread);
+  scm_c_vector_set_x (signal_handler_threads, signum, thread);
 }
 
 SCM
@@ -602,7 +602,7 @@ SCM_DEFINE (scm_restore_signals, "restore-signals", 0, 0, 0,
 	  if (sigaction (i, &orig_handlers[i], NULL) == -1)
 	    SCM_SYSERROR;
 	  orig_handlers[i].sa_handler = SIG_ERR;
-	  SCM_SIMPLE_VECTOR_SET (*signal_handlers, i, SCM_BOOL_F);
+	  scm_c_vector_set_x (*signal_handlers, i, SCM_BOOL_F);
 	}
 #else
       if (orig_handlers[i] != SIG_ERR)
@@ -610,7 +610,7 @@ SCM_DEFINE (scm_restore_signals, "restore-signals", 0, 0, 0,
 	  if (signal (i, orig_handlers[i]) == SIG_ERR)
 	    SCM_SYSERROR;
 	  orig_handlers[i] = SIG_ERR;
-	  SCM_SIMPLE_VECTOR_SET (*signal_handlers, i, SCM_BOOL_F);	  
+	  scm_c_vector_set_x (*signal_handlers, i, SCM_BOOL_F);	  
 	}
 #endif
     }

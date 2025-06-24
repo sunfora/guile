@@ -132,7 +132,7 @@ scm_port_buffer_cur (SCM buf)
 static inline void
 scm_port_buffer_set_cur (SCM buf, SCM cur)
 {
-  SCM_SIMPLE_VECTOR_SET (buf, SCM_PORT_BUFFER_FIELD_CUR, cur);
+  scm_c_vector_set_x (buf, SCM_PORT_BUFFER_FIELD_CUR, cur);
 }
 
 static inline SCM
@@ -144,7 +144,7 @@ scm_port_buffer_end (SCM buf)
 static inline void
 scm_port_buffer_set_end (SCM buf, SCM end)
 {
-  SCM_SIMPLE_VECTOR_SET (buf, SCM_PORT_BUFFER_FIELD_END, end);
+  scm_c_vector_set_x (buf, SCM_PORT_BUFFER_FIELD_END, end);
 }
 
 static inline SCM
@@ -156,7 +156,7 @@ scm_port_buffer_has_eof_p (SCM buf)
 static inline void
 scm_port_buffer_set_has_eof_p (SCM buf, SCM has_eof_p)
 {
-  SCM_SIMPLE_VECTOR_SET (buf, SCM_PORT_BUFFER_FIELD_HAS_EOF_P,
+  scm_c_vector_set_x (buf, SCM_PORT_BUFFER_FIELD_HAS_EOF_P,
                          has_eof_p);
 }
 

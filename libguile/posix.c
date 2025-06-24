@@ -318,7 +318,7 @@ SCM_DEFINE (scm_getgroups, "getgroups", 0, 0, 0,
 
   result = scm_c_make_vector (ngroups, SCM_BOOL_F);
   while (--ngroups >= 0) 
-    SCM_SIMPLE_VECTOR_SET (result, ngroups, scm_from_ulong (groups[ngroups]));
+    scm_c_vector_set_x (result, ngroups, scm_from_ulong (groups[ngroups]));
 
   free (groups);
   return result;
@@ -409,19 +409,19 @@ SCM_DEFINE (scm_getpwuid, "getpw", 0, 1, 0,
   if (!entry)
     SCM_MISC_ERROR ("entry not found", SCM_EOL);
 
-  SCM_SIMPLE_VECTOR_SET(result, 0, scm_from_locale_string (entry->pw_name));
-  SCM_SIMPLE_VECTOR_SET(result, 1, scm_from_locale_string (entry->pw_passwd));
-  SCM_SIMPLE_VECTOR_SET(result, 2, scm_from_ulong (entry->pw_uid));
-  SCM_SIMPLE_VECTOR_SET(result, 3, scm_from_ulong (entry->pw_gid));
-  SCM_SIMPLE_VECTOR_SET(result, 4, scm_from_locale_string (entry->pw_gecos));
+  scm_c_vector_set_x (result, 0, scm_from_locale_string (entry->pw_name));
+  scm_c_vector_set_x (result, 1, scm_from_locale_string (entry->pw_passwd));
+  scm_c_vector_set_x (result, 2, scm_from_ulong (entry->pw_uid));
+  scm_c_vector_set_x (result, 3, scm_from_ulong (entry->pw_gid));
+  scm_c_vector_set_x (result, 4, scm_from_locale_string (entry->pw_gecos));
   if (!entry->pw_dir)
-    SCM_SIMPLE_VECTOR_SET(result, 5, scm_from_utf8_string (""));
+    scm_c_vector_set_x (result, 5, scm_from_utf8_string (""));
   else
-    SCM_SIMPLE_VECTOR_SET(result, 5, scm_from_locale_string (entry->pw_dir));
+    scm_c_vector_set_x (result, 5, scm_from_locale_string (entry->pw_dir));
   if (!entry->pw_shell)
-    SCM_SIMPLE_VECTOR_SET(result, 6, scm_from_utf8_string (""));
+    scm_c_vector_set_x (result, 6, scm_from_utf8_string (""));
   else
-    SCM_SIMPLE_VECTOR_SET(result, 6, scm_from_locale_string (entry->pw_shell));
+    scm_c_vector_set_x (result, 6, scm_from_locale_string (entry->pw_shell));
   return result;
 }
 #undef FUNC_NAME
@@ -475,10 +475,10 @@ SCM_DEFINE (scm_getgrgid, "getgr", 0, 1, 0,
   if (!entry)
     SCM_SYSERROR;
 
-  SCM_SIMPLE_VECTOR_SET(result, 0, scm_from_locale_string (entry->gr_name));
-  SCM_SIMPLE_VECTOR_SET(result, 1, scm_from_locale_string (entry->gr_passwd));
-  SCM_SIMPLE_VECTOR_SET(result, 2, scm_from_ulong  (entry->gr_gid));
-  SCM_SIMPLE_VECTOR_SET(result, 3, scm_makfromstrs (-1, entry->gr_mem));
+  scm_c_vector_set_x (result, 0, scm_from_locale_string (entry->gr_name));
+  scm_c_vector_set_x (result, 1, scm_from_locale_string (entry->gr_passwd));
+  scm_c_vector_set_x (result, 2, scm_from_ulong  (entry->gr_gid));
+  scm_c_vector_set_x (result, 3, scm_makfromstrs (-1, entry->gr_mem));
   return result;
 }
 #undef FUNC_NAME
@@ -1760,11 +1760,11 @@ SCM_DEFINE (scm_uname, "uname", 0, 0, 0,
   SCM result = scm_c_make_vector (5, SCM_UNSPECIFIED);
   if (uname (&buf) < 0)
     SCM_SYSERROR;
-  SCM_SIMPLE_VECTOR_SET(result, 0, scm_from_locale_string (buf.sysname));
-  SCM_SIMPLE_VECTOR_SET(result, 1, scm_from_locale_string (buf.nodename));
-  SCM_SIMPLE_VECTOR_SET(result, 2, scm_from_locale_string (buf.release));
-  SCM_SIMPLE_VECTOR_SET(result, 3, scm_from_locale_string (buf.version));
-  SCM_SIMPLE_VECTOR_SET(result, 4, scm_from_locale_string (buf.machine));
+  scm_c_vector_set_x (result, 0, scm_from_locale_string (buf.sysname));
+  scm_c_vector_set_x (result, 1, scm_from_locale_string (buf.nodename));
+  scm_c_vector_set_x (result, 2, scm_from_locale_string (buf.release));
+  scm_c_vector_set_x (result, 3, scm_from_locale_string (buf.version));
+  scm_c_vector_set_x (result, 4, scm_from_locale_string (buf.machine));
 /* 
    a linux special?
   SCM_SIMPLE_VECTOR_SET(result, 5, scm_from_locale_string (buf.domainname));

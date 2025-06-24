@@ -521,7 +521,7 @@ hashtable_bucket (struct scm_t_hashtable *ht, size_t idx)
 static inline void
 hashtable_set_bucket (struct scm_t_hashtable *ht, size_t idx, SCM bucket)
 {
-  SCM_SIMPLE_VECTOR_SET (hashtable_buckets (ht), idx, bucket);
+  scm_c_vector_set_x (hashtable_buckets (ht), idx, bucket);
 }
 
 /* A hash table contains a vector of association lists.
@@ -614,7 +614,7 @@ rehash (struct scm_t_hashtable *table, scm_t_hash_fn hash_fn,
   for (i = 0; i < old_size; ++i)
     {
       SCM ls = scm_c_vector_ref (buckets, i);
-      SCM_SIMPLE_VECTOR_SET (buckets, i, SCM_EOL);
+      scm_c_vector_set_x (buckets, i, SCM_EOL);
 
       while (scm_is_pair (ls))
 	{
@@ -628,7 +628,7 @@ rehash (struct scm_t_hashtable *table, scm_t_hash_fn hash_fn,
 	  if (h >= new_size)
 	    scm_out_of_range (func_name, scm_from_ulong (h));
 	  SCM_SETCDR (cell, scm_c_vector_ref (new_buckets, h));
-	  SCM_SIMPLE_VECTOR_SET (new_buckets, h, cell);
+	  scm_c_vector_set_x (new_buckets, h, cell);
 	  hashtable_increment (table);
 	}
     }
@@ -751,7 +751,7 @@ scm_hash_fn_create_handle_x (SCM table, SCM obj, SCM init,
 	    scm_out_of_range ("hash_fn_create_handle_x", scm_from_ulong (k));
 	}
       SCM_SETCDR (new_bucket, scm_c_vector_ref (buckets, k));
-      SCM_SIMPLE_VECTOR_SET (buckets, k, new_bucket);
+      scm_c_vector_set_x (buckets, k, new_bucket);
       hashtable_increment (ht);
 
       /* Maybe rehash the table.  */
@@ -819,7 +819,7 @@ scm_hash_fn_remove_x (SCM table, SCM obj,
 
   if (scm_is_true (h))
     {
-      SCM_SIMPLE_VECTOR_SET 
+      scm_c_vector_set_x 
 	(buckets, k, scm_delq_x (h, scm_c_vector_ref (buckets, k)));
       hashtable_decrement (ht);
       if (hashtable_n_items (ht) < hashtable_lower (ht))

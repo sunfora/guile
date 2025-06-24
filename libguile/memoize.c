@@ -64,7 +64,7 @@
 #define CADDDR(x) SCM_CADDDR(x)
 
 #define VECTOR_REF(v, i) (scm_c_vector_ref (v, i))
-#define VECTOR_SET(v, i, x) (SCM_SIMPLE_VECTOR_SET (v, i, x))
+#define VECTOR_SET(v, i, x) (scm_c_vector_set_x (v, i, x))
 #define VECTOR_LENGTH(v) (scm_c_vector_length (v))
 
 SCM_SYMBOL (sym_case_lambda_star, "case-lambda*");
