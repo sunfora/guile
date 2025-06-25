@@ -29,6 +29,16 @@
 
 struct gc_mutator;
 
+/* See async.c for the details about how to wake up a thread.  */
+struct scm_thread_wake_data
+{
+  uint32_t seq;
+  int state;
+  int fd;
+  scm_i_pthread_mutex_t *mutex;
+  scm_i_pthread_cond_t *cond;
+};
+
 struct scm_thread {
   scm_t_bits tag;
 
@@ -58,7 +68,7 @@ struct scm_thread {
      this thread exits.  */
   int needs_unregister;
 
-  struct scm_thread_wake_data *wake;
+  struct scm_thread_wake_data wake_data;
   scm_i_pthread_cond_t sleep_cond;
   int sleep_pipe[2];
 

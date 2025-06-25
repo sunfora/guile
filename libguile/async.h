@@ -1,7 +1,7 @@
 #ifndef SCM_ASYNC_H
 #define SCM_ASYNC_H
 
-/* Copyright 1995-1998,2000-2002,2004-2006,2008-2009,2011,2014,2018
+/* Copyright 1995-1998,2000-2002,2004-2006,2008-2009,2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -48,8 +48,6 @@ SCM_API void *scm_c_call_with_unblocked_asyncs (void *(*p) (void *d), void *d);
 SCM_API void scm_dynwind_block_asyncs (void);
 SCM_API void scm_dynwind_unblock_asyncs (void);
 
-SCM_INTERNAL int scm_i_prepare_to_wait (scm_thread *,
-                                        struct scm_thread_wake_data *);
 SCM_INTERNAL void scm_i_wait_finished (scm_thread *);
 SCM_INTERNAL int scm_i_prepare_to_wait_on_fd (scm_thread *, int);
 SCM_INTERNAL int scm_i_prepare_to_wait_on_cond (scm_thread *,
