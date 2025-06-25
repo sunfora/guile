@@ -1,4 +1,4 @@
-/* Copyright 2001,2009-2013,2017-2018,2020
+/* Copyright 2001,2009-2013,2017-2018,2020,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -27,7 +27,7 @@
 #include "numbers.h"
 #include "pairs.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "version.h"
 
 #include "instructions.h"

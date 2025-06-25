@@ -47,6 +47,7 @@
 #include "srfi-13.h"
 #include "strings-internal.h"
 #include "symbols.h"
+#include "threads-internal.h"
 
 #include "struct.h"
 

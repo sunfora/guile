@@ -1,6 +1,6 @@
 /* dynl.c - dynamic linking
 
-   Copyright 1990-2003,2008-2011,2017-2018,2021
+   Copyright 1990-2003,2008-2011,2017-2018,2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -48,7 +48,7 @@
 #include "modules.h"
 #include "numbers.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "version.h"
 

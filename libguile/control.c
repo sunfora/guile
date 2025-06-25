@@ -32,7 +32,7 @@
 #include "list.h"
 #include "pairs.h"
 #include "programs.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "version.h"
 #include "vm.h"
 

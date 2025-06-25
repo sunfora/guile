@@ -32,7 +32,7 @@
 #include "procs.h"
 #include "random.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 
 #include "macros.h"

@@ -51,7 +51,7 @@
 #include "struct.h"
 #include "symbols.h"
 #include "trace.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "version.h"
 
 #include <gc-finalizer.h>

@@ -36,7 +36,7 @@
 #include "programs.h"
 #include "smob.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "vectors.h"
 #include "vm-builtins.h"
 

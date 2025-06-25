@@ -28,7 +28,7 @@
 #include "boolean.h"
 #include "gc-internal.h"
 #include "trace.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "gsubr.h"
 
 #include "pairs.h"

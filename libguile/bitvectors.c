@@ -37,7 +37,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "srfi-4.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "bitvectors.h"
 

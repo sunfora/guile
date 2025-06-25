@@ -76,7 +76,7 @@
 #include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "values.h"
 #include "vectors.h"
 #include "verify.h"

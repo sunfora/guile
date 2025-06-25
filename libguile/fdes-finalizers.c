@@ -1,4 +1,4 @@
-/* Copyright 2016,2018
+/* Copyright 2016,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -30,7 +30,7 @@
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "version.h"
 
 #include "fdes-finalizers.h"

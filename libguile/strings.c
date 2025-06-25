@@ -47,7 +47,7 @@
 #include "private-options.h"
 #include "striconveh.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "strings-internal.h"
 

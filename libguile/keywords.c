@@ -35,7 +35,7 @@
 #include "ports.h"
 #include "strings.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "keywords-internal.h"
 

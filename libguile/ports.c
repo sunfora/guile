@@ -73,6 +73,7 @@
 #include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 #include "version.h"
@@ -800,7 +801,7 @@ scm_c_make_port_with_encoding (scm_t_port_type *ptob, unsigned long mode_bits,
                                SCM encoding, SCM conversion_strategy,
                                scm_t_bits stream)
 {
-  scm_t_port *pt = scm_gc_typed_calloc (scm_t_port);
+  scm_t_port *pt = scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*pt));
   pt->tag_and_flags = scm_tc7_port | mode_bits | SCM_OPN;
   pt->ptob = ptob;
   pt->stream = stream;

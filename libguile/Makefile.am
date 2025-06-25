@@ -529,6 +529,7 @@ noinst_HEADERS = atomic.h					\
 		 regex-posix.h					\
 		 strings-internal.h 				\
 		 syntax.h 					\
+		 threads-internal.h 				\
 		 trace.h 					\
 		 vectors-internal.h 				\
 		 whippet-embedder.h

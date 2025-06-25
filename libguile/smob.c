@@ -37,7 +37,7 @@
 #include "numbers.h"
 #include "ports.h"
 #include "programs.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "smob.h"
 

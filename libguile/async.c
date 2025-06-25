@@ -36,6 +36,7 @@
 #include "list.h"
 #include "pairs.h"
 #include "throw.h"
+#include "threads-internal.h"
 
 #include "async.h"
 

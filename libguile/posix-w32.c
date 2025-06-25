@@ -34,7 +34,7 @@
 #include <fcntl.h>
 
 #include "gc.h"        /* for scm_*alloc, scm_strdup */
-#include "threads.h"   /* for scm_i_scm_pthread_mutex_lock */
+#include "threads-internal.h"   /* for scm_i_scm_pthread_mutex_lock */
 
 #include "posix-w32.h"
 

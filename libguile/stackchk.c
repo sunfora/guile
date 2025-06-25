@@ -1,4 +1,4 @@
-/* Copyright 1995-1997,2000-2001,2006,2008,2010-2011,2014,2018
+/* Copyright 1995-1997,2000-2001,2006,2008,2010-2011,2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -28,7 +28,7 @@
 #include "gsubr.h"
 #include "numbers.h"
 #include "ports.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "stackchk.h"
 

@@ -31,7 +31,7 @@
 #include "modules.h"
 #include "numbers.h"
 #include "procs.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "version.h"
 

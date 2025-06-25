@@ -50,7 +50,7 @@
 #include "stime.h"
 #include "strings-internal.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 
@@ -328,9 +328,7 @@ scm_c_random_bignum (scm_t_rstate *state, SCM m)
   /* we know the result will be this big */
   mpz_realloc2 (result, m_bits);
 
-  random_chunks =
-    (uint32_t *) scm_gc_calloc (num_chunks * sizeof (uint32_t),
-                                     "random bignum chunks");
+  random_chunks = scm_calloc (num_chunks * sizeof (uint32_t));
 
   do
     {
@@ -370,6 +368,7 @@ scm_c_random_bignum (scm_t_rstate *state, SCM m)
   mpz_clear (zm);
   SCM ret = scm_from_mpz (result);
   mpz_clear (result);
+  free (random_chunks);
   return ret;
 }
 

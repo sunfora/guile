@@ -1,5 +1,5 @@
-#ifndef SCM_THREADS_INTERNAL_H
-#define SCM_THREADS_INTERNAL_H
+#ifndef SCM_TRACE_H
+#define SCM_TRACE_H
 
 /* Copyright 2025 Free Software Foundation, Inc.
 
@@ -96,4 +96,4 @@ scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
                           struct gc_heap *heap,
                           void *trace_data);
 
-#endif  /* SCM_THREADS_INTERNAL_H */
+#endif  /* SCM_TRACE_H */

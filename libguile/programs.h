@@ -21,7 +21,7 @@
 #define _SCM_PROGRAMS_H_
 
 #include <libguile/gc.h>
-#include <libguile/threads.h>
+#include "threads-internal.h"
 
 /*
  * Programs
@@ -122,8 +122,6 @@ scm_program_free_variable_set_x (struct scm_program *program, size_t idx, SCM v)
 {
   program->free_variables[idx] = v;
 }
-
-#include "threads.h"
 
 static inline SCM
 scm_i_make_program (const uint32_t *code)

@@ -39,7 +39,7 @@
 #include "procs.h"
 #include "strings-internal.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "values.h"
 #include "version.h"
 

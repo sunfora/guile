@@ -37,7 +37,7 @@
 #include "hash.h"
 #include "numbers.h"
 #include "ports.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "trace.h"
 #include "version.h"
 

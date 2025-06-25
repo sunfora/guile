@@ -50,6 +50,7 @@
 #include "strings.h"
 #include "strports.h"
 #include "symbols.h"
+#include "threads-internal.h"
 #include "vectors.h"
 #include "version.h"
 

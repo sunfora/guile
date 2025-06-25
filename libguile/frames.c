@@ -35,7 +35,7 @@
 #include "ports.h"
 #include "programs.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "version.h"
 #include "vm.h"

@@ -69,7 +69,7 @@
 #include "vm.h"
 #include "whippet-embedder.h"
 
-#include "threads.h"
+#include "threads-internal.h"
 
 
 
@@ -100,8 +100,8 @@ scm_trace_thread (struct scm_thread *thread,
 
   trace_edge (gc_edge (&thread->result), heap, trace_data);
 
-  /* FIXME: This is not a tagged allocation.  */
-  trace_edge (gc_edge (&thread->dynamic_state), heap, trace_data);
+  /* FIXME: Use scm_trace_dynamic_state or so.  */
+  // trace_edge (gc_edge (&thread->dynamic_state), heap, trace_data);
 
   scm_trace_dynstack (&thread->dynstack, trace_edge, heap, trace_data);
 
@@ -468,8 +468,7 @@ guilify_self_2 (SCM dynamic_state)
   t->continuation_root = scm_cons (scm_thread_handle (t), SCM_EOL);
   t->continuation_base = t->base;
 
-  t->dynamic_state = scm_gc_typed_calloc (scm_t_dynamic_state);
-  t->dynamic_state->thread_local_values = scm_c_make_hash_table (0);
+  t->dynamic_state.thread_local_values = scm_c_make_hash_table (0);
   scm_set_current_dynamic_state (dynamic_state);
 
   scm_dynstack_init_for_thread (&t->dynstack);
@@ -520,7 +519,6 @@ on_thread_exit (void *v)
 
   /* Although this thread has exited, the thread object might still be
      alive.  Release unused memory.  */
-  t->dynamic_state = NULL;
   t->dynstack.base = NULL;
   t->dynstack.top = NULL;
   t->dynstack.limit = NULL;

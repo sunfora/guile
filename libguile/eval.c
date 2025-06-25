@@ -58,7 +58,7 @@
 #include "stackchk.h"
 #include "strings.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "throw.h"
 #include "values.h"
 #include "variable.h"

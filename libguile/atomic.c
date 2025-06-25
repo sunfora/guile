@@ -29,7 +29,7 @@
 #include "extensions.h"
 #include "gsubr.h"
 #include "ports.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "version.h"
 
 #include "atomic.h"

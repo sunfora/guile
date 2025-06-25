@@ -59,7 +59,7 @@
 #include "strings-internal.h"
 #include "strports.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 

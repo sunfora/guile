@@ -1,4 +1,4 @@
-/* Copyright 2001,2005-2006,2009-2012,2016,2018-2019
+/* Copyright 2001,2005-2006,2009-2012,2016,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -33,7 +33,7 @@
 #include "ports.h"
 #include "private-options.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "deprecation.h"
 

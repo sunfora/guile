@@ -35,7 +35,7 @@
 #include "list.h"
 #include "numbers.h"
 #include "pairs.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "vectors-internal.h"
 
 

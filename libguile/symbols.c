@@ -43,7 +43,7 @@
 #include "srfi-13.h"
 #include "strings-internal.h"
 #include "strorder.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 

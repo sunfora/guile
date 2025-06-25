@@ -30,7 +30,7 @@
 #include "gsubr.h"
 #include "list.h"
 #include "ports.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "variable.h"
 

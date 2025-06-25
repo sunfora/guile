@@ -1,4 +1,4 @@
-/* Copyright 1995-1996,1998-2003,2006,2009-2011,2013,2018,2023
+/* Copyright 1995-1996,1998-2003,2006,2009-2011,2013,2018,2023,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -26,7 +26,7 @@
 
 #include "eval.h"
 #include "modules.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 
 #include "vports.h"

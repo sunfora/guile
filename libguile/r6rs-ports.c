@@ -39,7 +39,7 @@
 #include "strings.h"
 #include "symbols.h"
 #include "syscalls.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "values.h"
 #include "variable.h"
 #include "vectors.h"

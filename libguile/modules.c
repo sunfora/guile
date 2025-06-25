@@ -37,7 +37,7 @@
 #include "procprop.h"
 #include "struct.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 

@@ -1,4 +1,4 @@
-/* Copyright 1995-1998,2000-2001,2004,2006,2010,2012-2016,2018-2019
+/* Copyright 1995-1998,2000-2001,2004,2006,2010,2012-2016,2018-2019,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -45,6 +45,7 @@
 #include "strings.h"
 #include "symbols.h"
 #include "throw.h"
+#include "threads-internal.h"
 
 #include "error.h"
 

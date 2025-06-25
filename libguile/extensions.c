@@ -1,4 +1,4 @@
-/* Copyright 2001,2002,2004,2006,2009-2011,2018-2019,2021
+/* Copyright 2001,2002,2004,2006,2009-2011,2018-2019,2021,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -29,7 +29,7 @@
 #include "gsubr.h"
 #include "foreign.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "extensions.h"
 

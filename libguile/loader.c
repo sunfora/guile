@@ -48,7 +48,7 @@
 #include "pairs.h"
 #include "programs.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "trace.h"
 #include "version.h"
 

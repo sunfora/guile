@@ -41,7 +41,7 @@
 
 #include "libguile/gc.h"
 #include "libguile/gc-internal.h"
-#include "libguile/threads.h"
+#include "libguile/threads-internal.h"
 
 
 

@@ -56,7 +56,7 @@
 #include "srfi-4.h"
 #include "strings-internal.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "uniform.h"
 #include "version.h"
 

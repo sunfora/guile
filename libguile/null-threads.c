@@ -1,4 +1,4 @@
-/* Copyright 2002,2006,2008,2018
+/* Copyright 2002,2006,2008,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -27,7 +27,7 @@
 
 
 #if SCM_USE_NULL_THREADS
-#include "null-threads.h"
+#include "null-threads-internal.h"
 
 static scm_i_pthread_key_t *all_keys = NULL;
 

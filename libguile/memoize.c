@@ -42,7 +42,7 @@
 #include "print.h"
 #include "strings-internal.h"
 #include "symbols.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "throw.h"
 #include "variable.h"
 #include "vectors.h"
@@ -99,7 +99,7 @@ do_push_fluid (SCM fluid, SCM val)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
   scm_dynstack_push_fluid (&thread->dynstack, fluid, val,
-                           thread->dynamic_state);
+                           &thread->dynamic_state);
   return SCM_UNSPECIFIED;
 }
 
@@ -107,7 +107,7 @@ static SCM
 do_pop_fluid (void)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
-  scm_dynstack_unwind_fluid (&thread->dynstack, thread->dynamic_state);
+  scm_dynstack_unwind_fluid (&thread->dynstack, &thread->dynamic_state);
   return SCM_UNSPECIFIED;
 }
 
@@ -116,7 +116,7 @@ do_push_dynamic_state (SCM state)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
   scm_dynstack_push_dynamic_state (&thread->dynstack, state,
-                                   thread->dynamic_state);
+                                   &thread->dynamic_state);
   return SCM_UNSPECIFIED;
 }
 
@@ -125,7 +125,7 @@ do_pop_dynamic_state (void)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
   scm_dynstack_unwind_dynamic_state (&thread->dynstack,
-                                     thread->dynamic_state);
+                                     &thread->dynamic_state);
   return SCM_UNSPECIFIED;
 }
 

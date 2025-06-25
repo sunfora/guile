@@ -71,7 +71,7 @@
 #include "ports.h"
 #include "simpos.h"
 #include "strings-internal.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "values.h"
 
 #include "numbers.h"

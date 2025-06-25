@@ -66,6 +66,7 @@
 #include "strings-internal.h"
 #include "symbols.h"
 #include "syscalls.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "version.h"
 

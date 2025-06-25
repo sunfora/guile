@@ -28,7 +28,7 @@
 #include <unistd.h>
 
 #include "gc-inline.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "gc.h"
 

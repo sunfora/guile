@@ -33,7 +33,7 @@
 #include "boolean.h"
 #include "numbers.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 
 #include "integers.h"
 

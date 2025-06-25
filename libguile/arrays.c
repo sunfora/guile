@@ -49,7 +49,7 @@
 #include "srfi-13.h"
 #include "srfi-4.h"
 #include "strings.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "uniform.h"
 #include "variable.h"
 #include "vectors.h"

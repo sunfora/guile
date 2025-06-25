@@ -34,7 +34,7 @@
 #include "instructions.h"
 #include "intrinsics.h"
 #include "simpos.h" /* scm_getenv_int */
-#include "threads.h"
+#include "threads-internal.h"
 #include "vm-builtins.h"
 #include "vm-operations.h"
 

@@ -36,7 +36,7 @@
 #include "eval.h"
 #include "fluids-internal.h"
 #include "variable.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "trace.h"
 
 #include "dynstack.h"
@@ -442,7 +442,7 @@ scm_dynstack_wind_1 (scm_t_dynstack *dynstack, scm_t_bits *item)
     case SCM_DYNSTACK_TYPE_WITH_FLUID:
       scm_swap_fluid (WITH_FLUID_FLUID (item),
                       WITH_FLUID_VALUE_BOX (item),
-                      SCM_I_CURRENT_THREAD->dynamic_state);
+                      &SCM_I_CURRENT_THREAD->dynamic_state);
       break;
 
     case SCM_DYNSTACK_TYPE_PROMPT:
@@ -499,7 +499,7 @@ scm_dynstack_unwind_1 (scm_t_dynstack *dynstack)
     case SCM_DYNSTACK_TYPE_WITH_FLUID:
       scm_swap_fluid (WITH_FLUID_FLUID (words),
                       WITH_FLUID_VALUE_BOX (words),
-                      SCM_I_CURRENT_THREAD->dynamic_state);
+                      &SCM_I_CURRENT_THREAD->dynamic_state);
       clear_scm_t_bits (words, WITH_FLUID_WORDS);
       break;
 

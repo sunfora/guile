@@ -94,6 +94,7 @@
 #include "strings.h"
 #include "symbols.h"
 #include "syscalls.h"
+#include "threads-internal.h"
 #include "vectors.h"
 
 #include "filesys.h"

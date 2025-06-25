@@ -40,7 +40,7 @@
 #include "pairs.h"
 #include "ports.h"
 #include "procs.h"
-#include "threads.h"
+#include "threads-internal.h"
 #include "variable.h"
 #include "vectors.h"
 
