@@ -1,7 +1,7 @@
 #ifndef SCM_CACHE_INTERNAL_H
 #define SCM_CACHE_INTERNAL_H
 
-/* Copyright 2016,2018
+/* Copyright 2016,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -44,14 +44,6 @@ struct scm_cache
   scm_t_bits eviction_cookie;
   struct scm_cache_entry entries[SCM_CACHE_SIZE];
 };
-
-static inline struct scm_cache*
-scm_make_cache (void)
-{
-  struct scm_cache *ret = scm_gc_typed_calloc (struct scm_cache);
-  ret->eviction_cookie = (scm_t_bits) ret;
-  return ret;
-}
 
 static inline int
 scm_cache_full_p (struct scm_cache *cache)
