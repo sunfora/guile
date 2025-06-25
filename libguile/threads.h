@@ -100,11 +100,6 @@ struct scm_thread {
   /* Stack base.  Used when checking for C stack overflow.  */
   SCM_STACKITEM *base;
 
-#if SCM_HAVE_AUXILIARY_STACK
-  /* Auxiliary stack base. */
-  SCM_STACKITEM *auxiliary_stack_base;
-#endif
-
   /* For joinable threads, a cond to wait on joining, and a lock to
      protect the results.  #f if not joinable.  */
   SCM join_cond;

@@ -28,10 +28,6 @@
 #include <string.h>
 #include <stdio.h>
 
-#if SCM_HAVE_AUXILIARY_STACK
-#include <ucontext.h>
-#endif
-
 #include "async.h"
 #include "backtrace.h"
 #include "boolean.h"
@@ -146,53 +142,6 @@ pin_conservative_roots (scm_thread *thread, void *base, size_t size)
 # define SCM_FLUSH_REGISTER_WINDOWS /* empty */
 #endif
 
-static void
-capture_auxiliary_stack (scm_thread *thread, struct scm_continuation *continuation)
-{
-#if SCM_HAVE_AUXILIARY_STACK
-# if !defined __ia64 || !defined __ia64__
-# error missing auxiliary stack implementation for architecture
-# endif
-  char *top;
-  ucontext_t ctx;
-
-  if (getcontext (&ctx) != 0)
-    abort ();
-
-#if defined __hpux
-  __uc_get_ar_bsp (ctx, (uint64_t *) &top);
-#elif defined linux
-  top = (char *) ctx.uc_mcontext.sc_ar_bsp;
-#elif defined __FreeBSD__
-  top = (char *)(ctx.uc_mcontext.mc_special.bspstore
-                 + ctx->uc_mcontext.mc_special.ndirty);
-#else
-#error missing auxiliary stack implementation for ia64 on this OS
-#endif
-
-  continuation->auxiliary_stack_size =
-    top - (char *) thread->auxiliary_stack_base;
-  continuation->auxiliary_stack =
-    scm_allocate_sloppy (SCM_I_CURRENT_THREAD,
-                         continuation->auxiliary_stack_size);
-  memcpy (continuation->auxiliary_stack, thread->auxiliary_stack_base,
-          continuation->auxiliary_stack_size);
-
-  pin_conservative_roots (thread,
-                          continuation->auxiliary_stack,
-                          continuation->auxiliary_stack_size);
-#endif /* SCM_HAVE_AUXILIARY_STACK */
-}
-
-static void
-restore_auxiliary_stack (scm_thread *thread, struct scm_continuation *continuation)
-{
-#if SCM_HAVE_AUXILIARY_STACK
-  memcpy (thread->auxiliary_stack_base, continuation->auxiliary_stack,
-          continuation->auxiliary_stack_size);
-#endif
-}
-
 SCM 
 scm_i_make_continuation (scm_thread *thread, struct scm_vm_cont *vm_cont)
 {
@@ -205,7 +154,6 @@ scm_i_make_continuation (scm_thread *thread, struct scm_vm_cont *vm_cont)
   continuation->tag = scm_tc16_continuation;
   memcpy (continuation->jmpbuf, thread->vm.registers, sizeof (jmp_buf));
   pin_conservative_roots (thread, continuation->jmpbuf, sizeof (jmp_buf));
-  capture_auxiliary_stack (thread, continuation);
   continuation->root = thread->continuation_root;
   continuation->vm_cont = vm_cont;
   SCM_STACKITEM * src = thread->continuation_base;
@@ -301,7 +249,6 @@ copy_stack_and_call (struct scm_continuation *continuation,
 
   memcpy (dst, continuation->stack,
 	  sizeof (SCM_STACKITEM) * continuation->num_stack_items);
-  restore_auxiliary_stack (thread, continuation);
 
   scm_dynstack_wind (&thread->dynstack, joint);
 

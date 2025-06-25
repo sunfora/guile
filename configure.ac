@@ -1109,10 +1109,6 @@ main (int argc, char **argv)
 WHIPPET_PKG_COLLECTOR(bdw)
 WHIPPET_PKG
 
-# Machines with an auxiliary stack (ia64) are not supported.
-SCM_I_GSC_HAVE_AUXILIARY_STACK=0
-AC_SUBST([SCM_I_GSC_HAVE_AUXILIARY_STACK])
-
 AC_CHECK_SIZEOF(float)
 if test "$ac_cv_sizeof_float" -le "$ac_cv_sizeof_long"; then
     AC_DEFINE([SCM_SINGLES], 1,

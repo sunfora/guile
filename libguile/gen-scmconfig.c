@@ -1,4 +1,4 @@
-/* Copyright 2003-2013, 2018, 2020-2022
+/* Copyright 2003-2013, 2018, 2020-2022, 2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -358,10 +358,6 @@ main (int argc, char *argv[])
       SCM_I_GSC_ICONVEH_QUESTION_MARK);
   pf ("#define SCM_ICONVEH_ESCAPE_SEQUENCE %d\n",
       SCM_I_GSC_ICONVEH_ESCAPE_SEQUENCE);  
-
-  pf ("\n");
-  pf ("/* Define to 1 if there is an auxiliary stack, as in ia64.  */\n");
-  pf ("#define SCM_HAVE_AUXILIARY_STACK %d\n", SCM_I_GSC_HAVE_AUXILIARY_STACK);
 
   pf ("\n");
   pf ("/* Define to 1 to use mini GMP.  */\n");

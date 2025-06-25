@@ -40,10 +40,6 @@ struct scm_continuation
 {
   scm_t_bits tag;
   jmp_buf jmpbuf;
-#if SCM_HAVE_AUXILIARY_STACK
-  void *auxiliary_stack;
-  unsigned long auxiliary_stack_size;
-#endif
   SCM root;                 /* continuation root identifier.  */
   struct scm_vm_cont *vm_cont; /* vm's stack and regs */
 
