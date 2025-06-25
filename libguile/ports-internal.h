@@ -72,6 +72,26 @@ struct scm_t_port_type
   SCM input_class, output_class, input_output_class;
 };
 
+static inline int
+scm_is_port_type (SCM x)
+{
+  return SCM_HAS_TYP7 (x, scm_tc7_port_type);
+}
+
+static inline struct scm_t_port_type *
+scm_to_port_type (SCM x)
+{
+  if (!scm_is_port_type (x))
+    abort ();
+  return (struct scm_t_port_type *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_port_type (struct scm_t_port_type *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
 /* Port buffers.
 
    It's important to avoid calling into the kernel too many times.  For
