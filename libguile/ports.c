@@ -250,9 +250,10 @@ scm_make_port_type (char *name,
 {
   scm_t_port_type *desc;
 
-  desc = scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (*desc));
+  desc = scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*desc));
   memset (desc, 0, sizeof (*desc));
 
+  desc->tag = scm_tc7_port_type;
   desc->name = name;
   desc->print = scm_port_print;
   desc->c_read = read;

@@ -42,6 +42,7 @@ typedef enum scm_t_port_type_flags {
 /* port-type description.  */
 struct scm_t_port_type
 {
+  scm_t_bits tag;
   char *name;
   int (*print) (SCM exp, SCM port, scm_print_state *pstate);
 
