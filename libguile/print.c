@@ -627,6 +627,7 @@ print_vector (SCM v, size_t len, SCM (*ref) (SCM, size_t),
 static void
 iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 {
+  struct scm_thread *thr = SCM_I_CURRENT_THREAD;
   switch (SCM_ITAG3 (exp))
     {
     case scm_tc3_tc7_1:
@@ -736,7 +737,7 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
 	      scm_puts ("#<uninterned-symbol ", port);
 	      print_symbol (exp, port);
 	      scm_putc (' ', port);
-	      scm_uintprint (SCM_UNPACK (exp), 16, port);
+	      scm_uintprint (scm_gc_object_address (thr, exp), 16, port);
 	      scm_putc ('>', port);
 	    }
 	  break;
@@ -845,17 +846,17 @@ iprin1 (SCM exp, SCM port, scm_print_state *pstate)
                 break;
               case scm_tc16_random_state:
                 scm_puts ("#<random-state ", port);
-                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_uintprint (scm_gc_object_address (thr, exp), 16, port);
                 scm_putc ('>', port);
                 break;
               case scm_tc16_regexp:
                 scm_puts ("#<regexp ", port);
-                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_uintprint (scm_gc_object_address (thr, exp), 16, port);
                 scm_putc ('>', port);
                 break;
               case scm_tc16_locale:
                 scm_puts ("#<locale ", port);
-                scm_uintprint (SCM_UNPACK (exp), 16, port);
+                scm_uintprint (scm_gc_object_address (thr, exp), 16, port);
                 scm_putc ('>', port);
                 break;
               default:
@@ -936,14 +937,6 @@ scm_ipruk (char *hdr, SCM ptr, SCM port)
 {
   scm_puts ("#<unknown-", port);
   scm_puts (hdr, port);
-  if (1) /* (scm_in_heap_p (ptr)) */ /* FIXME */
-    {
-      scm_puts (" (0x", port);
-      scm_uintprint (SCM_CELL_WORD_0 (ptr), 16, port);
-      scm_puts (" . 0x", port);
-      scm_uintprint (SCM_CELL_WORD_1 (ptr), 16, port);
-      scm_puts (") @", port);
-    }
   scm_puts (" 0x", port);
   scm_uintprint (SCM_UNPACK (ptr), 16, port);
   scm_putc ('>', port);

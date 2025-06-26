@@ -242,6 +242,8 @@ scm_i_struct_inherit_vtable_magic (SCM vtable, SCM obj)
     }
 
   SCM_SET_VTABLE_FLAGS (obj, SCM_VTABLE_FLAG_VALIDATED);
+
+  scm_gc_pin_object (SCM_I_CURRENT_THREAD, obj);
 }
 #undef FUNC_NAME
 
@@ -536,6 +538,8 @@ scm_i_make_vtable_vtable (SCM fields)
     else
       SCM_STRUCT_SLOT_SET (obj, n, SCM_BOOL_F);
 
+  scm_gc_pin_object (SCM_I_CURRENT_THREAD, obj);
+
   return obj;
 }
 #undef FUNC_NAME
@@ -726,14 +730,6 @@ SCM_DEFINE (scm_struct_vtable, "struct-vtable", 1, 0, 0,
  * a backward compatible solution until agreement has been achieved on
  * how to associate names with vtables.
  */
-
-unsigned long
-scm_struct_ihashq (SCM obj, unsigned long n, void *closure)
-{
-  /* The length of the hash table should be a relative prime it's not
-     necessary to shift down the address.  */
-  return SCM_UNPACK (obj) % n;
-}
 
 SCM_DEFINE (scm_struct_vtable_name, "struct-vtable-name", 1, 0, 0, 
             (SCM vtable),

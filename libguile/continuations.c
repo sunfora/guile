@@ -109,7 +109,7 @@ scm_i_print_continuation (SCM obj, SCM port, scm_print_state *state SCM_UNUSED)
   scm_puts ("#<continuation ", port);
   scm_intprint (continuation->num_stack_items, 10, port);
   scm_puts (" @ ", port);
-  scm_uintprint (SCM_UNPACK (obj), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, obj), 16, port);
   scm_putc ('>', port);
   return 1;
 }
@@ -128,7 +128,7 @@ pin_conservative_roots (scm_thread *thread, void *base, size_t size)
       struct gc_ref ref = gc_resolve_conservative_ref (heap, maybe_ref, 0);
       if (!gc_ref_is_null (ref))
         gc_pin_object (mut, ref);
-    }
+     }
 }
 
 /* James Clark came up with this neat one instruction fix for

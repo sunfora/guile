@@ -641,7 +641,7 @@ scm_i_hashtable_print (SCM exp, SCM port, scm_print_state *pstate)
   struct scm_t_hashtable *ht = scm_to_hashtable (exp);
   
   scm_puts ("#<hash-table ", port);
-  scm_uintprint (SCM_UNPACK (exp), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, exp), 16, port);
   scm_putc (' ', port);
   scm_uintprint (hashtable_n_items (ht), 10, port);
   scm_putc ('/', port);

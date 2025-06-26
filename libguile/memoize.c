@@ -99,7 +99,7 @@ do_push_fluid (SCM fluid, SCM val)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
   scm_dynstack_push_fluid (&thread->dynstack, fluid, val,
-                           &thread->dynamic_state);
+                           thread);
   return SCM_UNSPECIFIED;
 }
 
@@ -107,7 +107,7 @@ static SCM
 do_pop_fluid (void)
 {
   scm_thread *thread = SCM_I_CURRENT_THREAD;
-  scm_dynstack_unwind_fluid (&thread->dynstack, &thread->dynamic_state);
+  scm_dynstack_unwind_fluid (&thread->dynstack, thread);
   return SCM_UNSPECIFIED;
 }
 

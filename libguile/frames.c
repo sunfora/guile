@@ -60,7 +60,8 @@ void
 scm_i_frame_print (SCM frame, SCM port, scm_print_state *pstate)
 {
   scm_puts ("#<frame ", port);
-  scm_uintprint (SCM_UNPACK (frame), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, frame),
+                 16, port);
   if (scm_module_system_booted_p)
     {
       SCM name = scm_frame_procedure_name (frame);

@@ -533,7 +533,7 @@ int
 scm_i_print_finalizer (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
 {
   scm_puts ("#<finalizer ", port);
-  scm_uintprint (SCM_UNPACK (exp), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, exp), 16, port);
   scm_puts (")>", port);
   return 1;
 }

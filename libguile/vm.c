@@ -137,7 +137,7 @@ void
 scm_i_vm_cont_print (SCM x, SCM port, scm_print_state *pstate)
 {
   scm_puts ("#<vm-continuation ", port);
-  scm_uintprint (SCM_UNPACK (x), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, x), 16, port);
   scm_puts (">", port);
 }
 

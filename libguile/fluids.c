@@ -188,7 +188,7 @@ scm_i_fluid_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
     scm_puts ("#<thread-local-fluid ", port);
   else
     scm_puts ("#<fluid ", port);
-  scm_intprint (SCM_UNPACK (exp), 16, port);
+  scm_intprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, exp), 16, port);
   scm_putc ('>', port);
 }
 
@@ -196,7 +196,7 @@ void
 scm_i_dynamic_state_print (SCM exp, SCM port, scm_print_state *pstate SCM_UNUSED)
 {
   scm_puts ("#<dynamic-state ", port);
-  scm_intprint (SCM_UNPACK (exp), 16, port);
+  scm_intprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, exp), 16, port);
   scm_putc ('>', port);
 }
 
@@ -282,8 +282,9 @@ SCM_DEFINE (scm_fluid_thread_local_p, "fluid-thread-local?", 1, 0, 0,
 #undef FUNC_NAME
 
 static void
-fluid_set_x (scm_t_dynamic_state *dynamic_state, SCM fluid, SCM value)
+fluid_set_x (scm_thread *thread, SCM fluid, SCM value)
 {
+  scm_t_dynamic_state *dynamic_state = &thread->dynamic_state;
   struct scm_cache_entry *entry;
   struct scm_cache_entry evicted = { 0, 0 };
 
@@ -294,7 +295,7 @@ fluid_set_x (scm_t_dynamic_state *dynamic_state, SCM fluid, SCM value)
       return;
     }
 
-  scm_cache_insert (&dynamic_state->cache, fluid, value, &evicted);
+  scm_cache_insert (thread, &dynamic_state->cache, fluid, value, &evicted);
 
   if (evicted.key != 0)
     {
@@ -325,10 +326,11 @@ fluid_set_x (scm_t_dynamic_state *dynamic_state, SCM fluid, SCM value)
 
 /* Return value can be SCM_UNDEFINED; caller checks.  */
 static SCM
-fluid_ref (scm_t_dynamic_state *dynamic_state, SCM fluid)
+fluid_ref (scm_thread *thread, SCM fluid)
 {
   SCM val;
   struct scm_cache_entry *entry;
+  scm_t_dynamic_state *dynamic_state = &thread->dynamic_state;
 
   entry = scm_cache_lookup (&dynamic_state->cache, fluid);
   if (scm_is_eq (SCM_PACK (entry->key), fluid))
@@ -342,7 +344,7 @@ fluid_ref (scm_t_dynamic_state *dynamic_state, SCM fluid)
                                            fluid_default_value (scm_to_fluid (fluid)));
 
   /* Cache this lookup.  */
-  fluid_set_x (dynamic_state, fluid, val);
+  fluid_set_x (thread, fluid, val);
 
   return val;
 }
@@ -350,7 +352,7 @@ fluid_ref (scm_t_dynamic_state *dynamic_state, SCM fluid)
 SCM
 scm_i_fluid_ref (scm_thread *thread, SCM fluid)
 {
-  SCM ret = fluid_ref (&thread->dynamic_state, fluid);
+  SCM ret = fluid_ref (thread, fluid);
 
   if (SCM_UNBNDP (ret))
     scm_misc_error ("fluid-ref", "unbound fluid: ~S", scm_list_1 (fluid));
@@ -379,10 +381,10 @@ SCM_DEFINE (scm_fluid_ref_star, "fluid-ref*", 2, 0, 0,
 #define FUNC_NAME s_scm_fluid_ref_star
 {
   SCM ret;
-  size_t c_depth;
 
   SCM_VALIDATE_FLUID (1, fluid);
-  c_depth = SCM_NUM2SIZE (2, depth);
+  size_t c_depth = SCM_NUM2SIZE (2, depth);
+  scm_thread *thread = SCM_I_CURRENT_THREAD;
 
   /* Because this function is called to look up the current exception
      handler and this can happen in an out-of-memory situation, we avoid
@@ -390,7 +392,7 @@ SCM_DEFINE (scm_fluid_ref_star, "fluid-ref*", 2, 0, 0,
      disappearing link.  */
   if (c_depth == 0)
     {
-      scm_t_dynamic_state *dynamic_state = &SCM_I_CURRENT_THREAD->dynamic_state;
+      scm_t_dynamic_state *dynamic_state = &thread->dynamic_state;
       struct scm_cache_entry *entry;
 
       entry = scm_cache_lookup (&dynamic_state->cache, fluid);
@@ -429,7 +431,7 @@ SCM_DEFINE (scm_fluid_set_x, "fluid-set!", 2, 0, 0,
 #define FUNC_NAME s_scm_fluid_set_x
 {
   SCM_VALIDATE_FLUID (1, fluid);
-  fluid_set_x (&SCM_I_CURRENT_THREAD->dynamic_state, fluid, value);
+  fluid_set_x (SCM_I_CURRENT_THREAD, fluid, value);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
@@ -443,7 +445,7 @@ SCM_DEFINE (scm_fluid_unset_x, "fluid-unset!", 1, 0, 0,
      suite demands it, but I would prefer not to.  */
   SCM_VALIDATE_FLUID (1, fluid);
   SCM_SET_CELL_OBJECT_1 (fluid, SCM_UNDEFINED);
-  fluid_set_x (&SCM_I_CURRENT_THREAD->dynamic_state, fluid, SCM_UNDEFINED);
+  fluid_set_x (SCM_I_CURRENT_THREAD, fluid, SCM_UNDEFINED);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
@@ -456,7 +458,7 @@ SCM_DEFINE (scm_fluid_bound_p, "fluid-bound?", 1, 0, 0,
 {
   SCM val;
   SCM_VALIDATE_FLUID (1, fluid);
-  val = fluid_ref (&SCM_I_CURRENT_THREAD->dynamic_state, fluid);
+  val = fluid_ref (SCM_I_CURRENT_THREAD, fluid);
   return scm_from_bool (! (SCM_UNBNDP (val)));
 }
 #undef FUNC_NAME
@@ -468,10 +470,10 @@ apply_thunk (void *thunk)
 }
 
 void
-scm_swap_fluid (SCM fluid, SCM value_box, scm_t_dynamic_state *dynstate)
+scm_swap_fluid (scm_thread *thread, SCM fluid, SCM value_box)
 {
-  SCM val = fluid_ref (dynstate, fluid);
-  fluid_set_x (dynstate, fluid, SCM_VARIABLE_REF (value_box));
+  SCM val = fluid_ref (thread, fluid);
+  fluid_set_x (thread, fluid, SCM_VARIABLE_REF (value_box));
   SCM_VARIABLE_SET (value_box, val);
 }
   
@@ -505,7 +507,7 @@ scm_c_with_fluids (SCM fluids, SCM values, SCM (*cproc) (), void *cdata)
     {
       scm_dynstack_push_fluid (&thread->dynstack,
                                SCM_CAR (fluids), SCM_CAR (values),
-                               &thread->dynamic_state);
+                               thread);
       fluids = SCM_CDR (fluids);
       values = SCM_CDR (values);
     }
@@ -513,7 +515,7 @@ scm_c_with_fluids (SCM fluids, SCM values, SCM (*cproc) (), void *cdata)
   ans = cproc (cdata);
 
   for (i = 0; i < flen; i++)
-    scm_dynstack_unwind_fluid (&thread->dynstack, &thread->dynamic_state);
+    scm_dynstack_unwind_fluid (&thread->dynstack, thread);
 
   return ans;
 }
@@ -534,9 +536,9 @@ scm_c_with_fluid (SCM fluid, SCM value, SCM (*cproc) (), void *cdata)
   scm_thread *thread = SCM_I_CURRENT_THREAD;
 
   scm_dynstack_push_fluid (&thread->dynstack, fluid, value,
-                           &thread->dynamic_state);
+                           thread);
   ans = cproc (cdata);
-  scm_dynstack_unwind_fluid (&thread->dynstack, &thread->dynamic_state);
+  scm_dynstack_unwind_fluid (&thread->dynstack, thread);
 
   return ans;
 }
@@ -545,10 +547,10 @@ scm_c_with_fluid (SCM fluid, SCM value, SCM (*cproc) (), void *cdata)
 static void
 swap_fluid (SCM data)
 {
-  scm_t_dynamic_state *dynstate = &SCM_I_CURRENT_THREAD->dynamic_state;
+  scm_thread *thread = SCM_I_CURRENT_THREAD;
   SCM f = SCM_CAR (data);
-  SCM t = fluid_ref (dynstate, f);
-  fluid_set_x (dynstate, f, SCM_CDR (data));
+  SCM t = fluid_ref (thread, f);
+  fluid_set_x (thread, f, SCM_CDR (data));
   SCM_SETCDR (data, t);
 }
 

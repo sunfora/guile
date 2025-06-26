@@ -115,7 +115,7 @@ void
 scm_i_atomic_box_print (SCM exp, SCM port, scm_print_state *pstate)
 {
   scm_puts ("#<atomic-box ", port);
-  scm_uintprint (SCM_UNPACK (exp), 16, port);
+  scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, exp), 16, port);
   scm_puts (" value: ", port);
   scm_iprin1 (scm_atomic_box_ref (exp), port, pstate);
   scm_putc ('>', port);

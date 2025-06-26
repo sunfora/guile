@@ -272,7 +272,7 @@ SCM_DEFINE (scm_scm_to_pointer, "scm->pointer", 1, 0, 0,
             "of @var{scm}.")
 #define FUNC_NAME s_scm_scm_to_pointer
 {
-  return make_pointer_1 (SCM_UNPACK (scm), scm);
+  return make_pointer_1 (scm_gc_object_address (SCM_I_CURRENT_THREAD, scm), scm);
 }
 #undef FUNC_NAME
 

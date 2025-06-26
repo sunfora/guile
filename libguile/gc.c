@@ -421,7 +421,7 @@ SCM_DEFINE (scm_object_address, "object-address", 1, 0, 0,
 	    "returned by this function for @var{obj}")
 #define FUNC_NAME s_scm_object_address
 {
-  return scm_from_ulong (SCM_UNPACK (obj));
+  return scm_from_ulong (scm_gc_object_address (SCM_I_CURRENT_THREAD, obj));
 }
 #undef FUNC_NAME
 
@@ -451,6 +451,21 @@ scm_i_gc (const char *what)
 /* {GC Protection Helper Functions}
  */
 
+
+void
+scm_gc_pin_object (struct scm_thread *thr, SCM x)
+{
+  if (SCM_IMP (x))
+    return;
+  gc_pin_object (thr->mutator, scm_to_ref (x));
+}
+
+uintptr_t
+scm_gc_object_address (struct scm_thread *thr, SCM x)
+{
+  scm_gc_pin_object (thr, x);
+  return SCM_UNPACK (x);
+}
 
 /*
  * If within a function you need to protect one or more scheme objects from

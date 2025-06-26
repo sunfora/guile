@@ -79,7 +79,7 @@ scm_cache_lookup (struct scm_cache *cache, SCM k)
 }
 
 static inline void
-scm_cache_insert (struct scm_cache *cache, SCM k, SCM v,
+scm_cache_insert (struct scm_thread *thr, struct scm_cache *cache, SCM k, SCM v,
                   struct scm_cache_entry *evicted)
 {
   struct scm_cache_entry *entry;
@@ -95,7 +95,9 @@ scm_cache_insert (struct scm_cache *cache, SCM k, SCM v,
   memmove (cache->entries,
            cache->entries + 1,
            (entry - cache->entries) * sizeof (*entry));
-  entry->key = SCM_UNPACK (k);
+  // FIXME: Perhaps we should just reorder after a GC in which a fluid
+  // is moved.  For now, pin the key.
+  entry->key = scm_gc_object_address (thr, k);
   entry->value = SCM_UNPACK (v);
 }
 

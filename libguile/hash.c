@@ -40,6 +40,7 @@
 #include "struct.h"
 #include "symbols.h"
 #include "syntax.h"
+#include "threads-internal.h"
 #include "vectors.h"
 
 #include "hash.h"
@@ -232,33 +233,6 @@ scm_i_utf8_string_hash (const char *str, size_t len)
   return ret;
 }
 
-static unsigned long scm_raw_ihashq (scm_t_bits key);
-static unsigned long scm_raw_ihash (SCM obj, size_t depth);
-
-/* Return the hash of struct OBJ.  Traverse OBJ's fields to compute the
-   result, unless DEPTH is zero.  Assumes that OBJ is a struct.  */
-static unsigned long
-scm_i_struct_hash (SCM obj, size_t depth)
-{
-  size_t struct_size, field_num;
-  unsigned long hash;
-
-  struct_size = SCM_STRUCT_SIZE (obj);
-
-  hash = scm_raw_ihashq (SCM_UNPACK (SCM_STRUCT_VTABLE (obj)));
-  if (depth > 0)
-    {
-      for (field_num = 0; field_num < struct_size; field_num++)
-        if (SCM_STRUCT_FIELD_IS_UNBOXED (obj, field_num))
-          hash ^= scm_raw_ihashq (SCM_STRUCT_DATA_REF (obj, field_num));
-        else
-          hash ^= scm_raw_ihash (SCM_STRUCT_SLOT_REF (obj, field_num),
-                                 depth / 2);
-    }
-
-  return hash;
-}
-
 /* Thomas Wang's integer hasher, from
    http://www.cris.com/~Ttwang/tech/inthash.htm.  */
 static unsigned long
@@ -284,6 +258,39 @@ scm_raw_ihashq (scm_t_bits key)
     }
   key >>= 2; /* Ensure that it fits in a fixnum.  */
   return key;
+}
+
+static unsigned long
+scm_pinned_ihashq (SCM x)
+{
+  scm_gc_pin_object (SCM_I_CURRENT_THREAD, x);
+
+  return scm_raw_ihashq (SCM_UNPACK (x));
+}
+
+/* Return the hash of struct OBJ.  Traverse OBJ's fields to compute the
+   result, unless DEPTH is zero.  Assumes that OBJ is a struct.  */
+static unsigned long scm_raw_ihash (SCM obj, size_t depth);
+static unsigned long
+scm_i_struct_hash (SCM obj, size_t depth)
+{
+  size_t struct_size, field_num;
+  unsigned long hash;
+
+  struct_size = SCM_STRUCT_SIZE (obj);
+
+  hash = scm_pinned_ihashq (SCM_STRUCT_VTABLE (obj));
+  if (depth > 0)
+    {
+      for (field_num = 0; field_num < struct_size; field_num++)
+        if (SCM_STRUCT_FIELD_IS_UNBOXED (obj, field_num))
+          hash ^= scm_raw_ihashq (SCM_STRUCT_DATA_REF (obj, field_num));
+        else
+          hash ^= scm_raw_ihash (SCM_STRUCT_SLOT_REF (obj, field_num),
+                                 depth / 2);
+    }
+
+  return hash;
 }
 
 /* `depth' is used to limit recursion. */
@@ -347,7 +354,7 @@ scm_raw_ihash (SCM obj, size_t depth)
     case scm_tc7_program:
     case scm_tc7_vm_cont:
     case scm_tc7_port:
-      return scm_raw_ihashq (SCM_UNPACK (obj));
+      return scm_pinned_ihashq (obj);
 
     case scm_tcs_cons_imcar: 
     case scm_tcs_cons_nimcar:
@@ -369,7 +376,7 @@ scm_raw_ihash (SCM obj, size_t depth)
 unsigned long
 scm_ihashq (SCM obj, unsigned long n)
 {
-  return scm_raw_ihashq (SCM_UNPACK (obj)) % n;
+  return scm_pinned_ihashq (obj) % n;
 }
 
 
@@ -402,7 +409,7 @@ scm_ihashv (SCM obj, unsigned long n)
   if (SCM_NUMP(obj))
     return scm_raw_ihash (obj, 10) % n;
   else
-    return scm_raw_ihashq (SCM_UNPACK (obj)) % n;
+    return scm_pinned_ihashq (obj) % n;
 }
 
 

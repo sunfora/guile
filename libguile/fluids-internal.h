@@ -79,8 +79,7 @@ struct scm_dynamic_state
 
 SCM_INTERNAL SCM scm_i_fluid_ref (scm_thread *thread, SCM fluid);
 
-SCM_INTERNAL void scm_swap_fluid (SCM fluid, SCM value_box,
-                                  scm_t_dynamic_state *dynamic_state);
+SCM_INTERNAL void scm_swap_fluid (scm_thread *thread, SCM fluid, SCM value_box);
 
 SCM_INTERNAL SCM scm_dynamic_state_ref (SCM state, SCM fluid, SCM dflt);
 

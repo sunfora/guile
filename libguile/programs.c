@@ -126,20 +126,23 @@ scm_i_program_print (SCM program, SCM port, scm_print_state *pstate)
     {
       /* twingliness */
       scm_puts ("#<continuation ", port);
-      scm_uintprint (SCM_UNPACK (program), 16, port);
+      scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, program),
+                     16, port);
       scm_putc ('>', port);
     }
   else if (scm_program_is_partial_continuation (p))
     {
       /* twingliness */
       scm_puts ("#<partial-continuation ", port);
-      scm_uintprint (SCM_UNPACK (program), 16, port);
+      scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, program),
+                     16, port);
       scm_putc ('>', port);
     }
   else if (scm_is_false (write_program) || print_error)
     {
       scm_puts ("#<program ", port);
-      scm_uintprint (SCM_UNPACK (program), 16, port);
+      scm_uintprint (scm_gc_object_address (SCM_I_CURRENT_THREAD, program),
+                     16, port);
       scm_putc (' ', port);
       scm_uintprint ((uintptr_t) p->code, 16, port);
       scm_putc ('>', port);

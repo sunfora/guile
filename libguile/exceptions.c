@@ -156,8 +156,7 @@ scm_c_with_exception_handler (SCM type, scm_t_exception_handler handler,
                             mra,
                             &registers);
   scm_dynstack_push_fluid (dynstack, exception_handler_fluid,
-                           scm_cons (prompt_tag, type),
-                           dynamic_state);
+                           scm_cons (prompt_tag, type), t);
 
   if (setjmp (registers))
     {
@@ -182,7 +181,7 @@ scm_c_with_exception_handler (SCM type, scm_t_exception_handler handler,
 
   SCM res = thunk (thunk_data);
 
-  scm_dynstack_unwind_fluid (dynstack, dynamic_state);
+  scm_dynstack_unwind_fluid (dynstack, t);
   scm_dynstack_pop (dynstack);
 
   return res;

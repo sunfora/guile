@@ -179,13 +179,13 @@ static void
 push_fluid (scm_thread *thread, SCM fluid, SCM value)
 {
   scm_dynstack_push_fluid (&thread->dynstack, fluid, value,
-                           &thread->dynamic_state);
+                           thread);
 }
 
 static void
 pop_fluid (scm_thread *thread)
 {
-  scm_dynstack_unwind_fluid (&thread->dynstack, &thread->dynamic_state);
+  scm_dynstack_unwind_fluid (&thread->dynstack, thread);
 }
 
 static SCM
