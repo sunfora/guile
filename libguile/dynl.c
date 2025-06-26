@@ -195,13 +195,13 @@ scm_init_dynamic_linking ()
   // FIXME: Deprecate all of these, once (system foreign-library) has
   // had enough time in the world.
   scm_c_define_gsubr
-    ("dynamic-link", 0, 1, 0, (scm_t_subr) scm_dynamic_link);
+    ("dynamic-link", 0, 1, 0, SCM_AS_SUBR (scm_dynamic_link));
   scm_c_define_gsubr
-    ("dynamic-object?", 1, 0, 0, (scm_t_subr) scm_dynamic_object_p);
+    ("dynamic-object?", 1, 0, 0, SCM_AS_SUBR (scm_dynamic_object_p));
   scm_c_define_gsubr
-    ("dynamic-func", 2, 0, 0, (scm_t_subr) scm_dynamic_func);
+    ("dynamic-func", 2, 0, 0, SCM_AS_SUBR (scm_dynamic_func));
   scm_c_define_gsubr
-    ("dynamic-pointer", 2, 0, 0, (scm_t_subr) scm_dynamic_pointer);
+    ("dynamic-pointer", 2, 0, 0, SCM_AS_SUBR (scm_dynamic_pointer));
   scm_c_define_gsubr
-    ("dynamic-call", 2, 0, 0, (scm_t_subr) scm_dynamic_call);
+    ("dynamic-call", 2, 0, 0, SCM_AS_SUBR (scm_dynamic_call));
 }

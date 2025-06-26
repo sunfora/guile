@@ -137,7 +137,6 @@ scm_c_with_exception_handler (SCM type, scm_t_exception_handler handler,
   SCM prompt_tag = scm_cons (SCM_INUM0, SCM_EOL);
   scm_thread *t = SCM_I_CURRENT_THREAD;
   scm_t_dynstack *dynstack = &t->dynstack;
-  scm_t_dynamic_state *dynamic_state = &t->dynamic_state;
   jmp_buf registers;
   jmp_buf *prev_registers;
   ptrdiff_t saved_stack_depth;
@@ -524,11 +523,11 @@ scm_init_exceptions ()
   raise_exception_var =
     scm_c_define ("raise-exception",
                   scm_c_make_gsubr ("raise-exception", 1, 0, 0,
-                                    (scm_t_subr) pre_boot_raise));
+                                    SCM_AS_SUBR (pre_boot_raise)));
 
   scm_c_define ("%init-exceptions!",
                 scm_c_make_gsubr ("%init-exceptions!", 3, 0, 0,
-                                  (scm_t_subr) sys_init_exceptions_x));
+                                  SCM_AS_SUBR (sys_init_exceptions_x)));
 
 #include "exceptions.x"
 }

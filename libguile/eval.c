@@ -1001,14 +1001,14 @@ scm_init_eval ()
 {
   SCM primitive_eval;
 
-  f_apply = scm_c_define_gsubr ("apply", 2, 0, 1, scm_apply);
+  f_apply = scm_c_define_gsubr ("apply", 2, 0, 1, SCM_AS_SUBR (scm_apply));
 
   apply_boot_closure_code =
     scm_allocate_subr_code (scm_from_utf8_symbol ("boot-closure"), 0, 0, 1,
                             apply_boot_closure, SCM_F_SUBR_CLOSURE);
 
   primitive_eval = scm_c_make_gsubr ("primitive-eval", 1, 0, 0,
-                                     scm_c_primitive_eval);
+                                     SCM_AS_SUBR (scm_c_primitive_eval));
   var_primitive_eval = scm_define (SCM_SUBR_NAME (primitive_eval),
                                    primitive_eval);
 

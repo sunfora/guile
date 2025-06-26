@@ -4211,10 +4211,10 @@ scm_init_ports (void)
 
   trampoline_to_c_read_subr =
     scm_c_make_gsubr ("port-read", 4, 0, 0,
-                      (scm_t_subr) trampoline_to_c_read);
+                      SCM_AS_SUBR (trampoline_to_c_read));
   trampoline_to_c_write_subr =
     scm_c_make_gsubr ("port-write", 4, 0, 0,
-                      (scm_t_subr) trampoline_to_c_write);
+                      SCM_AS_SUBR (trampoline_to_c_write));
 
   scm_void_port_type = scm_make_port_type ("void", void_port_read,
 					   void_port_write);
@@ -4246,26 +4246,26 @@ scm_init_ports (void)
 
   /* Used by `include'.  */
   scm_c_define_gsubr ("set-port-encoding!", 2, 0, 0,
-                      (scm_t_subr) scm_set_port_encoding_x);
+                      SCM_AS_SUBR (scm_set_port_encoding_x));
   scm_c_define_gsubr (s_scm_eof_object_p, 1, 0, 0,
-                      (scm_t_subr) scm_eof_object_p);
+                      SCM_AS_SUBR (scm_eof_object_p));
 
   /* Used by a number of error/warning-printing routines.  */
   scm_c_define_gsubr (s_scm_force_output, 0, 1, 0,
-                      (scm_t_subr) scm_force_output);
+                      SCM_AS_SUBR (scm_force_output));
 
   /* Used by `file-exists?' and related functions if `stat' is
      unavailable.  */
   scm_c_define_gsubr (s_scm_close_port, 1, 0, 0,
-                      (scm_t_subr) scm_close_port);
+                      SCM_AS_SUBR (scm_close_port));
 
   /* Used by error routines.  */
   scm_c_define_gsubr (s_scm_current_error_port, 0, 0, 0,
-                      (scm_t_subr) scm_current_error_port);
+                      SCM_AS_SUBR (scm_current_error_port));
   scm_c_define_gsubr (s_scm_current_warning_port, 0, 0, 0,
-                      (scm_t_subr) scm_current_warning_port);
+                      SCM_AS_SUBR (scm_current_warning_port));
 
   /* Used by welcome and compiler routines. */
   scm_c_define_gsubr (s_scm_current_info_port, 0, 0, 0,
-                      (scm_t_subr) scm_current_info_port);
+                      SCM_AS_SUBR (scm_current_info_port));
 }

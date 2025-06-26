@@ -478,13 +478,13 @@ static void
 scm_init_frames_builtins (void *unused)
 {
   scm_c_define_gsubr (s_scm_frame_num_locals, 1, 0, 0,
-                      (scm_t_subr) scm_frame_num_locals);
+                      SCM_AS_SUBR (scm_frame_num_locals));
   scm_c_define_gsubr (s_scm_frame_local_ref, 3, 0, 0,
-                      (scm_t_subr) scm_frame_local_ref);
+                      SCM_AS_SUBR (scm_frame_local_ref));
   scm_c_define_gsubr (s_scm_frame_local_set_x, 4, 0, 0,
-                      (scm_t_subr) scm_frame_local_set_x);
+                      SCM_AS_SUBR (scm_frame_local_set_x));
   scm_c_define_gsubr (s_scm_frame_return_values, 1, 0, 0,
-                      (scm_t_subr) scm_frame_return_values);
+                      SCM_AS_SUBR (scm_frame_return_values));
 }
 
 void

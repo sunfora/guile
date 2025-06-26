@@ -712,9 +712,10 @@ scm_init_gc ()
 {
   /* When the async is to run, the cdr of the gc_async pair gets set to
      the asyncs queue of the current thread.  */
-  after_gc_async_cell = scm_cons (scm_c_make_gsubr ("%after-gc-thunk", 0, 0, 0,
-                                                    after_gc_async_thunk),
-                                  SCM_BOOL_F);
+  after_gc_async_cell =
+    scm_cons (scm_c_make_gsubr ("%after-gc-thunk", 0, 0, 0,
+                                SCM_AS_SUBR (after_gc_async_thunk)),
+              SCM_BOOL_F);
 
   gc_heap_set_allocation_failure_handler (the_gc_heap, scm_oom_fn);
 

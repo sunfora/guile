@@ -788,7 +788,7 @@ scm_init_fports ()
 
   /* Used by `include' and also by `file-exists?' if `stat' is
      unavailable.  */
-  scm_c_define_gsubr (s_scm_i_open_file, 2, 0, 1, (scm_t_subr) scm_i_open_file);
+  scm_c_define_gsubr (s_scm_i_open_file, 2, 0, 1, SCM_AS_SUBR (scm_i_open_file));
 
   /* Used by `open-file.', also via C.  */
   sym_relative = scm_from_latin1_symbol ("relative");

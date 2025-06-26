@@ -1369,7 +1369,7 @@ scm_init_load ()
 
   scm_c_define ("load-compiled",
                 scm_c_make_gsubr ("load-compiled/vm", 1, 0, 0,
-                                  scm_load_compiled_with_vm));
+                                  SCM_AS_SUBR (scm_load_compiled_with_vm)));
 
   init_build_info ();
 

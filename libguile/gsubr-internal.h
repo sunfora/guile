@@ -33,6 +33,33 @@
 #define SCM_PRIMITIVE_P(x) (scm_is_primitive (x))
 #define SCM_PRIMITIVE_GENERIC_P(x) (scm_is_primitive_generic (x))
 
+typedef SCM (*scm_t_subr_with_thread_0) (scm_thread*);
+typedef SCM (*scm_t_subr_with_thread_1) (scm_thread*, SCM);
+typedef SCM (*scm_t_subr_with_thread_2) (scm_thread*, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_3) (scm_thread*, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_4) (scm_thread*, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_5) (scm_thread*, SCM, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_6) (scm_thread*, SCM, SCM, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_7) (scm_thread*, SCM, SCM, SCM, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_8) (scm_thread*, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_9) (scm_thread*, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM);
+typedef SCM (*scm_t_subr_with_thread_10) (scm_thread*, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM, SCM);
+
+#define SCM_AS_SUBR_WITH_THREAD(fn) \
+  _Generic (fn, \
+            scm_t_subr_with_thread_0 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_1 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_2 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_3 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_4 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_5 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_6 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_7 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_8 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_9 : (scm_t_subr) fn, \
+            scm_t_subr_with_thread_10 : (scm_t_subr) fn, \
+            default: fn)
+
 
 
 struct scm_program;

@@ -886,7 +886,7 @@ scm_init_loader (void)
 #endif
 
   scm_c_define_gsubr ("find-mapped-elf-image", 1, 0, 0,
-                      (scm_t_subr) scm_find_mapped_elf_image);
+                      SCM_AS_SUBR (scm_find_mapped_elf_image));
   scm_c_define_gsubr ("all-mapped-elf-images", 0, 0, 0,
-                      (scm_t_subr) scm_all_mapped_elf_images);
+                      SCM_AS_SUBR (scm_all_mapped_elf_images));
 }

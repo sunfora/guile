@@ -252,5 +252,6 @@ scm_init_macros ()
 #include "macros.x"
 
   syntax_session_id = fresh_syntax_session_id();
-  scm_c_define_gsubr ("syntax-session-id", 0, 0, 0, scm_syntax_session_id);
+  scm_c_define_gsubr ("syntax-session-id", 0, 0, 0,
+                      SCM_AS_SUBR (scm_syntax_session_id));
 }

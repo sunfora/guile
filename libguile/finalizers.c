@@ -565,8 +565,9 @@ scm_init_finalizers (void)
 {
   /* When the async is to run, the cdr of the pair gets set to the
      asyncs queue of the current thread.  */
-  run_finalizers_subr = scm_c_make_gsubr ("%run-finalizers", 0, 0, 0,
-                                          run_finalizers_async_thunk);
+  run_finalizers_subr =
+    scm_c_make_gsubr ("%run-finalizers", 0, 0, 0,
+                      SCM_AS_SUBR (run_finalizers_async_thunk));
 
   if (automatic_finalization_p)
     {
