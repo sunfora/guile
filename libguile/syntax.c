@@ -40,35 +40,6 @@
 
 
 
-struct scm_syntax
-{
-  scm_t_bits tag;
-  SCM expr;
-  SCM wrap;
-  SCM module;
-  SCM source;
-};
-
-static int
-scm_is_syntax (SCM x)
-{
-  return SCM_HAS_TYP7 (x, scm_tc7_syntax);
-}
-
-static inline struct scm_syntax *
-scm_to_syntax (SCM x)
-{
-  if (!scm_is_syntax (x))
-    abort ();
-  return (struct scm_syntax *) SCM_UNPACK_POINTER (x);
-}
-
-static inline SCM
-scm_from_syntax (struct scm_syntax *stx)
-{
-  return SCM_PACK_POINTER (stx);
-}
-
 #define SCM_VALIDATE_SYNTAX(pos, scm) \
   SCM_I_MAKE_VALIDATE_MSG2 (pos, scm, scm_is_syntax, "syntax object")
 
