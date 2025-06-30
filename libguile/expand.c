@@ -31,7 +31,7 @@
 #include "hashtab.h"
 #include "keywords.h"
 #include "list.h"
-#include "macros.h"
+#include "macros-internal.h"
 #include "memoize.h"    /* for the SCM_API declarations of 'scm_sym_' */
 #include "modules.h"
 #include "pairs.h"

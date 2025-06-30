@@ -36,14 +36,4 @@ SCM_API SCM scm_macro_name (SCM m);
 SCM_API SCM scm_macro_binding (SCM m);
 SCM_API SCM scm_macro_transformer (SCM m);
 
-SCM_INTERNAL int scm_i_print_syntax_transformer (SCM macro, SCM port,
-                                                 scm_print_state *pstate);
-SCM_INTERNAL
-SCM scm_i_make_primitive_syntax_transformer (const char *name,
-                                             scm_t_macro_primitive fn);
-SCM_INTERNAL scm_t_macro_primitive scm_i_primitive_syntax_transformer (SCM m);
-
-SCM_INTERNAL void scm_init_macros (void);
-
-
 #endif  /* SCM_MACROS_H */

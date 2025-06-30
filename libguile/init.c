@@ -91,7 +91,7 @@
 #include "list.h"
 #include "load.h"
 #include "loader.h"
-#include "macros.h"
+#include "macros-internal.h"
 #include "memoize.h"
 #include "modules.h"
 #include "net_db.h"

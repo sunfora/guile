@@ -52,7 +52,7 @@
 #include "gsubr.h"
 #include "hashtab.h"
 #include "keywords.h"
-#include "macros.h"
+#include "macros-internal.h"
 #include "numbers.h"
 #include "pairs.h"
 #include "ports-internal.h"

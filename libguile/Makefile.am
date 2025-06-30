@@ -525,6 +525,7 @@ noinst_HEADERS = atomic.h					\
                  gc-internal.h					\
                  gsubr-internal.h				\
                  keywords-internal.h				\
+                 macros-internal.h				\
                  posix-w32.h					\
 		 private-options.h 				\
 		 programs.h					\
