@@ -81,19 +81,28 @@ scm_trace_loader_roots (void (*trace_ambiguous) (uintptr_t lo,
                         void *trace_data);
 
 SCM_INTERNAL void
-scm_trace_dynstack (struct scm_dynstack *dynstack,
-                    void (*trace) (struct gc_edge edge,
-                                   struct gc_heap *heap,
-                                   void *trace_data),
-                    struct gc_heap *heap,
-                    void *trace_data);
-
-SCM_INTERNAL void
 scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
                           void (*trace_pinned) (struct gc_ref ref,
                                                 struct gc_heap *heap,
                                                 void *trace_data),
                           struct gc_heap *heap,
                           void *trace_data);
+
+#define TRACE_PARAMS \
+  void (*trace) (struct gc_edge, struct gc_heap *, void *), \
+  struct gc_heap *heap, \
+  void *trace_data
+
+SCM_INTERNAL void
+scm_trace_dynstack (struct scm_dynstack *dynstack, TRACE_PARAMS);
+
+static inline size_t
+scm_trace_object (SCM obj, TRACE_PARAMS)
+{
+  GC_CRASH ();
+}
+
+#undef TRACE_PARAMS
+
 
 #endif  /* SCM_TRACE_H */

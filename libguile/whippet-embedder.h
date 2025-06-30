@@ -92,13 +92,14 @@ static inline void gc_trace_object (struct gc_ref ref,
                                     struct gc_heap *heap,
                                     void *trace_data,
                                     size_t *size) {
-#if GC_CONSERVATIVE_TRACE
-  // Shouldn't get here.
-  GC_CRASH ();
-#else
-  // To be implemented.
-  GC_CRASH ();
-#endif
+  SCM obj = scm_from_ref (ref);
+
+  if (SCM_IMP (obj))
+    abort ();
+
+  size_t sz = scm_trace_object (obj, trace_edge, heap, trace_data);
+  if (size)
+    *size = sz;
 }
 
 
