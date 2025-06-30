@@ -520,6 +520,7 @@ noinst_HEADERS = atomic.h					\
                  cache-internal.h				\
                  continuations-internal.h			\
 		 dynstack.h					\
+                 filesys-internal.h				\
                  fluids-internal.h				\
                  gc-inline.h					\
                  gc-internal.h					\

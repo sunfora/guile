@@ -67,7 +67,7 @@
 #include "extensions.h"
 #include "fdes-finalizers.h"
 #include "feature.h"
-#include "filesys.h"
+#include "filesys-internal.h"
 #include "finalizers.h"
 #include "fluids-internal.h"
 #include "foreign-object.h"

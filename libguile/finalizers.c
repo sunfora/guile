@@ -36,7 +36,7 @@
 #include "continuations.h"
 #include "eval.h"
 #include "extensions.h"
-#include "filesys.h"
+#include "filesys-internal.h"
 #include "foreign.h"
 #include "gc-internal.h"
 #include "gsubr.h"

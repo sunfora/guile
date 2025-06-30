@@ -97,7 +97,7 @@
 #include "threads-internal.h"
 #include "vectors.h"
 
-#include "filesys.h"
+#include "filesys-internal.h"
 
 
 
@@ -2179,35 +2179,6 @@ scm_i_relativize_path (SCM path, SCM in_path)
 
 /* Examining directories.  These procedures are used by `check-guile'
    and thus compiled unconditionally.  */
-
-#define SCM_DIR_FLAG_OPEN (1L << 16)
-
-struct scm_directory
-{
-  scm_t_bits tag_and_flags;
-  DIR *ds;
-  scm_i_pthread_mutex_t mutex;
-};
-
-static inline int
-scm_is_directory (SCM x)
-{
-  return SCM_HAS_TYP16 (x, scm_tc16_directory);
-}
-
-static inline struct scm_directory*
-scm_to_directory (SCM x)
-{
-  if (!scm_is_directory (x))
-    abort ();
-  return (struct scm_directory*) SCM_UNPACK_POINTER (x);
-}
-
-static inline SCM
-scm_from_directory (struct scm_directory *dir)
-{
-  return SCM_PACK_POINTER (dir);
-}
 
 #define SCM_DIRP(x) scm_is_directory (x)
 

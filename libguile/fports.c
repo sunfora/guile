@@ -48,7 +48,7 @@
 #include "dynwind.h"
 #include "extensions.h"
 #include "fdes-finalizers.h"
-#include "filesys.h"
+#include "filesys-internal.h"
 #include "fluids.h"
 #include "gc.h"
 #include "gsubr.h"

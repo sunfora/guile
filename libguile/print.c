@@ -44,7 +44,7 @@
 #include "eval.h"
 #include "extensions.h"
 #include "finalizers.h"
-#include "filesys.h"
+#include "filesys-internal.h"
 #include "fluids-internal.h"
 #include "foreign.h"
 #include "frames.h"
