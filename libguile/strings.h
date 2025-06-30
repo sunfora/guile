@@ -202,7 +202,7 @@ struct scm_string
     struct scm_stringbuf *stringbuf;
     /* Sometimes though it aliases another string.  */
     struct scm_string *string;
-  };
+  } chars;
   size_t start;
   size_t length;
 };
