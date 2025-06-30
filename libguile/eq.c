@@ -39,7 +39,7 @@
 #include "pairs.h"
 #include "private-options.h"
 #include "smob.h"
-#include "srfi-14.h"
+#include "srfi-14-internal.h"
 #include "stackchk.h"
 #include "strorder.h"
 #include "struct.h"

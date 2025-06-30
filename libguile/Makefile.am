@@ -532,6 +532,7 @@ noinst_HEADERS = atomic.h					\
 		 ports-internal.h 				\
 		 regex-posix.h					\
 		 smob-internal.h 				\
+		 srfi-14-internal.h 				\
 		 strings-internal.h 				\
 		 syntax.h 					\
 		 threads-internal.h 				\

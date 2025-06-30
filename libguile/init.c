@@ -121,7 +121,7 @@
 #include "socket.h"
 #include "sort.h"
 #include "srfi-13.h"
-#include "srfi-14.h"
+#include "srfi-14-internal.h"
 #include "srfi-4.h"
 #include "srfi-60.h"
 #include "stackchk.h"
