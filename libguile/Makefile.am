@@ -528,6 +528,7 @@ noinst_HEADERS = atomic.h					\
 		 programs.h					\
 		 ports-internal.h 				\
 		 regex-posix.h					\
+		 smob-internal.h 				\
 		 strings-internal.h 				\
 		 syntax.h 					\
 		 threads-internal.h 				\

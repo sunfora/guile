@@ -38,6 +38,7 @@
 #include "ports.h"
 #include "programs.h"
 #include "threads-internal.h"
+#include "smob-internal.h"
 
 #include "smob.h"
 
@@ -277,20 +278,6 @@ scm_i_finalize_smob (struct scm_thread *thread, SCM smob)
     free_smob (smob);
 }
 
-struct scm_smob
-{
-  scm_t_bits tag_and_flags;
-  scm_t_bits data_1;
-};
-
-struct scm_double_smob
-{
-  scm_t_bits tag_and_flags;
-  scm_t_bits data_1;
-  scm_t_bits data_2;
-  scm_t_bits data_3;
-};
-
 /* Return a SMOB with typecode TC.  */
 SCM
 scm_new_smob (scm_t_bits tc, scm_t_bits data)
@@ -298,7 +285,7 @@ scm_new_smob (scm_t_bits tc, scm_t_bits data)
   scm_t_bits smobnum = SCM_TC2SMOBNUM (tc);
   const scm_smob_descriptor* desc = &scm_smobs[smobnum];
   scm_thread *thr = SCM_I_CURRENT_THREAD;
-  struct scm_smob *ret;
+  struct scm_single_smob *ret;
   size_t sz = sizeof (*ret);
 
   if (desc->field_count)
@@ -315,7 +302,7 @@ scm_new_smob (scm_t_bits tc, scm_t_bits data)
   else
     ret = scm_allocate_sloppy (thr, sz);
 
-  ret->tag_and_flags = tc;
+  ret->header.tag_and_flags = tc;
   ret->data_1 = data;
 
   if (SCM_UNLIKELY (desc->free))
@@ -349,7 +336,7 @@ scm_new_double_smob (scm_t_bits tc, scm_t_bits data1,
   else
     ret = scm_allocate_sloppy (thr, sz);
 
-  ret->tag_and_flags = tc;
+  ret->header.tag_and_flags = tc;
   ret->data_1 = data1;
   ret->data_2 = data2;
   ret->data_3 = data3;
