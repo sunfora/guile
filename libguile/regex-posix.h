@@ -22,7 +22,39 @@
 
 
 
+#include <regex.h>
+
 #include <libguile/scm.h>
+
+struct scm_regexp
+{
+  scm_t_bits tag;
+  regex_t regex;
+};
+
+static inline int
+scm_is_regexp (SCM x)
+{
+  return SCM_HAS_TYP16 (x, scm_tc16_regexp);
+}
+
+static inline struct scm_regexp*
+scm_to_regexp (SCM x)
+{
+  if (!scm_is_regexp (x))
+    abort ();
+  return (struct scm_regexp *) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_regexp (struct scm_regexp *x)
+{
+  return SCM_PACK_POINTER (x);
+}
+
+#define SCM_REGEXP_P(x)	(scm_is_regexp (x))
+#define SCM_VALIDATE_REGEXP(pos, a) \
+  SCM_MAKE_VALIDATE_MSG (pos, a, REGEXP_P, "regexp")
 
 SCM_INTERNAL void scm_i_finalize_regexp (struct scm_thread*, SCM);
 SCM_INTERNAL void scm_init_regex_posix (void);
