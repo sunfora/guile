@@ -59,7 +59,6 @@ struct scm_thread {
 
   scm_i_pthread_t pthread;
 
-  SCM result;
   int exited;
 
   /* Boolean indicating whether the thread is in guile mode.  */

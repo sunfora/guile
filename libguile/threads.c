@@ -99,8 +99,6 @@ scm_trace_thread (struct scm_thread *thread,
 
   trace_edge (gc_edge (&thread->pending_asyncs), heap, trace_data);
 
-  trace_edge (gc_edge (&thread->result), heap, trace_data);
-
   /* FIXME: Use scm_trace_dynamic_state or so.  */
   // trace_edge (gc_edge (&thread->dynamic_state), heap, trace_data);
 
@@ -418,7 +416,6 @@ guilify_self_1 (struct gc_mutator *mut, struct gc_stack_addr base,
 
   t->tag = scm_tc7_thread;
   t->pthread = scm_i_pthread_self ();
-  t->result = SCM_BOOL_F;
   t->pending_asyncs = SCM_EOL;
   t->block_asyncs = 1;
   t->mutator = mut;
@@ -787,8 +784,7 @@ really_launch (void *d)
   scm_thread *t = SCM_I_CURRENT_THREAD;
   /* The thread starts with asyncs blocked.  */
   t->block_asyncs++;
-  SCM_I_CURRENT_THREAD->result =
-    scm_call_0 (scm_i_vector_ref (data, LAUNCH_DATA_THUNK));
+  scm_call_0 (scm_i_vector_ref (data, LAUNCH_DATA_THUNK));
   return 0;
 }
 
