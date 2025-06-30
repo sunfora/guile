@@ -136,5 +136,80 @@ SCM_INTERNAL SCM_THREAD_LOCAL scm_thread *scm_i_current_thread;
 
 SCM_INTERNAL scm_i_pthread_mutex_t scm_i_misc_mutex;
 
+enum scm_mutex_kind {
+  /* A standard mutex can only be locked once.  If you try to lock it
+     again from the thread that locked it to begin with (the "owner"
+     thread), it throws an error.  It can only be unlocked from the
+     thread that locked it in the first place.  */
+  SCM_MUTEX_STANDARD,
+  /* A recursive mutex can be locked multiple times by its owner.  It
+     then has to be unlocked the corresponding number of times, and like
+     standard mutexes can only be unlocked by the owner thread.  */
+  SCM_MUTEX_RECURSIVE,
+  /* An unowned mutex is like a standard mutex, except that it can be
+     unlocked by any thread.  A corrolary of this behavior is that a
+     thread's attempt to lock a mutex that it already owns will block
+     instead of signaling an error, as it could be that some other
+     thread unlocks the mutex, allowing the owner thread to proceed.
+     This kind of mutex is a bit strange and is here for use by
+     SRFI-18.  */
+  SCM_MUTEX_UNOWNED
+};
+
+struct scm_mutex {
+  scm_t_bits tag_and_flags;
+  /* The thread that owns this mutex, or #f if the mutex is unlocked.  */
+  SCM owner;
+  /* Queue of threads waiting for this mutex.  */
+  SCM waiting;
+  /* For SCM_MUTEX_RECURSIVE (and only SCM_MUTEX_RECURSIVE), the
+     recursive lock count.  The first lock does not count.  */
+  int level;
+  scm_i_pthread_mutex_t lock;
+};
+
+#define SCM_MUTEXP(x)     SCM_HAS_TYP16 (x, scm_tc16_mutex)
+
+static inline struct scm_mutex*
+scm_to_mutex (SCM x)
+{
+  if (!SCM_MUTEXP (x)) abort ();
+  return (struct scm_mutex*) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_mutex (struct scm_mutex *m)
+{
+  return SCM_PACK_POINTER (m);
+}
+
+static inline enum scm_mutex_kind
+scm_mutex_kind (struct scm_mutex *m)
+{
+  return m->tag_and_flags >> 16;
+}
+
+struct scm_cond {
+  scm_t_bits tag;
+  SCM waiting;               /* the threads waiting for this condition. */
+  /* FIXME: Using one cond with multiple mutexes may race on the waiting
+     list.  */
+};
+
+#define SCM_CONDVARP(x)   SCM_HAS_TYP16 (x, scm_tc16_condition_variable)
+
+static inline struct scm_cond*
+scm_to_condvar (SCM x)
+{
+  if (!SCM_CONDVARP (x)) abort ();
+  return (struct scm_cond*) SCM_UNPACK_POINTER (x);
+}
+
+static inline SCM
+scm_from_condvar (struct scm_cond *c)
+{
+  return SCM_PACK_POINTER (c);
+}
+
 
 #endif  /* SCM_THREADS_INTERNAL_H */
