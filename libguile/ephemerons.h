@@ -26,7 +26,13 @@
 
 
 struct gc_ephemeron;
-struct scm_ephemeron_table;
+
+struct scm_ephemeron_table
+{
+  scm_t_bits tag;
+  size_t size;
+  struct gc_ephemeron *contents[];
+};
 
 SCM_INTERNAL struct gc_ephemeron* scm_c_make_ephemeron (SCM k, SCM v);
 SCM_INTERNAL SCM scm_c_ephemeron_key (struct gc_ephemeron *e);

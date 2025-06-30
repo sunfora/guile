@@ -245,13 +245,6 @@ scm_to_ephemeron_table (SCM et)
   return scm_as_ephemeron_table (et);
 }
 
-struct scm_ephemeron_table
-{
-  scm_t_bits tag;
-  size_t size;
-  struct gc_ephemeron *contents[];
-};
-
 struct scm_ephemeron_table*
 scm_c_make_ephemeron_table (size_t size)
 {
