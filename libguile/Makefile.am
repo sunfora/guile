@@ -517,6 +517,7 @@ noinst_HEADERS = atomic.h					\
                  bytevectors-internal.h				\
                  cache-internal.h				\
                  continuations-internal.h			\
+		 dynstack.h					\
                  fluids-internal.h				\
                  gc-inline.h					\
                  gc-internal.h					\
@@ -602,7 +603,6 @@ modinclude_HEADERS =				\
 	deprecated.h				\
 	deprecation.h				\
 	dynl.h					\
-	dynstack.h				\
 	dynwind.h				\
 	eq.h					\
 	error.h					\

@@ -22,7 +22,7 @@
 
 
 
-#include "libguile/dynstack.h"
+#include "libguile/scm.h"
 
 
 
@@ -33,12 +33,12 @@ SCM_INTERNAL void scm_init_dynwind (void);
 SCM_API void scm_swap_bindings (SCM vars, SCM vals);
 
 typedef enum {
-  SCM_F_DYNWIND_REWINDABLE = SCM_F_DYNSTACK_FRAME_REWINDABLE
+  SCM_F_DYNWIND_REWINDABLE = 1
 } scm_t_dynwind_flags;
 
 typedef enum {
-  SCM_F_WIND_EXPLICITLY = SCM_F_DYNSTACK_WINDER_EXPLICIT,
-  SCM_F_WIND_MANAGED = SCM_F_DYNSTACK_WINDER_MANAGED
+  SCM_F_WIND_EXPLICITLY = 1,
+  SCM_F_WIND_MANAGED = 2
 } scm_t_wind_flags;
 
 SCM_API void scm_dynwind_begin (scm_t_dynwind_flags);

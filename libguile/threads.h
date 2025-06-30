@@ -24,7 +24,6 @@
 
 #include "libguile/procs.h"
 #include "libguile/throw.h"
-#include "libguile/dynstack.h"
 #include "libguile/iselect.h"
 #include "libguile/vm.h"
 

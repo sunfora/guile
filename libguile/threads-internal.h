@@ -22,6 +22,7 @@
 
 
 
+#include "libguile/dynstack.h"
 #include "libguile/fluids-internal.h"
 #include "libguile/threads.h"
 
