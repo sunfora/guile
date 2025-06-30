@@ -479,6 +479,12 @@ scm_integer_from_mpz (const mpz_t mpz)
   return normalize_bignum (make_bignum_from_mpz (mpz));
 }
 
+size_t
+scm_integer_size_z (struct scm_bignum *z)
+{
+  return sizeof (*z) + bignum_limb_count (z) * sizeof (mp_limb_t);
+}
+
 int
 scm_is_integer_odd_i (scm_t_inum i)
 {
