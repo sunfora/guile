@@ -33,7 +33,7 @@
 #include "alist.h"
 #include "arrays-internal.h"
 #include "atomic.h"
-#include "bitvectors.h"
+#include "bitvectors-internal.h"
 #include "bytevectors-internal.h"
 #include "boolean.h"
 #include "chars.h"

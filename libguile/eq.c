@@ -27,7 +27,7 @@
 
 #include "arrays.h"
 #include "async.h"
-#include "bitvectors.h"
+#include "bitvectors-internal.h"
 #include "boolean.h"
 #include "bytevectors.h"
 #include "eval.h"

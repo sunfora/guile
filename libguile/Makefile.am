@@ -506,6 +506,7 @@ uninstall-hook:
 ## Perhaps we can deal with them normally once the merge seems to be
 ## working.
 noinst_HEADERS = atomic.h					\
+		 bitvectors-internal.h				\
 		 custom-ports.h					\
                  elf.h						\
                  ephemerons.h					\

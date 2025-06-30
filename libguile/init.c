@@ -45,7 +45,7 @@
 #include "async.h"
 #include "atomic.h"
 #include "backtrace.h"
-#include "bitvectors.h"
+#include "bitvectors-internal.h"
 #include "boolean.h"
 #include "bytevectors-internal.h"
 #include "chars.h"

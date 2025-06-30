@@ -38,7 +38,12 @@ SCM_API SCM scm_bitvector_copy (SCM vec, SCM start, SCM end);
 
 SCM_API SCM scm_bitvector_position (SCM v, SCM item, SCM start);
 
-SCM_API int scm_is_bitvector (SCM obj);
+static inline int
+scm_is_bitvector (SCM obj)
+{
+  return SCM_HAS_TYP7 ((obj), scm_tc7_bitvector);
+}
+
 SCM_API SCM scm_c_make_bitvector (size_t len, SCM fill);
 SCM_API size_t scm_c_bitvector_length (SCM vec);
 SCM_API size_t scm_c_bitvector_count (SCM v);
@@ -66,11 +71,5 @@ SCM_API scm_t_bits *scm_bitvector_writable_elements (SCM vec,
 						       size_t *offp,
 						       size_t *lenp,
 						       ssize_t *incp);
-
-SCM_INTERNAL scm_t_bits *scm_i_bitvector_bits (SCM vec);
-SCM_INTERNAL int scm_i_is_mutable_bitvector (SCM vec);
-SCM_INTERNAL int scm_i_print_bitvector (SCM vec, SCM port, scm_print_state *pstate);
-SCM_INTERNAL SCM scm_i_bitvector_equal_p (SCM vec1, SCM vec2);
-SCM_INTERNAL void scm_init_bitvectors (void);
 
 #endif  /* SCM_BITVECTORS_H */

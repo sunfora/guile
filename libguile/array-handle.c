@@ -29,7 +29,7 @@
 #include "arrays.h"
 #include "arrays-internal.h"
 #include "boolean.h"
-#include "bitvectors.h"
+#include "bitvectors-internal.h"
 #include "bytevectors.h"
 #include "bytevectors-internal.h"
 #include "list.h"
@@ -210,8 +210,8 @@ scm_array_get_handle (SCM array, scm_t_array_handle *h)
                                 SCM_ARRAY_ELEMENT_TYPE_BIT,
                                 bitvector_ref,
                                 bitvector_set_x,
-                                scm_i_bitvector_bits (array),
-                                scm_i_is_mutable_bitvector (array));
+                                scm_bitvector_bits (scm_to_bitvector (array)),
+                                scm_is_mutable_bitvector (array));
       break;
     case scm_tc7_bytevector:
       {
