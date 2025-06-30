@@ -44,11 +44,4 @@ SCM_API SCM scm_string_locale_titlecase (SCM chr, SCM locale);
 SCM_API SCM scm_locale_string_to_integer (SCM str, SCM base, SCM locale);
 SCM_API SCM scm_locale_string_to_inexact (SCM str, SCM locale);
 
-SCM_INTERNAL SCM scm_nl_langinfo (SCM item, SCM locale);
-SCM_INTERNAL void scm_i_finalize_locale (struct scm_thread *thread, SCM locale);
-
-SCM_INTERNAL void scm_init_i18n (void);
-SCM_INTERNAL void scm_bootstrap_i18n (void);
-
-
 #endif  /* SCM_I18N_H */

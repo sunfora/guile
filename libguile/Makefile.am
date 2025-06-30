@@ -510,6 +510,7 @@ noinst_HEADERS = atomic.h					\
 		 custom-ports.h					\
                  elf.h						\
                  ephemerons.h					\
+                 i18n-internal.h				\
                  integers.h					\
                  intrinsics.h					\
                  quicksort.i.c                                  \

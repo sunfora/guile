@@ -82,7 +82,7 @@
 #include "gsubr.h"
 #include "hash.h"
 #include "hashtab.h"
-#include "i18n.h"
+#include "i18n-internal.h"
 #include "instructions.h"
 #include "intrinsics.h"
 #include "ioext.h"

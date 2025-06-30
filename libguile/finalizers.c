@@ -41,7 +41,7 @@
 #include "gc-internal.h"
 #include "gsubr.h"
 #include "init.h"
-#include "i18n.h"
+#include "i18n-internal.h"
 #include "numbers.h"
 #include "ports.h"
 #ifdef ENABLE_REGEX

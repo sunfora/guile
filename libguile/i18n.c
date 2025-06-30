@@ -49,7 +49,7 @@
 #include "variable.h"
 #include "version.h"
 
-#include "i18n.h"
+#include "i18n-internal.h"
 
 #ifndef SCM_MAX_ALLOCA
 # define SCM_MAX_ALLOCA 4096 /* Max bytes per string to allocate via alloca */
@@ -129,37 +129,6 @@ typedef locale_t scm_t_locale;
 
 /* A locale object denoting the global locale.  */
 SCM_GLOBAL_VARIABLE (scm_global_locale, "%global-locale");
-
-
-struct scm_locale
-{
-  scm_t_bits tag;
-  locale_t locale;
-};
-
-static inline int
-scm_is_locale (SCM x)
-{
-  return SCM_HAS_TYP16 (x, scm_tc16_locale);
-}
-
-static inline struct scm_locale *
-scm_to_locale (SCM x)
-{
-  if (!scm_is_locale (x))
-    abort ();
-  return (struct scm_locale *) SCM_UNPACK_POINTER (x);
-}
-
-static inline SCM
-scm_from_locale (struct scm_locale *x)
-{
-  return SCM_PACK_POINTER (x);
-}
-
-#define SCM_LOCALE_P(x) (scm_is_locale (x))
-#define SCM_VALIDATE_LOCALE(pos, x) \
-  SCM_MAKE_VALIDATE_MSG (pos, x, LOCALE_P, "locale")
 
 
 /* Validate parameter ARG as a locale object and set C_LOCALE to the
