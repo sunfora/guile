@@ -41,7 +41,7 @@
 
 
 #define PROMPT_ESCAPE_P(p)                              \
-  (SCM_DYNSTACK_TAG_FLAGS (SCM_DYNSTACK_TAG (p))        \
+  (scm_dynstack_tag_flags (scm_dynstack_tag (p))        \
    & SCM_F_DYNSTACK_PROMPT_ESCAPE_ONLY)
 
 
