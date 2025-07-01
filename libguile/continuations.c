@@ -162,7 +162,7 @@ scm_i_make_continuation (scm_thread *thread, struct scm_vm_cont *vm_cont)
   src -= stack_size;
 #endif
   memcpy (continuation->stack, src, sizeof (SCM_STACKITEM) * stack_size);
-  continuation->offset = continuation->stack - src;
+  continuation->base = (uintptr_t) src;
   continuation->num_stack_items = stack_size;
   pin_conservative_roots (thread, continuation->stack,
                           sizeof (SCM_STACKITEM) * stack_size);

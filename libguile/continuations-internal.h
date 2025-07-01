@@ -43,15 +43,15 @@ struct scm_continuation
   SCM root;                 /* continuation root identifier.  */
   struct scm_vm_cont *vm_cont; /* vm's stack and regs */
 
-  /* The offset from the live stack location to this copy.  This is
-     used to adjust pointers from within the copied stack to the stack
-     itself.
+  /* The address of the live stack location from which this copy was
+     taken.  This is used to adjust pointers from within the copied
+     stack to the stack itself.
 
      Thus, when you read a pointer from the copied stack that points
-     into the live stack, you need to add OFFSET so that it points
+     into the live stack, you need to add STACK - BASE so that it points
      into the copy.
   */
-  ptrdiff_t offset;
+  uintptr_t base;
 
   size_t num_stack_items;   /* size of the saved stack.  */
   SCM_STACKITEM stack[];    /* copied stack of size num_stack_items.  */ 
