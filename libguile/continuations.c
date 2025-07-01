@@ -48,7 +48,7 @@
 #include "stackchk.h"
 #include "stacks.h"
 #include "symbols.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "continuations-internal.h"
 

@@ -1,4 +1,4 @@
-/* Copyright 1994-1998,2000-2011,2013-2014,2018
+/* Copyright 1994-1998,2000-2011,2013-2014,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -48,7 +48,7 @@
 #include "strports.h"
 #include "throw.h"
 #include "version.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "script.h"
 

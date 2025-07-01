@@ -59,7 +59,7 @@
 #include "struct.h"
 #include "throw.h"
 #include "variable.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "debug.h"
 

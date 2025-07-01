@@ -49,7 +49,7 @@
 #include "strings-internal.h"
 #include "symbols.h"
 #include "variable.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "throw.h"
 

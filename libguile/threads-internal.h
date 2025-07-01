@@ -23,7 +23,10 @@
 
 
 #include "libguile/dynstack.h"
+#include "libguile/iselect.h"
 #include "libguile/fluids-internal.h"
+#include "libguile/vm-internal.h"
+
 #include "libguile/threads.h"
 
 

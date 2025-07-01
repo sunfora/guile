@@ -38,7 +38,7 @@
 #include "threads-internal.h"
 #include "variable.h"
 #include "version.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "frames-internal.h"
 

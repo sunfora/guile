@@ -36,7 +36,7 @@
 #include "procprop.h" /* scm_sym_name */
 #include "variable.h"
 #include "version.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "programs.h"
 

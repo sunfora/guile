@@ -541,6 +541,7 @@ noinst_HEADERS = atomic.h					\
 		 trace.h 					\
 		 values-internal.h 				\
 		 vectors-internal.h 				\
+		 vm-internal.h 					\
 		 whippet-embedder.h
 
 # vm instructions

@@ -44,7 +44,7 @@
 #include "struct.h"
 #include "symbols.h"
 #include "threads-internal.h"
-#include "vm.h" /* to capture vm stacks */
+#include "vm-internal.h" /* to capture vm stacks */
 
 #include "stacks.h"
 

@@ -75,7 +75,7 @@
 #include "posix-w32.h"
 #endif
 
-#include "vm.h"
+#include "vm-internal.h"
 
 #if (defined __GNUC__)
 # define SCM_NOINLINE __attribute__ ((__noinline__))

@@ -140,7 +140,7 @@
 #include "variable.h"
 #include "vectors-internal.h"
 #include "version.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "init.h"
 

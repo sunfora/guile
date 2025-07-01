@@ -67,7 +67,6 @@
 #include "variable.h"
 #include "vectors-internal.h"
 #include "version.h"
-#include "vm.h"
 #include "whippet-embedder.h"
 
 #include "threads-internal.h"

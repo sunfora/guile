@@ -72,7 +72,7 @@
 #include "values-internal.h"
 #include "variable.h"
 #include "vectors.h"
-#include "vm.h"
+#include "vm-internal.h"
 
 #include "print.h"
 

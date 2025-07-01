@@ -24,8 +24,6 @@
 
 #include "libguile/procs.h"
 #include "libguile/throw.h"
-#include "libguile/iselect.h"
-#include "libguile/vm.h"
 
 #if SCM_USE_PTHREAD_THREADS
 #include "libguile/pthread-threads.h"
