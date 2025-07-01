@@ -1,6 +1,6 @@
 ;;;; bytevectors.test --- R6RS bytevectors. -*- mode: scheme; coding: utf-8; -*-
 ;;;;
-;;;; Copyright (C) 2009-2015, 2018, 2021, 2023 Free Software Foundation, Inc.
+;;;; Copyright (C) 2009-2015, 2018, 2021, 2023, 2025 Free Software Foundation, Inc.
 ;;;;
 ;;;; Ludovic Courtès
 ;;;;
@@ -801,33 +801,35 @@
 
 (with-test-prefix "uniform-array->bytevector"
 
-  (pass-if "bytevector"
-    (let ((bv #vu8(0 1 128 255)))
-      (equal? bv (uniform-array->bytevector bv))))
+  (let ((word-size (sizeof '*)))
 
-  (pass-if "empty bitvector"
-    (let ((bv (uniform-array->bytevector (make-bitvector 0))))
-      (equal? bv #vu8())))
+    (pass-if "bytevector"
+      (let ((bv #vu8(0 1 128 255)))
+        (equal? bv (uniform-array->bytevector bv))))
 
-  (pass-if "bitvector < 8"
-    (let ((bv (uniform-array->bytevector (make-bitvector 4 #t))))
-      (= (bytevector-length bv) 4)))
+    (pass-if "empty bitvector"
+      (let ((bv (uniform-array->bytevector (make-bitvector 0))))
+        (equal? bv #vu8())))
 
-  (pass-if "bitvector == 8"
-    (let ((bv (uniform-array->bytevector (make-bitvector 8 #t))))
-      (= (bytevector-length bv) 4)))
+    (pass-if "bitvector < 8"
+      (let ((bv (uniform-array->bytevector (make-bitvector 4 #t))))
+        (= (bytevector-length bv) word-size)))
 
-  (pass-if "bitvector > 8"
-    (let ((bv (uniform-array->bytevector (make-bitvector 9 #t))))
-      (= (bytevector-length bv) 4)))
+    (pass-if "bitvector == 8"
+      (let ((bv (uniform-array->bytevector (make-bitvector 8 #t))))
+        (= (bytevector-length bv) word-size)))
 
-  (pass-if "bitvector == 32"
-    (let ((bv (uniform-array->bytevector (make-bitvector 32 #t))))
-      (= (bytevector-length bv) 4)))
+    (pass-if "bitvector > 8"
+      (let ((bv (uniform-array->bytevector (make-bitvector 9 #t))))
+        (= (bytevector-length bv) word-size)))
 
-  (pass-if "bitvector > 32"
-    (let ((bv (uniform-array->bytevector (make-bitvector 33 #t))))
-      (= (bytevector-length bv) 8))))
+    (pass-if "bitvector == word-size * 8"
+      (let ((bv (uniform-array->bytevector (make-bitvector (* word-size 8) #t))))
+        (= (bytevector-length bv) word-size)))
+
+    (pass-if "bitvector > word-size * 8"
+      (let ((bv (uniform-array->bytevector (make-bitvector (1+ (* word-size 8)) #t))))
+        (= (bytevector-length bv) (* 2 word-size))))))
 
 
 (with-test-prefix "srfi-4 homogeneous numeric vectors as bytevectors"
