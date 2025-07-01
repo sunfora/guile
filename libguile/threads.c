@@ -81,34 +81,6 @@
 
 
 
-#if 0
-/* FIXME: For the moment, the bodies of thread objects are traced
-   conservatively; only bdw, heap-conservative-mmc, and
-   heap-conservative-parallel-mmc are supported.  */
-void
-scm_trace_thread (struct scm_thread *thread,
-                  void (*trace_edge) (struct gc_edge edge,
-                                      struct gc_heap *heap,
-                                      void *trace_data),
-                  struct gc_heap *heap, void *trace_data)
-{
-  trace_edge (gc_edge (&thread->next_thread), heap, trace_data);
-
-  trace_edge (gc_edge (&thread->pending_asyncs), heap, trace_data);
-
-  /* FIXME: Use scm_trace_dynamic_state or so.  */
-  // trace_edge (gc_edge (&thread->dynamic_state), heap, trace_data);
-
-  scm_trace_dynstack (&thread->dynstack, trace_edge, heap, trace_data);
-
-  trace_edge (gc_edge (&thread->continuation_root), heap, trace_data);
-
-  trace_edge (gc_edge (&thread->join_cond), heap, trace_data);
-  trace_edge (gc_edge (&thread->join_lock), heap, trace_data);
-  trace_edge (gc_edge (&thread->join_results), heap, trace_data);
-}
-#endif
-
 /* Guile-level thread objects are themselves GC-allocated.  A thread
    object has two states: active and finished.  A thread is active if it
    is attached to the gc_mutator_roots of a mutator.  The thread has an
