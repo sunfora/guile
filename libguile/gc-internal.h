@@ -23,6 +23,9 @@
 
 #include "libguile/scmconfig.h"
 #include <gc-api.h>
+#include <gc-allocate.h>
+#include <gc-barrier.h>
+#include <gc-safepoint.h>
 
 SCM_INTERNAL struct gc_heap* the_gc_heap;
 
