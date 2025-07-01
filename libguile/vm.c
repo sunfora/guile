@@ -46,7 +46,7 @@
 #include "eval.h"
 #include "extensions.h"
 #include "foreign.h"
-#include "frames.h"
+#include "frames-internal.h"
 #include "gc-inline.h"
 #include "gsubr-internal.h"
 #include "instructions.h"

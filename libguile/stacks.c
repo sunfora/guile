@@ -30,7 +30,7 @@
 #include "debug.h"
 #include "eval.h"
 #include "fluids.h"
-#include "frames.h" /* vm frames */
+#include "frames-internal.h" /* vm frames */
 #include "gsubr.h"
 #include "list.h"
 #include "macros.h"

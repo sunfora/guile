@@ -72,7 +72,7 @@
 #include "simpos.h"
 #include "strings-internal.h"
 #include "threads-internal.h"
-#include "values.h"
+#include "values-internal.h"
 
 #include "numbers.h"
 

@@ -25,7 +25,7 @@
 
 #include "dynstack.h"
 #include "extensions.h"
-#include "frames.h"
+#include "frames-internal.h"
 #include "gsubr.h"
 #include "instructions.h"
 #include "jit.h"

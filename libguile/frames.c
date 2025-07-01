@@ -40,7 +40,7 @@
 #include "version.h"
 #include "vm.h"
 
-#include "frames.h"
+#include "frames-internal.h"
 
 
 SCM

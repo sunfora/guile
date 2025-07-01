@@ -283,10 +283,19 @@ SCM
 scm_new_smob (scm_t_bits tc, scm_t_bits data)
 {
   scm_t_bits smobnum = SCM_TC2SMOBNUM (tc);
-  const scm_smob_descriptor* desc = &scm_smobs[smobnum];
+  scm_smob_descriptor* desc = &scm_smobs[smobnum];
   scm_thread *thr = SCM_I_CURRENT_THREAD;
   struct scm_single_smob *ret;
   size_t sz = sizeof (*ret);
+
+  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
+  if (desc->observed_size != 2)
+    {
+      if (desc->observed_size)
+        abort ();
+      desc->observed_size = 2;
+    }
+  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
 
   if (desc->field_count)
     {
@@ -317,10 +326,19 @@ scm_new_double_smob (scm_t_bits tc, scm_t_bits data1,
                      scm_t_bits data2, scm_t_bits data3)
 {
   scm_t_bits smobnum = SCM_TC2SMOBNUM (tc);
-  const scm_smob_descriptor* desc = &scm_smobs[smobnum];
+  scm_smob_descriptor* desc = &scm_smobs[smobnum];
   scm_thread *thr = SCM_I_CURRENT_THREAD;
   struct scm_double_smob *ret;
   size_t sz = sizeof (*ret);
+
+  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
+  if (desc->observed_size != 4)
+    {
+      if (desc->observed_size)
+        abort ();
+      desc->observed_size = 4;
+    }
+  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
 
   if (desc->field_count)
     {

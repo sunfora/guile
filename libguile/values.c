@@ -29,7 +29,7 @@
 #include "pairs.h"
 #include "threads-internal.h"
 
-#include "values.h"
+#include "values-internal.h"
 
 
 /* OBJ must be a values object containing exactly two values.

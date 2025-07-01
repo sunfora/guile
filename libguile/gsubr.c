@@ -29,7 +29,7 @@
 #include <string.h>
 
 #include "foreign.h"
-#include "frames.h"
+#include "frames-internal.h"
 #include "gc-inline.h"
 #include "instructions.h"
 #include "jit.h"

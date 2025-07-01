@@ -34,6 +34,7 @@
 #include "debug.h"
 #include "dynstack.h"
 #include "eval.h"
+#include "frames-internal.h"
 #include "gc-internal.h"
 #include "gsubr.h"
 #include "init.h"

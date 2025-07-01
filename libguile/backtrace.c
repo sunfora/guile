@@ -37,7 +37,7 @@
 #include "eval.h"
 #include "filesys.h"
 #include "fluids.h"
-#include "frames.h"
+#include "frames-internal.h"
 #include "gsubr.h"
 #include "keywords.h"
 #include "list.h"
@@ -113,7 +113,7 @@ scm_print_exception (SCM port, SCM frame, SCM key, SCM args)
 
   SCM_VALIDATE_OPOUTPORT (1, port);
   if (scm_is_true (frame))
-    SCM_VALIDATE_FRAME (2, frame);
+    SCM_VALIDATE_VM_FRAME (2, frame);
   SCM_VALIDATE_SYMBOL (3, key);
   SCM_VALIDATE_LIST (4, args);
 

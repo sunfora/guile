@@ -30,7 +30,7 @@
 #include "cache-internal.h"
 #include "extensions.h"
 #include "fluids-internal.h"
-#include "frames.h"
+#include "frames-internal.h"
 #include "gc-inline.h"
 #include "goops.h"
 #include "gsubr.h"

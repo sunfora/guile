@@ -522,6 +522,7 @@ noinst_HEADERS = atomic.h					\
 		 dynstack.h					\
                  filesys-internal.h				\
                  fluids-internal.h				\
+                 frames-internal.h				\
                  gc-inline.h					\
                  gc-internal.h					\
                  gsubr-internal.h				\
@@ -538,6 +539,7 @@ noinst_HEADERS = atomic.h					\
 		 syntax.h 					\
 		 threads-internal.h 				\
 		 trace.h 					\
+		 values-internal.h 				\
 		 vectors-internal.h 				\
 		 whippet-embedder.h
 

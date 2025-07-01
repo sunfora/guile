@@ -42,6 +42,7 @@ typedef struct scm_smob_descriptor
   SCM apply_trampoline;
   size_t field_count;
   uint32_t unmanaged_fields;
+  size_t observed_size;
 } scm_smob_descriptor;
 
 

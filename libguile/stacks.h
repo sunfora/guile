@@ -43,12 +43,8 @@ SCM_API SCM scm_stack_type;
 #define SCM_STACK_FRAME(obj) (SCM_STRUCT_SLOT_REF (obj,2))
 #define SCM_SET_STACK_FRAME(obj,f) (SCM_STRUCT_SLOT_SET (obj,2,f))
 
-#define SCM_FRAMEP(obj) (scm_is_vm_frame (obj))
-
 #define SCM_VALIDATE_STACK(pos, v) \
   SCM_MAKE_VALIDATE_MSG (pos, v, STACKP, "stack")
-#define SCM_VALIDATE_FRAME(pos, v) \
-  SCM_MAKE_VALIDATE_MSG (pos, v, FRAMEP, "frame")
 
 
 
