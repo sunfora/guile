@@ -362,6 +362,8 @@ SCM_DEFINE (scm_bytevector_to_pointer, "bytevector->pointer", 1, 1, 0,
     : scm_to_unsigned_integer (offset, 0,
                                SCM_BYTEVECTOR_LENGTH (bv) - 1);
 
+  scm_gc_pin_object (SCM_I_CURRENT_THREAD, bv);
+
   return make_pointer_1 ((uintptr_t)(ptr + boffset), bv);
 }
 #undef FUNC_NAME
