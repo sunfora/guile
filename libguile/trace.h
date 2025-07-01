@@ -434,8 +434,12 @@ scm_trace_vm_cont (struct scm_vm_cont *c, TRACE_PARAMS)
 static inline size_t
 scm_trace_bytevector (struct scm_bytevector *x, TRACE_PARAMS)
 {
-  if (x->contents == x->inline_contents)
-    return SIZEOF_WITH_TAIL (x, inline_contents, x->length);
+  if (scm_bytevector_is_contiguous (x))
+    {
+      // Update internal pointer after a move, if needed.
+      x->contents = x->inline_contents;
+      return SIZEOF_WITH_TAIL (x, inline_contents, x->length);
+    }
 
   if (trace)
     {

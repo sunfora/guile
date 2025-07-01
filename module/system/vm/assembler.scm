@@ -1869,6 +1869,7 @@ should be .data or .rodata), and return the resulting linker object.
 
   (define tc7-bytevector #x4d)
   (define bytevector-immutable-flag #x80)
+  (define bytevector-contiguous-flag #x100)
 
   (define tc7-array #x5d)
 
@@ -2056,6 +2057,7 @@ should be .data or .rodata), and return the resulting linker object.
        ((simple-uniform-vector? obj)
         (let ((tag (logior tc7-bytevector
                            bytevector-immutable-flag
+                           bytevector-contiguous-flag
                            (ash (array-type-code obj) 16))))
           (case word-size
             ((4)
