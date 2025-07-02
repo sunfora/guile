@@ -49,15 +49,16 @@ static inline size_t gc_finalizer_priority_count (void) { return 2; }
 
 static inline int
 gc_is_valid_conservative_ref_displacement (uintptr_t displacement) {
-#if GC_CONSERVATIVE_ROOTS || GC_CONSERVATIVE_TRACE
-  if (displacement == 0) return 1;
-  if (displacement == scm_tc3_cons) return 1;
-  if (displacement == scm_tc3_struct) return 1;
-  return 0;
-#else
+  if (GC_CONSERVATIVE_ROOTS || GC_CONSERVATIVE_TRACE)
+    {
+      if (displacement == 0) return 1;
+      if (displacement == scm_tc3_cons) return 1;
+      if (displacement == scm_tc3_struct) return 1;
+      return 0;
+    }
+
   // Shouldn't get here.
   GC_CRASH ();
-#endif
 }
 
 // FIXME: Here add tracing for SCM literals in .go files or .data

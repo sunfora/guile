@@ -248,10 +248,8 @@ scm_make_port_type (char *name,
                     size_t (*write) (SCM port, SCM src, size_t start,
                                      size_t count))
 {
-  scm_t_port_type *desc;
-
-  desc = scm_allocate_tagged (SCM_I_CURRENT_THREAD, sizeof (*desc));
-  memset (desc, 0, sizeof (*desc));
+  struct scm_thread *thr = SCM_I_CURRENT_THREAD;
+  scm_t_port_type *desc = scm_allocate_tagged (thr, sizeof (*desc));
 
   desc->tag = scm_tc7_port_type;
   desc->name = name;
@@ -265,6 +263,10 @@ scm_make_port_type (char *name,
   desc->random_access_p = default_random_access_p;
   desc->stream_mode = SCM_PORT_STREAM_CONSERVATIVE;
   scm_make_port_classes (desc);
+
+  // Since we have to reach into the ptob to get stream mode when
+  // collecting ports, let's pin the ptob.
+  scm_gc_pin_object (thr, SCM_PACK_POINTER (desc));
 
   return desc;
 }

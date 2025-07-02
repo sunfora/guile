@@ -107,9 +107,6 @@ scm_trace_thread_roots (struct scm_thread *thread,
                         struct gc_heap *heap, void *trace_data)
 {
   trace_pinned (gc_ref_from_heap_object (thread), heap, trace_data);
-#if GC_CONSERVATIVE_TRACE
-  scm_trace_dynstack_roots (&thread->dynstack, trace_pinned, heap, trace_data);
-#endif
   /* FIXME: Trace  is not a tagged allocation.  */
   scm_trace_vm_roots (&thread->vm, trace_pinned, trace_ambiguous, heap,
                       trace_data);

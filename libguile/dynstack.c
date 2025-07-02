@@ -193,34 +193,6 @@ scm_trace_dynstack (struct scm_dynstack *dynstack,
     }
 }
 
-struct trace_pinned_trampoline
-{
-  void (*trace_pinned) (struct gc_ref ref,
-                        struct gc_heap *heap,
-                        void *trace_data);
-  void *trace_data;
-};
-
-static void
-trace_pinned_trampoline (struct gc_edge edge,
-                         struct gc_heap *heap,
-                         void *trace_data)
-{
-  struct trace_pinned_trampoline *data = trace_data;
-  return data->trace_pinned (gc_edge_ref (edge), heap, data->trace_data);
-}
-
-void
-scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
-                          void (*trace_pinned) (struct gc_ref ref,
-                                                struct gc_heap *heap,
-                                                void *trace_data),
-                          struct gc_heap *heap, void *trace_data)
-{
-  struct trace_pinned_trampoline data = { trace_pinned, trace_data };
-  return scm_trace_dynstack (dynstack, trace_pinned_trampoline, heap, &data);
-}
-
 static inline scm_t_bits *
 push_dynstack_entry_unchecked (scm_t_dynstack *dynstack,
                                scm_t_dynstack_item_type type,

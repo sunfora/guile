@@ -116,14 +116,6 @@ scm_trace_loader_roots (void (*trace_ambiguous) (uintptr_t lo,
                         struct gc_heap *heap,
                         void *trace_data);
 
-SCM_INTERNAL void
-scm_trace_dynstack_roots (struct scm_dynstack *dynstack,
-                          void (*trace_pinned) (struct gc_ref ref,
-                                                struct gc_heap *heap,
-                                                void *trace_data),
-                          struct gc_heap *heap,
-                          void *trace_data);
-
 #define TRACE_PARAMS \
   void (*trace) (struct gc_edge, struct gc_heap *, void *), \
   struct gc_heap *heap, \
@@ -204,6 +196,8 @@ scm_trace_struct (struct scm_struct *s, TRACE_PARAMS)
 
   if (trace)
     {
+      // Because it's pinned, the source of the vtable edge doesn't matter.
+      TRACE (&vtable);
       // unboxed_fields is either an inum or a bignum.  If it's a
       // bignum, it's pinned.
       SCM unboxed_fields = scm_i_vtable_unboxed_fields (vtable);
@@ -212,7 +206,7 @@ scm_trace_struct (struct scm_struct *s, TRACE_PARAMS)
           TRACE_SLOT (s->slots, i);
       else
         for (size_t i = 0; i < nfields; i++)
-          if (scm_is_false (scm_logbit_p (unboxed_fields, SCM_I_MAKINUM (i))))
+          if (scm_is_false (scm_logbit_p (SCM_I_MAKINUM (i), unboxed_fields)))
             TRACE_SLOT (s->slots, i);
     }
 
@@ -253,10 +247,8 @@ static inline size_t
 scm_trace_ephemeron_table (struct scm_ephemeron_table *et, TRACE_PARAMS)
 {
   if (trace)
-    {
-      for (size_t idx = 0; idx < et->size; idx++)
-        TRACE_SLOT (et->contents, idx);
-    }
+    for (size_t idx = 0; idx < et->size; idx++)
+      TRACE_SLOT (et->contents, idx);
 
   return SIZEOF_WITH_TAIL (et, contents, et->size);
 }
@@ -312,7 +304,7 @@ scm_trace_pointer (struct scm_pointer *p, TRACE_PARAMS)
 
   if (trace)
     for (size_t i = 0; i < extra_words; i++)
-      TRACE_MEMBER (p, gc_objects);
+      TRACE_SLOT (p->gc_objects, i);
 
   return SIZEOF_WITH_TAIL (p, gc_objects, extra_words);
 }
@@ -451,18 +443,41 @@ scm_trace_bytevector (struct scm_bytevector *x, TRACE_PARAMS)
   return sizeof (*x);
 }
 
+static inline void
+scm_trace_vm (struct scm_vm *x, TRACE_PARAMS)
+{
+  TRACE_MEMBER (x, apply_hook);
+  TRACE_MEMBER (x, return_hook);
+  TRACE_MEMBER (x, next_hook);
+  TRACE_MEMBER (x, abort_hook);
+  TRACE_MEMBER (x, overflow_handler_stack);
+}
+
+static inline void
+scm_trace_active_dynamic_state (struct scm_dynamic_state *x, TRACE_PARAMS)
+{
+  TRACE_MEMBER (x, thread_local_values);
+  TRACE_MEMBER (x, values);
+  for (size_t i = 0; i < SCM_CACHE_SIZE; i++)
+    {
+      TRACE (&x->cache.entries[i].key);
+      TRACE (&x->cache.entries[i].value);
+    }
+}
+
 static inline size_t
 scm_trace_thread (struct scm_thread *x, TRACE_PARAMS)
 {
   if (trace)
     {
       TRACE_MEMBER (x, next_thread);
+      scm_trace_vm (&x->vm, TRACE_ARGS);
       TRACE_MEMBER (x, pending_asyncs);
+      scm_trace_active_dynamic_state (&x->dynamic_state, TRACE_ARGS);
       TRACE_MEMBER (x, continuation_root);
       TRACE_MEMBER (x, join_cond);
       TRACE_MEMBER (x, join_lock);
       TRACE_MEMBER (x, join_results);
-
       scm_trace_dynstack (&x->dynstack, TRACE_ARGS);
     }
 
@@ -525,18 +540,22 @@ scm_trace_port (struct scm_t_port *x, TRACE_PARAMS)
 {
   if (trace)
     {
+      TRACE_MEMBER (x, ptob);
+
+      // ptob is pinned.
+      if (x->ptob->stream_mode != SCM_PORT_STREAM_UNMANAGED)
+        TRACE_MEMBER (x, stream);
+
       TRACE_MEMBER (x, file_name);
       TRACE_MEMBER (x, position);
       TRACE_MEMBER (x, read_buf);
       TRACE_MEMBER (x, write_buf);
+      TRACE_MEMBER (x, write_buf_aux);
       TRACE_MEMBER (x, encoding);
       TRACE_MEMBER (x, conversion_strategy);
       TRACE_MEMBER (x, precise_encoding);
       TRACE_MEMBER (x, close_handle);
       TRACE_MEMBER (x, alist);
-
-      if (x->ptob->stream_mode != SCM_PORT_STREAM_UNMANAGED)
-        TRACE_MEMBER (x, stream);
     }
 
   return sizeof (*x);
@@ -577,11 +596,10 @@ scm_trace_continuation (struct scm_continuation *c, TRACE_PARAMS)
 {
   if (trace)
     {
-      TRACE_MEMBER (c, root);
-      TRACE_MEMBER (c, vm_cont);
-
       scm_trace_range_conservatively (&c->jmpbuf, sizeof (c->jmpbuf), 1,
                                       TRACE_ARGS);
+      TRACE_MEMBER (c, root);
+      TRACE_MEMBER (c, vm_cont);
       scm_trace_range_conservatively (c->stack,
                                       c->num_stack_items * sizeof (SCM_STACKITEM),
                                       1,
@@ -613,6 +631,7 @@ scm_trace_syntax_transformer (struct scm_syntax_transformer *tx, TRACE_PARAMS)
 static inline size_t
 scm_trace_random_state (struct scm_t_rstate *s, TRACE_PARAMS)
 {
+  // rng is off-heap.
   return s->rng->rstate_size;
 }
 
