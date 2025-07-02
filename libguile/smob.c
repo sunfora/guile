@@ -278,6 +278,19 @@ scm_i_finalize_smob (struct scm_thread *thread, SCM smob)
     free_smob (smob);
 }
 
+static void
+scm_smob_descriptor_observe_sloppy_size (scm_smob_descriptor *desc, size_t size)
+{
+  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
+  if (desc->observed_size != size)
+    {
+      if (desc->observed_size)
+        abort ();
+      desc->observed_size = size;
+    }
+  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
+}
+
 /* Return a SMOB with typecode TC.  */
 SCM
 scm_new_smob (scm_t_bits tc, scm_t_bits data)
@@ -287,15 +300,6 @@ scm_new_smob (scm_t_bits tc, scm_t_bits data)
   scm_thread *thr = SCM_I_CURRENT_THREAD;
   struct scm_single_smob *ret;
   size_t sz = sizeof (*ret);
-
-  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
-  if (desc->observed_size != 2)
-    {
-      if (desc->observed_size)
-        abort ();
-      desc->observed_size = 2;
-    }
-  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
 
   if (desc->field_count)
     {
@@ -309,7 +313,10 @@ scm_new_smob (scm_t_bits tc, scm_t_bits data)
         ret = scm_allocate_tagged (thr, sz);
     }
   else
-    ret = scm_allocate_sloppy (thr, sz);
+    {
+      scm_smob_descriptor_observe_sloppy_size (desc, 2);
+      ret = scm_allocate_sloppy (thr, sz);
+    }
 
   ret->header.tag_and_flags = tc;
   ret->data_1 = data;
@@ -331,15 +338,6 @@ scm_new_double_smob (scm_t_bits tc, scm_t_bits data1,
   struct scm_double_smob *ret;
   size_t sz = sizeof (*ret);
 
-  scm_i_pthread_mutex_lock (&scm_i_misc_mutex);
-  if (desc->observed_size != 4)
-    {
-      if (desc->observed_size)
-        abort ();
-      desc->observed_size = 4;
-    }
-  scm_i_pthread_mutex_unlock (&scm_i_misc_mutex);
-
   if (desc->field_count)
     {
       if (!(desc->field_count == 2 || desc->field_count == 3))
@@ -352,7 +350,10 @@ scm_new_double_smob (scm_t_bits tc, scm_t_bits data1,
         ret = scm_allocate_tagged (thr, sz);
     }
   else
-    ret = scm_allocate_sloppy (thr, sz);
+    {
+      scm_smob_descriptor_observe_sloppy_size (desc, 4);
+      ret = scm_allocate_sloppy (thr, sz);
+    }
 
   ret->header.tag_and_flags = tc;
   ret->data_1 = data1;
