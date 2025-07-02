@@ -359,22 +359,15 @@ static int thread_count;
 
 static SCM default_dynamic_state;
 
-struct scm_thread_and_roots
-{
-  struct scm_thread thread;
-  struct gc_mutator_roots roots;
-};
-
 /* Perform first stage of thread initialisation, in non-guile mode.
  */
 static void
 guilify_self_1 (struct gc_mutator *mut, struct gc_stack_addr base,
                 int needs_unregister)
 {
-  struct scm_thread_and_roots *thread_and_roots =
-    gc_allocate (mut, sizeof (*thread_and_roots), GC_ALLOCATION_TAGGED);
-  scm_thread *t = &thread_and_roots->thread;
-  struct gc_mutator_roots *roots = &thread_and_roots->roots;
+  struct gc_mutator_roots *roots =
+    gc_allocate (mut, sizeof (*roots), GC_ALLOCATION_TAGGED);
+  scm_thread *t = &roots->thread;
 
   /* We'll be referring to this object from thread-locals and other
      places that are gnarly to relocate.  */
@@ -410,7 +403,6 @@ guilify_self_1 (struct gc_mutator *mut, struct gc_stack_addr base,
   scm_i_current_thread = t;
 #endif
 
-  roots->thread = t;
   gc_mutator_set_roots (mut, roots);
 
   scm_i_pthread_mutex_lock (&thread_admin_mutex);

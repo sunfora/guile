@@ -39,7 +39,7 @@
 
 struct scm_thread;
 struct gc_mutator_roots {
-  struct scm_thread *thread;
+  struct scm_thread thread;
 };
 
 #define GC_EMBEDDER_EPHEMERON_HEADER uintptr_t tag;
@@ -129,7 +129,7 @@ gc_trace_mutator_pinned_roots (struct gc_mutator_roots *roots,
                                                         void *trace_data),
                                struct gc_heap *heap,
                                void *trace_data) {
-  scm_trace_thread_roots (roots->thread, trace_pinned, trace_ambiguous,
+  scm_trace_thread_roots (&roots->thread, trace_pinned, trace_ambiguous,
                           heap, trace_data);
 }
 
