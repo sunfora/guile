@@ -322,7 +322,8 @@ static inline size_t
 scm_trace_stringbuf (struct scm_stringbuf *buf, TRACE_PARAMS)
 {
   size_t char_sz = (buf->tag_and_flags & SCM_I_STRINGBUF_F_WIDE) ? 4 : 1;
-  return sizeof (*buf) + buf->length * char_sz;
+  // The +1 is for the NUL terminator.
+  return sizeof (*buf) + (buf->length + 1) * char_sz;
 }
 
 static inline size_t
