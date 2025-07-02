@@ -683,6 +683,7 @@ scm_trace_dynstack_slice (struct scm_dynstack *ds, TRACE_PARAMS)
   M(tc7_array, array, scm_array)                                         \
   M(tc7_bitvector, bitvector, scm_bitvector)                             \
   M(tc7_port, port, scm_t_port)                                          \
+  M(tc7_smob, smob, scm_smob)                                            \
 
 #define FOR_EACH_EXT_TC16_WITH_STRUCT_TYPE(M)                            \
   M(charset, character_set, scm_charset)                                 \
@@ -755,18 +756,14 @@ scm_trace_object (SCM obj, TRACE_PARAMS)
         }
 
     case scm_tc7_finalizer:
-      gc_trace_finalizer (SCM_CAST (obj, struct gc_finalizer *), TRACE_ARGS);
+      if (trace)
+        gc_trace_finalizer (SCM_CAST (obj, struct gc_finalizer *), TRACE_ARGS);
       return gc_finalizer_size ();
 
     case scm_tc7_ephemeron:
-      gc_trace_ephemeron (SCM_CAST (obj, struct gc_ephemeron *), TRACE_ARGS);
+      if (trace)
+        gc_trace_ephemeron (SCM_CAST (obj, struct gc_ephemeron *), TRACE_ARGS);
       return gc_ephemeron_size ();
-
-    case scm_tc7_smob:
-      {
-        struct scm_smob *x = SCM_CAST (obj, struct scm_smob *);
-        return sizeof (*x);
-      }
 
     default:
       abort ();
