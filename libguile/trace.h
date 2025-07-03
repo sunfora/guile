@@ -127,18 +127,15 @@ scm_trace_edge_conservatively (void * addr, int maybe_interior, TRACE_PARAMS)
 {
   uintptr_t *loc = addr;
   uintptr_t val = *loc;
-  if (SCM_HEAP_OBJECT_P (SCM_PACK (val)))
-    {
-      struct gc_conservative_ref maybe_ref = gc_conservative_ref (val);
-      struct gc_ref ref =
-        gc_resolve_conservative_ref (heap, maybe_ref, maybe_interior);
-      // Precondition: targers of ambiguous edges are not evacuated.
-      // Two ways to make this happen: either nothing is evacuated, or
-      // these objects are pinned, as in
-      // continuations.c:pin_conservative_roots.
-      if (!gc_ref_is_null (ref))
-        trace (gc_edge (&ref), heap, trace_data);
-    }
+  struct gc_conservative_ref maybe_ref = gc_conservative_ref (val);
+  struct gc_ref ref =
+    gc_resolve_conservative_ref (heap, maybe_ref, maybe_interior);
+  // Precondition: targers of ambiguous edges are not evacuated.
+  // Two ways to make this happen: either nothing is evacuated, or
+  // these objects are pinned, as in
+  // continuations.c:pin_conservative_roots.
+  if (!gc_ref_is_null (ref))
+    trace (gc_edge (&ref), heap, trace_data);
 }
 
 static inline void
