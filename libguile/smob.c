@@ -308,7 +308,7 @@ scm_new_smob (scm_t_bits tc, scm_t_bits data)
       uint32_t all_fields_unmanaged = -1;
       all_fields_unmanaged >>= 32 - desc->field_count;
       if (desc->unmanaged_fields == all_fields_unmanaged)
-        ret = scm_allocate_pointerless (thr, sz);
+        ret = scm_allocate_tagged_pointerless (thr, sz);
       else
         ret = scm_allocate_tagged (thr, sz);
     }
@@ -345,7 +345,7 @@ scm_new_double_smob (scm_t_bits tc, scm_t_bits data1,
       uint32_t all_fields_unmanaged = -1;
       all_fields_unmanaged >>= 32 - desc->field_count;
       if (desc->unmanaged_fields == all_fields_unmanaged)
-        ret = scm_allocate_pointerless (thr, sz);
+        ret = scm_allocate_tagged_pointerless (thr, sz);
       else
         ret = scm_allocate_tagged (thr, sz);
     }

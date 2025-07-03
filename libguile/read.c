@@ -234,16 +234,17 @@ read_complete_token (SCM port, char *buffer, size_t buffer_size, size_t *read)
         {
           if (overflow_size == 0)
             {
-              overflow_buffer = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
-                                                          bytes_read);
+              overflow_buffer =
+                scm_allocate_untagged_pointerless (SCM_I_CURRENT_THREAD,
+                                                   bytes_read);
               memcpy (overflow_buffer, buffer, bytes_read);
               overflow_size = bytes_read;
             }
           else
             {
 	      char *new_buf =
-		scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
-                                          overflow_size + bytes_read);
+		scm_allocate_untagged_pointerless (SCM_I_CURRENT_THREAD,
+                                                   overflow_size + bytes_read);
 
 	      memcpy (new_buf, overflow_buffer, overflow_size);
               memcpy (new_buf + overflow_size, buffer, bytes_read);

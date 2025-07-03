@@ -422,15 +422,13 @@ scm_i_fraction2double (SCM z)
 static SCM
 scm_i_from_double (double val)
 {
-  SCM z;
+  struct scm_t_double *z =
+    scm_allocate_tagged_pointerless (SCM_I_CURRENT_THREAD, sizeof (*z));
 
-  z = SCM_PACK_POINTER
-    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (scm_t_double)));
+  z->type = scm_tc16_real;
+  z->real = val;
 
-  SCM_SET_CELL_TYPE (z, scm_tc16_real);
-  SCM_REAL_VALUE (z) = val;
-
-  return z;
+  return SCM_PACK_POINTER (z);
 }
 
 SCM_PRIMITIVE_GENERIC (scm_exact_p, "exact?", 1, 0, 0, 
@@ -6074,14 +6072,12 @@ SCM_PRIMITIVE_GENERIC (scm_sys_atanh, "atanh", 1, 0, 0,
 SCM
 scm_c_make_rectangular (double re, double im)
 {
-  SCM z;
-
-  z = SCM_PACK_POINTER
-    (scm_allocate_pointerless (SCM_I_CURRENT_THREAD, sizeof (scm_t_complex)));
-  SCM_SET_CELL_TYPE (z, scm_tc16_complex);
-  SCM_COMPLEX_REAL (z) = re;
-  SCM_COMPLEX_IMAG (z) = im;
-  return z;
+  struct scm_t_complex *z =
+    scm_allocate_tagged_pointerless (SCM_I_CURRENT_THREAD, sizeof (*z));
+  z->type = scm_tc16_complex;
+  z->real = re;
+  z->imag = im;
+  return SCM_PACK_POINTER (z);
 }
 
 SCM_DEFINE (scm_make_rectangular, "make-rectangular", 2, 0, 0,

@@ -430,8 +430,8 @@ stringbuf_grow (struct stringbuf *buf)
   ptroff = buf->ptr - buf->buf;
 
   buf->buf_len *= 2;
-  buf->buf = scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
-                                       buf->buf_len);
+  buf->buf = scm_allocate_untagged_pointerless (SCM_I_CURRENT_THREAD,
+                                                buf->buf_len);
   memcpy (buf->buf, prev_buf, prev_len);
   buf->ptr = buf->buf + ptroff;
 }

@@ -469,8 +469,8 @@ allocate_words (scm_thread *thread, size_t n)
 static SCM
 allocate_pointerless_words (scm_thread *thread, size_t n)
 {
-  return SCM_PACK_POINTER (scm_inline_allocate_pointerless (thread,
-                                                            n * sizeof (SCM)));
+  return SCM_PACK_POINTER
+    (scm_inline_allocate_untagged_pointerless (thread, n * sizeof (SCM)));
 }
 
 static SCM

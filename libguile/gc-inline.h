@@ -46,17 +46,24 @@
 
 
 static inline void *
-scm_inline_allocate_pointerless (scm_thread *thread, size_t bytes)
-{
-  return gc_allocate (thread->mutator, bytes,
-                      GC_ALLOCATION_UNTAGGED_POINTERLESS);
-}
-
-static inline void *
 scm_inline_allocate_tagged (scm_thread *thread, size_t bytes)
 {
   return gc_allocate (thread->mutator, bytes,
                       GC_ALLOCATION_TAGGED);
+}
+
+static inline void *
+scm_inline_allocate_tagged_pointerless (scm_thread *thread, size_t bytes)
+{
+  return gc_allocate (thread->mutator, bytes,
+                      GC_ALLOCATION_TAGGED_POINTERLESS);
+}
+
+static inline void *
+scm_inline_allocate_untagged_pointerless (scm_thread *thread, size_t bytes)
+{
+  return gc_allocate (thread->mutator, bytes,
+                      GC_ALLOCATION_UNTAGGED_POINTERLESS);
 }
 
 static inline void *

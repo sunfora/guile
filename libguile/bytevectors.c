@@ -233,8 +233,8 @@ make_bytevector (size_t len, scm_t_array_element_type element_type)
 
   size_t c_len = len * bytes_per_elt;
   struct scm_bytevector *bv =
-    scm_allocate_pointerless (SCM_I_CURRENT_THREAD,
-                              sizeof (struct scm_bytevector) + c_len);
+    scm_allocate_tagged_pointerless (SCM_I_CURRENT_THREAD,
+                                     sizeof (struct scm_bytevector) + c_len);
 
   scm_t_bits flags = SCM_F_BYTEVECTOR_CONTIGUOUS;
   bv->tag_flags_and_element_type = make_bytevector_tag (flags, element_type);

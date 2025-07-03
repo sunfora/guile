@@ -150,17 +150,24 @@ scm_gc_unregister_collectable_memory (void *mem, size_t size, const char *what)
 }
 
 void *
-scm_allocate_pointerless (struct scm_thread *thr, size_t size)
-{
-  if (!size) abort();
-  return scm_inline_allocate_pointerless (thr, size);
-}
-
-void *
 scm_allocate_tagged (struct scm_thread *thr, size_t size)
 {
   if (!size) abort();
   return scm_inline_allocate_tagged (thr, size);
+}
+
+void *
+scm_allocate_tagged_pointerless (struct scm_thread *thr, size_t size)
+{
+  if (!size) abort();
+  return scm_inline_allocate_tagged_pointerless (thr, size);
+}
+
+void *
+scm_allocate_untagged_pointerless (struct scm_thread *thr, size_t size)
+{
+  if (!size) abort();
+  return scm_inline_allocate_untagged_pointerless (thr, size);
 }
 
 void *
@@ -171,13 +178,12 @@ scm_allocate_sloppy (struct scm_thread *thr, size_t size)
 }
 
 /* Allocate SIZE bytes of memory whose contents should not be scanned
-   for pointers (useful, e.g., for strings).  Note though that this
-   memory is *not* cleared; be sure to initialize it to prevent
-   information leaks.  */
+   for pointers (useful, e.g., for strings).  The memory is cleared.  */
 void *
 scm_gc_malloc_pointerless (size_t size, const char *what)
 {
-  return scm_allocate_pointerless (SCM_I_CURRENT_THREAD, size ? size : 1);
+  return scm_allocate_untagged_pointerless (SCM_I_CURRENT_THREAD,
+                                            size ? size : 1);
 }
 
 void *
