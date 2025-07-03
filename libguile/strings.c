@@ -253,7 +253,7 @@ widen_stringbuf (struct scm_narrow_stringbuf *buf)
 static struct scm_narrow_stringbuf *
 try_narrow_stringbuf (struct scm_wide_stringbuf *buf, size_t start, size_t len)
 {
-  if (buf->header.length < start || (buf->header.length - start) > len)
+  if (buf->header.length < start || (buf->header.length - start) < len)
     abort ();
 
   scm_t_wchar *src = wide_stringbuf_chars (buf);
