@@ -472,11 +472,11 @@ scm_trace_thread (struct scm_thread *x, TRACE_PARAMS)
       scm_trace_vm (&x->vm, TRACE_ARGS);
       TRACE_MEMBER (x, pending_asyncs);
       scm_trace_active_dynamic_state (&x->dynamic_state, TRACE_ARGS);
+      scm_trace_dynstack (&x->dynstack, TRACE_ARGS);
       TRACE_MEMBER (x, continuation_root);
       TRACE_MEMBER (x, join_cond);
       TRACE_MEMBER (x, join_lock);
       TRACE_MEMBER (x, join_results);
-      scm_trace_dynstack (&x->dynstack, TRACE_ARGS);
     }
 
   return sizeof (*x);
