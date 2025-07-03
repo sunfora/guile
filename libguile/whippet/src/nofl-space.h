@@ -984,7 +984,7 @@ static void
 nofl_clear_pinned_bits_in_block(struct nofl_block_ref block) {
   uint8_t *meta = nofl_metadata_byte_for_addr(block.addr);
   uint64_t mask = broadcast_byte (NOFL_METADATA_BYTE_PINNED);
-  for (size_t i = 0; i < NOFL_GRANULES_PER_BLOCK; i++, meta += 8) {
+  for (size_t i = 0; i < NOFL_GRANULES_PER_BLOCK; i += 8, meta += 8) {
     uint64_t vals = load_eight_aligned_bytes(meta);
     if (vals & mask)
       store_eight_aligned_bytes(meta, vals & ~mask);
@@ -1045,6 +1045,7 @@ nofl_space_set_heap_has_ambiguous_edges (struct nofl_space *space)
     // conservatively-traced.  Ideally we would have another bit here.  For now,
     // race to clear all pinned bits.
     nofl_space_clear_all_pinned_bits (space);
+    space->evacuation_minimum_reserve = space->evacuation_reserve = 0.0;
   }
 }
 
@@ -1357,13 +1358,27 @@ nofl_metadata_byte_trace_kind(struct nofl_space *space, uint8_t byte)
   switch (byte & mask) {
   case NOFL_METADATA_BYTE_TRACE_PRECISELY:
     return GC_TRACE_PRECISELY;
-  case NOFL_METADATA_BYTE_TRACE_NONE:
-    return GC_TRACE_NONE;
   case NOFL_METADATA_BYTE_TRACE_CONSERVATIVELY:
     return GC_TRACE_CONSERVATIVELY;
+  case NOFL_METADATA_BYTE_TRACE_NONE:
+    return GC_TRACE_NONE;
   default:
-    GC_CRASH();
+    /* Untagged pointerless objects are allocated with the PINNED bit,
+       because we can't relocate them, because we don't have a tag word
+       to hold the forwarding state.  Fortunately, this bit pattern is
+       different from NOFL_METADATA_BYTE_TRACE_CONSERVATIVELY; we can
+       just leave it as-is.  */
+    GC_ASSERT_EQ (byte & mask,
+                  NOFL_METADATA_BYTE_TRACE_NONE | NOFL_METADATA_BYTE_PINNED);
+    return GC_TRACE_NONE;
   }
+}
+
+static void
+nofl_assert_not_forwarded(struct gc_ref ref)
+{
+  struct gc_atomic_forward fwd = gc_atomic_forward_begin(ref);
+  GC_ASSERT_EQ(fwd.state, GC_FORWARDING_STATE_NOT_FORWARDED);
 }
 
 static void
@@ -1388,11 +1403,13 @@ nofl_space_verify_sweepable_blocks(struct nofl_space *space,
           granules++;
         GC_ASSERT(meta[granules - 1] & NOFL_METADATA_BYTE_END);
 
-        if (nofl_metadata_byte_trace_kind (space, byte) == GC_TRACE_PRECISELY) {
+        if (nofl_metadata_byte_trace_kind(space, byte) == GC_TRACE_PRECISELY) {
           size_t trace_bytes;
           gc_trace_object(obj, NULL, NULL, NULL, &trace_bytes);
           size_t trace_granules = nofl_size_to_granules(trace_bytes);
           GC_ASSERT_EQ(granules, trace_granules);
+
+          nofl_assert_not_forwarded(obj);
         }
 
         meta += granules;
@@ -1428,11 +1445,13 @@ nofl_space_verify_swept_blocks(struct nofl_space *space,
           granules++;
         GC_ASSERT(meta[granules - 1] & NOFL_METADATA_BYTE_END);
 
-        if (nofl_metadata_byte_trace_kind (space, byte) == GC_TRACE_PRECISELY) {
+        if (nofl_metadata_byte_trace_kind(space, byte) == GC_TRACE_PRECISELY) {
           size_t trace_bytes;
           gc_trace_object(obj, NULL, NULL, NULL, &trace_bytes);
           size_t trace_granules = nofl_size_to_granules(trace_bytes);
           GC_ASSERT_EQ(granules, trace_granules);
+
+          nofl_assert_not_forwarded(obj);
         }
 
         meta += granules;
