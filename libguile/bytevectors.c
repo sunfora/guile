@@ -41,6 +41,8 @@
 #include <gmp.h>
 #endif
 
+#include "gc-attrs.h"
+
 #include "array-handle.h"
 #include "arrays.h"
 #include "boolean.h"
@@ -232,9 +234,11 @@ make_bytevector (size_t len, scm_t_array_element_type element_type)
     return null_bytevector;
 
   size_t c_len = len * bytes_per_elt;
-  struct scm_bytevector *bv =
-    scm_allocate_tagged_pointerless (SCM_I_CURRENT_THREAD,
-                                     sizeof (struct scm_bytevector) + c_len);
+  struct scm_bytevector *bv = gc_can_move_objects()
+    ? scm_allocate_tagged (SCM_I_CURRENT_THREAD,
+                           sizeof (struct scm_bytevector) + c_len)
+    : scm_allocate_tagged_pointerless (SCM_I_CURRENT_THREAD,
+                                       sizeof (struct scm_bytevector) + c_len);
 
   scm_t_bits flags = SCM_F_BYTEVECTOR_CONTIGUOUS;
   bv->tag_flags_and_element_type = make_bytevector_tag (flags, element_type);
