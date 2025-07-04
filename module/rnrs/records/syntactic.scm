@@ -162,7 +162,8 @@
                      (protocol (if (unspecified? _protocol) #f _protocol))
                      (uid (if (unspecified? _nongenerative) #f _nongenerative))
                      (sealed? (if (unspecified? _sealed) #f _sealed))
-                     (opaque? (if (unspecified? _opaque) #f _opaque)))
+                     (opaque? (if (unspecified? _opaque) #f _opaque))
+                     (dummy-id (car (generate-temporaries '(dummy)))))
                 #`(begin
                     (define record-name
                       (make-record-type-descriptor
@@ -173,7 +174,7 @@
                       (record-constructor
                        (make-record-constructor-descriptor
                         record-name #,parent-cd #,protocol)))
-                    (define dummy
+                    (define #,dummy-id
                       (let ()
                         (register-record-type 
                          (quote record-name)
