@@ -140,6 +140,12 @@ scm_trace_dynstack (struct scm_dynstack *dynstack,
                                    void *trace_data),
                     struct gc_heap *heap, void *trace_data)
 {
+  // If this is a dynstack in a thread, perhaps the thread is still
+  // being initialized and we haven't called
+  // scm_dynstack_init_for_thread yet.  In that case just punt.
+  if (dynstack->tag == 0)
+    return;
+
   if (dynstack->tag != -1) {
     /* If the tag is set, this is a snapshot.  If the snapshot is
        evacuated, we need to relocate our interior pointers.  */
