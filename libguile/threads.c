@@ -299,10 +299,12 @@ block_self (SCM queue, scm_i_pthread_mutex_t *mutex,
 
   t->block_asyncs++;
   q_handle = enqueue (queue, scm_thread_handle (t));
+  gc_deactivate (t->mutator);
   if (waittime == NULL)
     err = scm_i_scm_pthread_cond_wait (&t->sleep_cond, mutex);
   else
     err = scm_i_scm_pthread_cond_timedwait (&t->sleep_cond, mutex, waittime);
+  gc_reactivate (t->mutator);
 
   /* When we are still on QUEUE, we have been interrupted.  We
      report this only when no other error (such as a timeout) has
