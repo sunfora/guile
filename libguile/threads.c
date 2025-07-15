@@ -477,6 +477,7 @@ on_thread_exit (void *v)
 
   /* Although this thread has exited, the thread object might still be
      alive.  Release unused memory.  */
+  t->dynstack.tag = 0; /* Indicate that the dynstack should not be traced.  */
   t->dynstack.base = NULL;
   t->dynstack.top = NULL;
   t->dynstack.limit = NULL;
