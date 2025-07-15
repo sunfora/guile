@@ -77,3 +77,6 @@ The return value of this procedure is not specified."
   (for-each (lambda (proc) (apply proc args))
             (hook-procs hook))
   (values))
+
+(define (hook->list hook)
+  (list-copy (hook-procs hook)))
