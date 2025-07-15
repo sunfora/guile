@@ -801,24 +801,24 @@ allocation limit is exceeded, an exception will be thrown to the
      ucs-range->char-set!)))
 
 (define array-bindings
-  '(((guile)
-     array->list
+  '(((ice-9 arrays)
      array-cell-ref
-     array-contents
-     array-dimensions
      array-equal?
      array-for-each
+     array-slice-for-each
+     array-slice-for-each-in-order)
+    ((guile)
+     array->list
+     array-contents
+     array-dimensions
      array-in-bounds?
      array-length
      array-rank
      array-ref
      array-shape
      array-slice
-     array-slice-for-each
-     array-slice-for-each-in-order
      array-type
      array-type-code
-     array?
      list->array
      list->typed-array
      make-array
@@ -834,14 +834,15 @@ allocation limit is exceeded, an exception will be thrown to the
 ;; bitvector, bytevector, srfi-4 vector, or array is exposed to the
 ;; sandbox.
 (define mutating-array-bindings
-  '(((guile)
+  '(((ice-9 arrays)
      array-cell-set!
      array-copy!
      array-copy-in-order!
      array-fill!
      array-index-map!
      array-map!
-     array-map-in-order!
+     array-map-in-order!)
+    ((guile)
      array-set!)))
 
 (define hash-bindings

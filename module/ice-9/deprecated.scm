@@ -47,6 +47,7 @@
             (array-copy!* . array-copy!)
             (array-copy-in-order!* . array-copy-in-order!)
             (array-map!* . array-map!)
+            (array-map-in-order!* . array-map-in-order!)
             (array-for-each* . array-for-each)
             (array-index-map!* . array-index-map!)
             (array-equal?* . array-equal?)
@@ -230,6 +231,8 @@
 
 (define-deprecated-trampoline (((ice-9 arrays) array-map!) dst proc . src*)
   (apply array-map! dst proc src*))
+(define-deprecated-trampoline (((ice-9 arrays) array-map-in-order!) dst proc . src*)
+  (apply array-map-in-order! dst proc src*))
 (define-deprecated-trampoline (((ice-9 arrays) array-for-each) proc array . arrays)
   (apply array-for-each proc array arrays))
 (define-deprecated-trampoline (((ice-9 arrays) array-equal?) . arrays)

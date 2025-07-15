@@ -27,6 +27,7 @@
              array-copy!
              array-copy-in-order!
              array-map!
+             array-map-in-order!
              array-for-each
              array-index-map!
              array-equal?
@@ -282,6 +283,10 @@
                  (recur (1+ dim) dst-offset)
                  (advance-src-offsets! dim)
                  (lp (1+ n) (+ dst-offset dst-inc))))))))))))
+
+(define (array-map-in-order! dst proc . src*)
+  "Like @code{array-map!}, but guaranteed to proceed in row-major order."
+  (apply array-map! dst proc src*))
 
 (define (array-fill! array fill)
   "Store @var{fill} in every element of array @var{array}.  The value
