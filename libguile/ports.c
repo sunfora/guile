@@ -756,7 +756,7 @@ scm_i_finalize_port (struct scm_thread *thread, SCM port)
 
   if (SCM_OPENP (port))
     {
-      SCM_SET_PORT_FINALIZING (port);
+      scm_port_set_flags (scm_to_port (port), SCM_F_PORT_FINALIZING);
       close_port (port, 0);
       scm_gc_ports_collected++;
     }
@@ -2879,7 +2879,8 @@ static void
 scm_i_write_bytes (SCM port, SCM src, size_t start, size_t count)
 {
   size_t written = 0;
-  scm_t_port_type *ptob = SCM_PORT_TYPE (port);
+  scm_t_port *p = SCM_PORT (port);
+  scm_t_port_type *ptob = p->ptob;
 
   if (count > SCM_BYTEVECTOR_LENGTH (src))
     fprintf (stderr, "count: %zu %zu\n", count, scm_c_bytevector_length (src));
@@ -2895,7 +2896,7 @@ scm_i_write_bytes (SCM port, SCM src, size_t start, size_t count)
 
       if (ret == (size_t) -1)
         {
-          if (SCM_PORT_FINALIZING_P (port))
+          if (scm_port_has_flag (p, SCM_F_PORT_FINALIZING))
             {
               /* This port is being closed because it became unreachable
                  and was finalized, but it has buffered output, and the

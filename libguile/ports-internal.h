@@ -24,6 +24,7 @@
 
 #include <assert.h>
 #include <iconv.h>
+#include <stdatomic.h>
 #include <string.h>
 
 #include "libguile/bytevectors.h"
@@ -335,6 +336,17 @@ scm_port_buffer_putback (SCM buf, const uint8_t *src, size_t count,
            src, count);
 }
 
+enum scm_port_flags {
+  SCM_F_PORT_OPEN = SCM_OPN,
+  SCM_F_PORT_READING = SCM_RDNG,
+  SCM_F_PORT_WRITING = SCM_WRTNG,
+  SCM_F_PORT_UNBUFFERED = SCM_BUF0,
+  SCM_F_PORT_LINE_BUFFERED = SCM_BUFLINE,
+
+ /* Port is being closed via GC. */
+  SCM_F_PORT_FINALIZING = SCM_F_PORT_LINE_BUFFERED << 1
+};
+
 struct scm_t_port
 {
   scm_t_bits tag_and_flags;
@@ -399,6 +411,31 @@ struct scm_t_port
   /* Port properties.  */
   SCM alist;
 };
+
+static inline scm_t_bits
+scm_port_tag_word (struct scm_t_port *port)
+{
+  /* A relaxed load, because we want the compiler to be able to coalesce
+     multiple loads without intervening atomics.  */
+  return atomic_load_explicit ((_Atomic scm_t_bits*) &port->tag_and_flags,
+                               memory_order_relaxed);
+}
+
+static inline int
+scm_port_has_flag (struct scm_t_port *port, scm_t_bits flag)
+{
+  return (scm_port_tag_word (port) & flag) != 0;
+}
+
+static inline void
+scm_port_set_flags (struct scm_t_port *port, scm_t_bits flags)
+{
+  scm_t_bits tag_word = scm_port_tag_word (port);
+  while ((tag_word & flags) != flags)
+    if (atomic_compare_exchange_weak ((_Atomic scm_t_bits*) &port->tag_and_flags,
+                                      &tag_word, tag_word | flags))
+      return;
+}
 
 #define SCM_UNICODE_BOM  0xFEFFUL  /* Unicode byte-order mark */
 
