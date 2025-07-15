@@ -27,9 +27,9 @@
 (with-test-prefix "hash-comma read extension"
 
   (pass-if "basic feature"
-     (let* ((rx #,(rx "^foo$")))
-       (and (->bool (regexp-exec rx "foo"))
-	    (not (regexp-exec rx "bar foo frob"))))))
+    (let ((rx (call-with-input-string "#,(rx \"^foo$\")" read)))
+      (and (->bool (regexp-exec rx "foo"))
+	   (not (regexp-exec rx "bar foo frob"))))))
 
 ;; Disable SRFI-10 reader syntax again, to avoid messing up
 ;; syntax-case's unsyntax
