@@ -33,6 +33,7 @@
 #include "deprecation.h"
 #include "dynwind.h"
 #include "eval.h"
+#include "gc-internal.h"
 #include "gsubr.h"
 #include "list.h"
 #include "pairs.h"
@@ -147,6 +148,8 @@ void
 scm_async_tick (void)
 {
   scm_thread *t = SCM_I_CURRENT_THREAD;
+
+  gc_safepoint (t->mutator);
 
   if (t->block_asyncs)
     return;
