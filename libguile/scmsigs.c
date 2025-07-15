@@ -252,6 +252,8 @@ scm_i_ensure_signal_delivery_thread ()
 static void
 stop_signal_delivery_thread ()
 {
+  scm_thread *thr = SCM_I_CURRENT_THREAD;
+  gc_deactivate (thr->mutator);
   scm_i_pthread_mutex_lock (&signal_delivery_thread_mutex);
   if (signal_delivery_thread_state != RUNNING)
     goto done;
@@ -272,6 +274,7 @@ stop_signal_delivery_thread ()
 
  done:
   scm_i_pthread_mutex_unlock (&signal_delivery_thread_mutex);
+  gc_reactivate (thr->mutator);
 }
 
 static int
