@@ -24,9 +24,9 @@
 
 #include <assert.h>
 #include <iconv.h>
-#include <stdatomic.h>
 #include <string.h>
 
+#include "libguile/atomics-internal.h"
 #include "libguile/bytevectors.h"
 #include "libguile/ephemerons.h"
 #include "libguile/list.h"
@@ -415,10 +415,7 @@ struct scm_t_port
 static inline scm_t_bits
 scm_port_tag_word (struct scm_t_port *port)
 {
-  /* A relaxed load, because we want the compiler to be able to coalesce
-     multiple loads without intervening atomics.  */
-  return atomic_load_explicit ((_Atomic scm_t_bits*) &port->tag_and_flags,
-                               memory_order_relaxed);
+  return scm_atomic_ref_bits (&port->tag_and_flags);
 }
 
 static inline int
@@ -430,11 +427,7 @@ scm_port_has_flag (struct scm_t_port *port, scm_t_bits flag)
 static inline void
 scm_port_set_flags (struct scm_t_port *port, scm_t_bits flags)
 {
-  scm_t_bits tag_word = scm_port_tag_word (port);
-  while ((tag_word & flags) != flags)
-    if (atomic_compare_exchange_weak ((_Atomic scm_t_bits*) &port->tag_and_flags,
-                                      &tag_word, tag_word | flags))
-      return;
+  scm_atomic_set_flags (&port->tag_and_flags, flags);
 }
 
 #define SCM_UNICODE_BOM  0xFEFFUL  /* Unicode byte-order mark */

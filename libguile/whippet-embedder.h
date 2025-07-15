@@ -25,6 +25,8 @@
 
 
 
+#include <config.h>
+
 #include <stdatomic.h>
 
 

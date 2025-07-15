@@ -95,6 +95,21 @@ scm_atomic_set_bits (scm_t_bits *loc, scm_t_bits val)
   atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
   atomic_store (a_loc, val);
 }
+static inline scm_t_bits
+scm_atomic_ref_bits (scm_t_bits *loc)
+{
+  atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
+  return atomic_load_explicit (a_loc, memory_order_acquire);
+}
+static inline void
+scm_atomic_set_flags (scm_t_bits *loc, scm_t_bits flags)
+{
+  atomic_uintptr_t *a_loc = (atomic_uintptr_t *) loc;
+  scm_t_bits word = scm_atomic_ref_bits (loc);
+  while ((word & flags) != flags)
+    if (atomic_compare_exchange_weak (a_loc, &word, word | flags))
+      return;
+}
 static inline void
 scm_atomic_set_scm (SCM *loc, SCM val)
 {
