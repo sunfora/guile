@@ -140,7 +140,7 @@
             (hook->list* . hook->list)
             module-defined-hook
             (make-promise* . make-promise)
-            (promise? . promise?)
+            (promise?* . promise?)
             (delay* . delay)
             (force* . force)))
 
@@ -391,7 +391,14 @@
   (promise? x)
   (make-promise thunk)
   (force promise))
-(define-deprecated*/stx (ice-9 promises) delay)
+(define-syntax delay*
+  (lambda (stx)
+    (issue-deprecation-warning
+     "delay in the default environment is deprecated.  "
+     "Import it from (ice-9 promises) instead.")
+    (syntax-case stx ()
+      ((_ exp)
+       #'(delay exp)))))
 
 (cond-expand
  ;; FIXME: Don't include this if there is no regexp support!
