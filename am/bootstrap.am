@@ -328,6 +328,7 @@ SOURCES =					\
   srfi/srfi-11.scm				\
   srfi/srfi-13.scm				\
   srfi/srfi-14.scm				\
+  srfi/srfi-14/gnu.scm				\
   srfi/srfi-16.scm				\
   srfi/srfi-17.scm				\
   srfi/srfi-18.scm				\

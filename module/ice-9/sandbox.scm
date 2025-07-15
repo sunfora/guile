@@ -754,7 +754,6 @@ allocation limit is exceeded, an exception will be thrown to the
      char-set-xor
      char-set:ascii
      char-set:blank
-     char-set:designated
      char-set:digit
      char-set:empty
      char-set:full
@@ -776,7 +775,9 @@ allocation limit is exceeded, an exception will be thrown to the
      end-of-char-set?
      list->char-set
      string->char-set
-     ucs-range->char-set)))
+     ucs-range->char-set)
+    ((srfi srfi-14 gnu)
+     char-set:designated)))
 
 ;; These can only form part of a safe binding set if no mutable char-set
 ;; is exposed to the sandbox.  Unfortunately all charsets in Guile are

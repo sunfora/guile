@@ -27,6 +27,7 @@
   #:use-module (system repl hooks)
   #:use-module (system repl reader)
   #:use-module (srfi srfi-14)
+  #:use-module (srfi srfi-14 gnu)
   #:export ((make-guardian* . make-guardian)
             module-observe-weak
             (make-object-property* . make-object-property)
@@ -114,6 +115,7 @@
             (char-set:ascii* . char-set:ascii)
             (char-set:empty* . char-set:empty)
             (char-set:full* . char-set:full)
+            (char-set:designated* . char-set:designated)
             (abort-hook* . abort-hook)
             (before-backtrace-hook* . before-backtrace-hook)
             (after-backtrace-hook* . after-backtrace-hook)
@@ -339,6 +341,8 @@
   char-set:ascii
   char-set:empty
   char-set:full)
+(define-deprecated*/stx (srfi srfi-14 gnu)
+  char-set:designated)
 
 (define-deprecated*/stx (system repl hooks)
   before-error-hook

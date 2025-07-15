@@ -1906,14 +1906,24 @@ SCM_DEFINE (scm_sys_char_set_dump, "%char-set-dump", 1, 0, 0, (SCM charset),
   M ("designated", designated) \
   M ("full", full)
 
+#define FOR_EACH_EXTENDED_CHARSET(M) \
+  M ("designated", designated)
+
 FOR_EACH_STANDARD_CHARSET(DECLARE_C_CHARSET)
+FOR_EACH_EXTENDED_CHARSET(DECLARE_C_CHARSET)
 
 static void
-scm_init_srfi_14 (void)
+scm_init_srfi_14 (void *unused)
 {
   FOR_EACH_STANDARD_CHARSET (DEFINE_SCM_CHARSET);
 
 #include "srfi-14.x"
+}
+
+static void
+scm_init_srfi_14_gnu (void *unused)
+{
+  FOR_EACH_EXTENDED_CHARSET (DEFINE_SCM_CHARSET);
 }
 
 void
@@ -1923,11 +1933,12 @@ scm_boot_srfi_14 (void)
     scm_i_make_typed_bytevector (0, SCM_ARRAY_ELEMENT_TYPE_U32);
 
   FOR_EACH_STANDARD_CHARSET (DEFINE_C_CHARSET);
+  FOR_EACH_EXTENDED_CHARSET (DEFINE_C_CHARSET);
 
   scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
-                            "scm_init_srfi_14",
-			    (scm_t_extension_init_func) scm_init_srfi_14,
-			    NULL);
+                            "scm_init_srfi_14", scm_init_srfi_14, NULL);
+  scm_c_register_extension ("libguile-" SCM_EFFECTIVE_VERSION,
+                            "scm_init_srfi_14_gnu", scm_init_srfi_14_gnu, NULL);
 }
 
 /* End of srfi-14.c.  */
