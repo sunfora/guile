@@ -72,7 +72,7 @@
 #include "fluids-internal.h"
 #include "foreign-object.h"
 #include "foreign.h"
-#include "fports.h"
+#include "fports-internal.h"
 #include "frames-internal.h"
 #include "gc.h"
 #include "gc-internal.h"

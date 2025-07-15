@@ -61,7 +61,7 @@
 #include "bytevectors.h"
 #include "dynwind.h"
 #include "feature.h"
-#include "fports.h"
+#include "fports-internal.h"
 #include "gsubr.h"
 #include "list.h"
 #include "modules.h"

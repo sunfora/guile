@@ -522,6 +522,7 @@ noinst_HEADERS = atomic.h					\
 		 dynstack.h					\
                  filesys-internal.h				\
                  fluids-internal.h				\
+                 fports-internal.h				\
                  frames-internal.h				\
                  gc-inline.h					\
                  gc-internal.h					\

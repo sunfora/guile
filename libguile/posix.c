@@ -62,7 +62,7 @@
 #include "extensions.h"
 #include "feature.h"
 #include "finalizers.h"
-#include "fports.h"
+#include "fports-internal.h"
 #include "gettext.h"
 #include "gsubr.h"
 #include "keywords.h"

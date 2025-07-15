@@ -78,7 +78,7 @@
 #include "dynwind.h"
 #include "fdes-finalizers.h"
 #include "feature.h"
-#include "fports.h"
+#include "fports-internal.h"
 #include "gsubr.h"
 #include "iselect.h"
 #include "keywords.h"

@@ -51,6 +51,7 @@
 #include "filesys-internal.h"
 #include "fluids.h"
 #include "gc.h"
+#include "gc-internal.h"
 #include "gsubr.h"
 #include "hashtab.h"
 #include "keywords.h"
@@ -70,7 +71,7 @@
 #include "variable.h"
 #include "version.h"
 
-#include "fports.h"
+#include "fports-internal.h"
 
 
 #if SIZEOF_OFF_T == SIZEOF_INT
@@ -621,20 +622,33 @@ static size_t
 fport_read (SCM port, SCM dst, size_t start, size_t count)
 {
   scm_t_fport *fp = SCM_FSTREAM (port);
+  scm_thread *thr = SCM_I_CURRENT_THREAD;
   signed char *ptr = SCM_BYTEVECTOR_CONTENTS (dst) + start;
-  ssize_t ret;
+  int blocking = !scm_fport_is_nonblocking (fp);
 
  retry:
-  ret = read (fp->fdes, ptr, count);
+  if (blocking)
+    gc_deactivate (thr->mutator);
+  ssize_t ret = read (fp->fdes, ptr, count);
+  int saved_errno = errno;
+  if (blocking)
+    gc_reactivate (thr->mutator);
+
   if (ret < 0)
     {
-      if (errno == EINTR)
+      if (saved_errno == EINTR)
         {
           scm_async_tick ();
           goto retry;
         }
-      if (errno == EWOULDBLOCK || errno == EAGAIN)
-        return -1;
+      if (saved_errno == EWOULDBLOCK || saved_errno == EAGAIN)
+        {
+          if (blocking)
+            /* We just found out the FD was actually nonblocking.  */
+            scm_fport_set_nonblocking (fp);
+          return -1;
+        }
+      errno = saved_errno;
       scm_syserror ("fport_read");
     }
   return ret;
@@ -643,21 +657,34 @@ fport_read (SCM port, SCM dst, size_t start, size_t count)
 static size_t
 fport_write (SCM port, SCM src, size_t start, size_t count)
 {
-  int fd = SCM_FPORT_FDES (port);
+  scm_t_fport *fp = SCM_FSTREAM (port);
+  scm_thread *thr = SCM_I_CURRENT_THREAD;
   signed char *ptr = SCM_BYTEVECTOR_CONTENTS (src) + start;
-  ssize_t ret;
+  int blocking = !scm_fport_is_nonblocking (fp);
 
  retry:
-  ret = write (fd, ptr, count);
+  if (blocking)
+    gc_deactivate (thr->mutator);
+  ssize_t ret = write (fp->fdes, ptr, count);
+  int saved_errno = errno;
+  if (blocking)
+    gc_reactivate (thr->mutator);
+
   if (ret < 0)
     {
-      if (errno == EINTR)
+      if (saved_errno == EINTR)
         {
           scm_async_tick ();
           goto retry;
         }
-      if (errno == EWOULDBLOCK || errno == EAGAIN)
-        return -1;
+      if (saved_errno == EWOULDBLOCK || saved_errno == EAGAIN)
+        {
+          if (blocking)
+            /* We just found out the FD was actually nonblocking.  */
+            scm_fport_set_nonblocking (fp);
+          return -1;
+        }
+      errno = saved_errno;
       scm_syserror ("fport_write");
     }
 
@@ -711,7 +738,7 @@ fport_random_access_p (SCM port)
 {
   scm_t_fport *fp = SCM_FSTREAM (port);
 
-  if (fp->options & SCM_FPORT_OPTION_NOT_SEEKABLE)
+  if (scm_fport_has_option (fp, SCM_FPORT_OPTION_NOT_SEEKABLE))
     return 0;
 
   if (lseek (fp->fdes, 0, SEEK_CUR) == -1)

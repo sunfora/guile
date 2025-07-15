@@ -38,7 +38,7 @@
 #include "extensions.h"
 #include "fdes-finalizers.h"
 #include "feature.h"
-#include "fports.h"
+#include "fports-internal.h"
 #include "gsubr.h"
 #include "hashtab.h"
 #include "numbers.h"
