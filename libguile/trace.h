@@ -300,8 +300,11 @@ scm_trace_pointer (struct scm_pointer *p, TRACE_PARAMS)
   size_t extra_words = scm_pointer_gc_object_count (p);
 
   if (trace)
-    for (size_t i = 0; i < extra_words; i++)
-      TRACE_SLOT (p->gc_objects, i);
+    {
+      scm_trace_field_conservatively (&p->address, TRACE_ARGS);
+      for (size_t i = 0; i < extra_words; i++)
+        TRACE_SLOT (p->gc_objects, i);
+    }
 
   return SIZEOF_WITH_TAIL (p, gc_objects, extra_words);
 }

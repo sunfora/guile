@@ -1247,9 +1247,11 @@ SCM_DEFINE (scm_procedure_to_pointer, "procedure->pointer", 3, 0, 0,
   void *closure, *executable;
   closure = ffi_closure_alloc (sizeof (ffi_closure), &executable);
 
+  uintptr_t proc_addr = scm_gc_object_address (SCM_I_CURRENT_THREAD, proc);
+
   ffi_status err = ffi_prep_closure_loc ((ffi_closure *) closure, cif,
                                          invoke_closure,
-                                         SCM_UNPACK_POINTER (proc),
+                                         (void *) proc_addr,
                                          executable);
   if (err != FFI_OK)
     {
