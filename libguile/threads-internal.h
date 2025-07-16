@@ -43,9 +43,35 @@ struct scm_thread_wake_data
   scm_i_pthread_cond_t *cond;
 };
 
+/* A scm_wait_queue is a link in a circular linked-list.  A
+   scm_wait_queue can either be "attached", in which case its next and
+   prev links are non-null, or "detached", in which case they are both
+   null.  Condition variables and mutexes embed a wait queue as a list
+   head, and their queues are always attached.  An empty queue is one
+   whose next and prev links point to itself.  Threads embed a wait
+   queue as a link, which may be detached if the thread is not waiting
+   on anything, or attached to the wait queue of the cond or mutex that
+   it is waiting on.
+
+   GC-wise, if a thread is waiting on a cond or mutex, the thread will
+   be reachable because it is on the global thread list.  If a thread
+   owns a reachable mutex, it is reachable because of the mutex's owner
+   field.  Any thread waiting for a mutex/cond has an active stack and
+   that mutex/cond is on the stack, so the mutex/cond will be reachable.
+
+   Because of the interior pointers in wait queues, we pin conds and
+   mutexes when they are allocated, even if there is no one waiting for
+   them.  (scm_thread is always pinned as well, for other reasons.)  */
+struct scm_wait_queue {
+  scm_thread *thread;
+  struct scm_wait_queue *next;
+  struct scm_wait_queue *prev;
+};
+
 struct scm_thread {
   scm_t_bits tag;
 
+  /* Link for global set of threads.  */
   struct scm_thread *next_thread;
 
   /* VM state for this thread.  */
@@ -70,6 +96,9 @@ struct scm_thread {
   /* Boolean indicating whether to call GC_unregister_my_thread () when
      this thread exits.  */
   int needs_unregister;
+
+  /* Queue links for when a thread is waiting on a mutex or a cond.  */
+  struct scm_wait_queue queue;
 
   struct scm_thread_wake_data wake_data;
   scm_i_pthread_cond_t sleep_cond;
@@ -161,10 +190,10 @@ enum scm_mutex_kind {
 
 struct scm_mutex {
   scm_t_bits tag_and_flags;
-  /* The thread that owns this mutex, or #f if the mutex is unlocked.  */
-  SCM owner;
+  /* The thread that owns this mutex, or NULL if the mutex is unlocked.  */
+  scm_thread *owner;
   /* Queue of threads waiting for this mutex.  */
-  SCM waiting;
+  struct scm_wait_queue waiting;
   /* For SCM_MUTEX_RECURSIVE (and only SCM_MUTEX_RECURSIVE), the
      recursive lock count.  The first lock does not count.  */
   int level;
@@ -194,7 +223,7 @@ scm_mutex_kind (struct scm_mutex *m)
 
 struct scm_cond {
   scm_t_bits tag;
-  SCM waiting;               /* the threads waiting for this condition. */
+  struct scm_wait_queue waiting;  /* the threads waiting for this condition. */
   /* FIXME: Using one cond with multiple mutexes may race on the waiting
      list.  */
 };
