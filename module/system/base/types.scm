@@ -323,8 +323,9 @@ TYPE-NUMBER."
   "Return an object representing the 'scm_t_port_type' structure at
 ADDRESS."
   (inferior-object 'port-type
-                   ;; The 'name' field lives at offset 0.
-                   (let ((name (dereference-word backend address)))
+                   ;; The 'name' field is one word into the ptob.
+                   (let ((name (dereference-word backend
+                                                 (+ address %word-size))))
                      (if (zero? name)
                          "(nameless)"
                          (read-c-string backend name)))
@@ -334,9 +335,10 @@ ADDRESS."
   "Return an object representing the port at ADDRESS whose type is
 TYPE-NUMBER."
   (inferior-object 'port
-                   (let ((address (+ address (* 3 %word-size))))
-                     (inferior-port-type backend
-                                         (dereference-word backend address)))
+                   ;; ptob one word into the port.
+                   (let ((ptob (dereference-word backend
+                                                 (+ address %word-size))))
+                     (inferior-port-type backend ptob))
                    address))
 
 (define %visited-cells

@@ -128,8 +128,8 @@
    ((open-output-file "/dev/null") "file")
    ((open-input-string "the string") "string")
    ((open-output-string) "string")
-   ((open-bytevector-input-port #vu8(1 2 3 4 5)) "r6rs-bytevector-input-port")
-   ((open-bytevector-output-port) "r6rs-bytevector-output-port")))
+   ((open-bytevector-input-port #vu8(1 2 3 4 5)) "custom-port")
+   ((open-bytevector-output-port) "custom-port")))
 
 (define-record-type <some-struct>
   (some-struct x y z)
