@@ -754,7 +754,10 @@ SCM_DEFINE (scm_pause, "pause", 0, 0, 0,
 	    "handler procedure.  The return value is unspecified.")
 #define FUNC_NAME s_scm_pause
 {
+  scm_thread *thr = SCM_I_CURRENT_THREAD;
+  gc_deactivate (thr->mutator);
   pause ();
+  gc_reactivate (thr->mutator);
   return SCM_UNSPECIFIED;
 }
 #undef FUNC_NAME
