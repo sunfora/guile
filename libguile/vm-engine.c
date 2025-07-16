@@ -1256,6 +1256,12 @@ VM_NAME (scm_thread *thread)
    */
   VM_DEFINE_OP (39, handle_interrupts, "handle-interrupts", OP1 (X32))
     {
+      if (SCM_UNLIKELY (gc_should_stop_for_safepoint (thread->mutator)))
+        {
+          SYNC_IP ();
+          gc_safepoint_slow (thread->mutator);
+        }
+
       if (SCM_LIKELY (scm_is_null
                       (scm_atomic_ref_scm (&thread->pending_asyncs))))
         NEXT (1);

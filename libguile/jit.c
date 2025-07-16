@@ -232,6 +232,7 @@ static const uint32_t frame_overhead_slots = 3;
 
 DEFINE_THREAD_OFFSET (pending_asyncs);
 DEFINE_THREAD_OFFSET (block_asyncs);
+DEFINE_THREAD_OFFSET (mutator);
 
 #define DEFINE_THREAD_VP_OFFSET(f)                                      \
   static const uint32_t thread_offset_##f =                             \
@@ -3866,6 +3867,32 @@ compile_ulogxor_slow (scm_jit_state *j, uint32_t dst, uint32_t a, uint32_t b)
 static void
 compile_handle_interrupts (scm_jit_state *j)
 {
+  switch (gc_cooperative_safepoint_kind ())
+    {
+    case GC_COOPERATIVE_SAFEPOINT_NONE:
+      break;
+    case GC_COOPERATIVE_SAFEPOINT_MUTATOR_FLAG:
+      {
+        int *loc = gc_safepoint_flag_loc (j->thread->mutator);
+        ptrdiff_t flag_offset = ((char*)loc) - (char*)(j->thread->mutator);
+        jit_ldxi_i (j->jit, T0, THREAD, thread_offset_mutator);
+        jit_ldxi_i (j->jit, T0, T0, flag_offset);
+        add_slow_path_patch (j, jit_bnei (j->jit, T0, 0));
+        record_gpr_clobber (j, T0);
+        break;
+      }
+    case GC_COOPERATIVE_SAFEPOINT_HEAP_FLAG:
+      {
+        int *loc = gc_safepoint_flag_loc (j->thread->mutator);
+        jit_ldi_i (j->jit, T0, loc);
+        add_slow_path_patch (j, jit_bnei (j->jit, T0, 0));
+        record_gpr_clobber (j, T0);
+        break;
+      }
+    default:
+      abort ();
+    }
+
   jit_addi (j->jit, T0, THREAD, thread_offset_pending_asyncs);
   jit_ldr_atomic (j->jit, T0, T0);
   add_slow_path_patch (j, jit_bnei (j->jit, T0, SCM_UNPACK (SCM_EOL)));
@@ -3873,6 +3900,20 @@ compile_handle_interrupts (scm_jit_state *j)
 static void
 compile_handle_interrupts_slow (scm_jit_state *j)
 {
+  if (gc_cooperative_safepoint_kind () != GC_COOPERATIVE_SAFEPOINT_NONE)
+    {
+      emit_store_current_ip (j, T0);
+      emit_call_1 (j, gc_safepoint_slow,
+                   jit_operand_mem (JIT_OPERAND_ABI_POINTER, THREAD,
+                                    thread_offset_mutator));
+      emit_reload_sp (j);
+      jit_addi (j->jit, T0, THREAD, thread_offset_pending_asyncs);
+      jit_ldr_atomic (j->jit, T0, T0);
+      add_inter_instruction_patch (j,
+                                   jit_beqi (j->jit, T0, SCM_UNPACK (SCM_EOL)),
+                                   j->next_ip);
+    }
+
   jit_ldxi_i (j->jit, T0, THREAD, thread_offset_block_asyncs);
   add_inter_instruction_patch (j,
                                jit_bnei (j->jit, T0, 0),
