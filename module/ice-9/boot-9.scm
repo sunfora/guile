@@ -4558,12 +4558,12 @@ R7RS."
             (call-with-input-file file-name
               (lambda (port)
                 (let lp ((expr (read-syntax port)))
-                  (let ((next (read-syntax port)))
-                    (if (eof-object? next)
-                        (primitive-eval expr)
-                        (begin
-                          (primitive-eval expr)
-                          (lp next))))))
+                  (call-with-values (lambda () (primitive-eval expr))
+                    (lambda vals
+                      (let ((next (read-syntax port)))
+                        (if (eof-object? next)
+                            (apply values vals)
+                            (lp next)))))))
               #:encoding "UTF-8" #:guess-encoding #t)))))
 
 
