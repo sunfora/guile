@@ -273,7 +273,7 @@ scm_open_file_with_encoding (SCM filename, SCM mode,
 	  if (en == EMFILE && retries == 0)
 	    /* Run the GC in case it collects open file ports that are no
 	       longer referenced.  */
-	    scm_i_gc (FUNC_NAME);
+	    scm_gc ();
 	  else
 	    SCM_SYSERROR_MSG ("~A: ~S",
 			      scm_cons (scm_strerror (scm_from_int (en)),
