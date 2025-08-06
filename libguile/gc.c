@@ -443,7 +443,7 @@ SCM_DEFINE (scm_gc, "gc", 0, 0, 0,
 void
 scm_i_gc (const char *what)
 {
-  gc_collect (SCM_I_CURRENT_THREAD->mutator, GC_COLLECTION_COMPACTING);
+  gc_collect (SCM_I_CURRENT_THREAD->mutator, GC_COLLECTION_MAJOR);
 }
 
 
