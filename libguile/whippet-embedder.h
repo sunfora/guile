@@ -85,21 +85,18 @@ static inline struct gc_ref scm_to_gc_ref (SCM scm) {
   return gc_ref (SCM_UNPACK (scm));
 }
 
-static inline void gc_trace_object (struct gc_ref ref,
-                                    void (*trace_edge) (struct gc_edge edge,
-                                                        struct gc_heap *heap,
-                                                        void *trace_data),
-                                    struct gc_heap *heap,
-                                    void *trace_data,
-                                    size_t *size) {
+static inline size_t gc_trace_object (struct gc_ref ref,
+                                      void (*trace_edge) (struct gc_edge edge,
+                                                          struct gc_heap *heap,
+                                                          void *trace_data),
+                                      struct gc_heap *heap,
+                                      void *trace_data) {
   SCM obj = scm_from_ref (ref);
 
   if (SCM_IMP (obj))
     abort ();
 
-  size_t sz = scm_trace_object (obj, trace_edge, heap, trace_data);
-  if (size)
-    *size = sz;
+  return scm_trace_object (obj, trace_edge, heap, trace_data);
 }
 
 
