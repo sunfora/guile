@@ -56,9 +56,25 @@ arguments. The new syntax is documented in the Guile Reference manual.
 ** (ice-9 rdelim) has new line and field iteration procedures
 
 (ice-9 rdelim) has three new procedures: for-rdelim-from-port,
-for-delimited-from-port and for-line-in-file. Of these, for-line-in-file
+for-delimited-from-port and for-line-in-file.  Of these, for-line-in-file
 is helpful in the common situation where you want a procedure applied to
 every line in a file.
+
+** Write diagnostics to an info-port that can be silenced with -I
+
+Define (current-info-port) which returns the fluid that receives
+compilation and source file newer than compiled messages.  Previously the
+warning port received these.
+
+Like (current-warning-port), (current-info-port) defaults to the
+(current-error-port), preserving backwards compatibility.
+
+Info messages can be written with (info . stuff) that displays stuff to
+(current-info-port).
+
+The new command-line flag =-I= sets (current-info-port) to a void port.
+
+This silences info-messages, including compilation messages.
 
 ** Improve 'load-foreign-library' handling of DLLs
 
