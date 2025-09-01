@@ -76,6 +76,11 @@ The new command-line flag =-I= sets (current-info-port) to a void port.
 
 This silences info-messages, including compilation messages.
 
+** Add procedure (%inhibit-welcome-message) to silence the REPL welcome
+
+If ((@ (system repl repl) %inhibit-welcome-message) #t) is set in
+$HOME/.guile, the welcome message in the REPL is suppressed.
+
 ** Improve 'load-foreign-library' handling of DLLs
 
 The non-libltdl load-foreign-library introduced in 3.0.6 does not handle
