@@ -1,4 +1,4 @@
-/* Copyright 2011,2018
+/* Copyright 2011,2018,2025
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -44,6 +44,14 @@ thread (void *arg)
 }
 
 static void *
+join_thread (void *arg)
+{
+  pthread_t *thr_p = arg;
+  pthread_join (*thr_p, NULL);
+  return NULL;
+}
+
+static void *
 inner_main (void *data)
 {
   int i;
@@ -54,7 +62,7 @@ inner_main (void *data)
   for (i = 0; i < 77; i++)
     {
       pthread_create (&thr, NULL, thread, NULL);
-      pthread_join (thr, NULL);
+      scm_without_guile (join_thread, &thr);
     }
 
   return NULL;
