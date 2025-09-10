@@ -1510,8 +1510,8 @@ There are some specific versions of Guile's original @code{catch} and
 @code{with-throw-handler} exception-handling primitives that are still
 widely used in C code.
 
-@deftypefn {C Function} SCM scm_c_catch (SCM tag, scm_t_catch_body body, void *body_data, scm_t_catch_handler handler, void *handler_data, scm_t_catch_handler pre_unwind_handler, void *pre_unwind_handler_data)
-@deftypefnx {C Function} SCM scm_internal_catch (SCM tag, scm_t_catch_body body, void *body_data, scm_t_catch_handler handler, void *handler_data)
+@deftypefn {C Function} SCM scm_c_catch (SCM tag, scm_t_thunk body, void *body_data, scm_t_catch_handler handler, void *handler_data, scm_t_catch_handler pre_unwind_handler, void *pre_unwind_handler_data)
+@deftypefnx {C Function} SCM scm_internal_catch (SCM tag, scm_t_thunk body, void *body_data, scm_t_catch_handler handler, void *handler_data)
 The above @code{scm_catch_with_pre_unwind_handler} and @code{scm_catch}
 take Scheme procedures as body and handler arguments.
 @code{scm_c_catch} and @code{scm_internal_catch} are equivalents taking
@@ -1524,10 +1524,10 @@ on exceptions of the given @var{tag} type.  If an exception is caught,
 @var{key} and @var{args} are the @code{SCM} key and argument list from
 the @code{throw}.
 
-@tpindex scm_t_catch_body
+@tpindex scm_t_thunk
 @tpindex scm_t_catch_handler
 @var{body} and @var{handler} should have the following prototypes.
-@code{scm_t_catch_body} and @code{scm_t_catch_handler} are pointer
+@code{scm_t_thunk} and @code{scm_t_catch_handler} are pointer
 typedefs for these.
 
 @example
@@ -1548,7 +1548,7 @@ value must be held on the stack.  Another way is to use
 Management}).
 @end deftypefn
 
-@deftypefn {C Function} SCM scm_c_with_throw_handler (SCM tag, scm_t_catch_body body, void *body_data, scm_t_catch_handler handler, void *handler_data, int lazy_catch_p)
+@deftypefn {C Function} SCM scm_c_with_throw_handler (SCM tag, scm_t_thunk body, void *body_data, scm_t_catch_handler handler, void *handler_data, int lazy_catch_p)
 The above @code{scm_with_throw_handler} takes Scheme procedures as body
 (thunk) and handler arguments.  @code{scm_c_with_throw_handler} is an
 equivalent taking C functions.  See @code{scm_c_catch}
