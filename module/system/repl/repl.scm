@@ -158,7 +158,7 @@
                     (cons repl (or (fluid-ref *repl-stack*) '()))))
        (if (and (null? (cdr (fluid-ref *repl-stack*)))
                 (not (%inhibit-welcome-message))
-                (not (getenv "GUILE_QUIET")))
+                (not (getenv "GUILE_INHIBIT_WELCOME_MESSAGE")))
            (repl-welcome repl))
        (let prompt-loop ()
          (let ((exp (prompting-meta-read repl)))

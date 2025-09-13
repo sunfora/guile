@@ -428,10 +428,10 @@ Guile uses the environment variable @env{HOME}, the name of your home
 directory, to locate various files, such as @file{.guile} or
 @file{.guile_history}.
 
-@item GUILE_QUIET
-@vindex GUILE_QUIET
+@item GUILE_INHIBIT_WELCOME_MESSAGE
+@vindex GUILE_INHIBIT_WELCOME_MESSAGE
 The Guile REPL usually shows a startup message. When the environment
-variable @env{GUILE_QUIET} is set, this message is suppressed.
+variable @env{GUILE_INHIBIT_WELCOME_MESSAGE} is set, this message is suppressed.
 
 @item GUILE_JIT_THRESHOLD
 @vindex GUILE_JIT_THRESHOLD
