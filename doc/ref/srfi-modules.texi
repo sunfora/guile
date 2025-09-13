@@ -68,6 +68,7 @@ get the relevant SRFI documents from the SRFI home page
 * SRFI-105::                    Curly-infix expressions.
 * SRFI-111::                    Boxes.
 * SRFI-119::                    Wisp: simpler indentation-sensitive Scheme.
+* SRFI-134::                    Immutable Deques.
 * SRFI-171::                    Transducers
 * SRFI-197::                    Pipeline operators
 * SRFI-207::                    String-notated bytevectors
@@ -6595,6 +6596,445 @@ extension @code{.w} vie @code{guile --language=wisp -x .w}.
 
 In files using Wisp, @xref{SRFI-105} (Curly Infix) is always activated.
 
+@node SRFI-134
+@subsection Immutable Deques
+@cindex SRFI-134
+@cindex Immutable Deques
+
+A deque allows elements to be added or removed from either end in
+amortized O(1) time. It is a generalization between queues and stacks.
+
+Guile provides immutable deques (ideques) based on two lists shifting
+2/3rds of the elements between back and front when empty.
+
+This subsection is based on
+@uref{http://srfi.schemers.org/srfi-38/srfi-134.html, the specification
+of SRFI-134} written by Kevin Wortman, John Cowan, and Wolfgang
+Corcoran-Mathe.
+
+@c The copyright notice and license text of the SRFI-134 specification
+@c is reproduced below:
+
+@c Copyright (C) John Cowan, Kevin Wortman (2015). All Rights Reserved.
+
+@c Permission is hereby granted, free of charge, to any person obtaining a
+@c copy of this software and associated documentation files (the
+@c "Software"), to deal in the Software without restriction, including
+@c without limitation the rights to use, copy, modify, merge, publish,
+@c distribute, sublicense, and/or sell copies of the Software, and to
+@c permit persons to whom the Software is furnished to do so, subject to
+@c the following conditions:
+
+@c The above copyright notice and this permission notice shall be included
+@c in all copies or substantial portions of the Software.
+
+@c THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+@c OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+@c MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+@c IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+@c CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+@c TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+@c SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+
+
+@node SRFI-134 Procedures
+@subsubsection Procedures
+
+@subheading Constructors
+
+ideque, ideque-tabulate, ideque-unfold, ideque-unfold-right
+
+@subheading Predicates
+
+ideque?, ideque-empty?, ideque=, ideque-any, ideque-every
+
+@subheading Queue operations
+
+ideque-front, ideque-back, ideque-remove-front, ideque-remove-back, ideque-add-front, ideque-add-back
+
+@subheading Other accessors
+
+ideque-ref, ideque-take, ideque-take-right, ideque-drop, ideque-drop-right, ideque-split-at
+
+@subheading The whole ideque
+
+ideque-length, ideque-append, ideque-reverse, ideque-count, ideque-zip
+
+@subheading Mapping
+
+ideque-map, ideque-filter-map, ideque-for-each, ideque-for-each-right, ideque-fold, ideque-fold-right, ideque-append-map
+
+@subheading Filtering
+
+ideque-filter, ideque-remove, ideque-partition
+
+@subheading Searching
+
+ideque-find, ideque-find-right, ideque-take-while, ideque-take-while-right, ideque-drop-while, ideque-drop-while-right, ideque-span, ideque-break
+
+@subheading Conversion
+list->ideque, ideque->list, generator->ideque, ideque->generator
+
+@node SRFI-134 Specification
+@subsubsection Specification
+
+We specify required time efficiency upper bounds using big-O notation.
+We note when, in some cases, there is "slack" between the required bound
+and the theoretically optimal bound for an operation. Implementations
+may use data structures with amortized time bounds, but should document
+which bounds hold in only an amortized sense.
+
+Deques are disjoint from all other Scheme types.
+
+@menu
+* SRFI-134 Constructors::
+* SRFI-134 Predicates::
+* SRFI-134 Queue operations::
+* SRFI-134 Other accessors::
+* SRFI-134 The whole ideque::
+* SRFI-134 Mapping::
+* SRFI-134 Filtering::
+* SRFI-134 Searching::
+* SRFI-134 Conversion::
+@end menu
+
+@node SRFI-134  Constructors
+@subheading Constructors
+
+@deffn {Scheme Procedure} @code{ideque } @code{element} ...
+
+Returns an ideque containing the @code{elements}. The first element (if
+any) will be at the front of the ideque and the last element (if any)
+will be at the back. Takes O(n) time, where @code{n} is the number of
+elements.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-tabulate }@code{n proc}
+
+Invokes the predicate @code{proc} on every exact integer from 0
+(inclusive) to @code{n} (exclusive). Returns an ideque containing the
+results in order of generation. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-unfold }@code{stop? mapper successor seed}
+
+Invokes the predicate @code{stop?} on @code{seed}. If it returns false,
+generate the next result by applying @code{mapper} to @code{seed},
+generate the next seed by applying @code{successor} to @code{seed}, and
+repeat this algorithm with the new seed. If @code{stop?} returns true,
+return an ideque containing the results in order of accumulation. Takes
+O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-unfold-right }@code{stop? mapper successor seed}
+
+Invokes the predicate @code{stop?} on @code{seed}. If it returns false,
+generate the next result by applying @code{mapper} to @code{seed},
+generate the next seed by applying @code{successor} to @code{seed}, and
+repeat the algorithm with the new seed. If @code{stop?} returns true,
+return an ideque containing the results in reverse order of
+accumulation. Takes O(n) time.
+
+@end deffn
+@node SRFI-134  Predicates
+@subheading Predicates
+
+@deffn {Scheme Procedure} @code{ideque? }@code{x}
+
+Returns @code{#t} if @code{x} is an ideque, and @code{#f} otherwise.
+Takes O(1) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-empty? }@code{ideque}
+
+Returns @code{#t} if @code{ideque} contains zero elements, and @code{#f}
+otherwise. Takes O(1) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque= }@code{elt= ideque ...}
+
+Determines ideque equality, given an element-equality procedure. Ideque
+A equals ideque B if they are of the same length, and their
+corresponding elements are equal, as determined by @code{elt=}. If the
+element-comparison procedure's first argument is from
+@code{ideque@sub{i}}, then its second argument is from
+@code{ideque@sub{i+1}}, i.e. it is always called as @code{(}@code{elt= a
+b}@code{)} for @code{a} an element of ideque A, and @code{b} an element
+of ideque B.
+
+In the n-ary case, every @code{ideque@sub{i}} is compared to
+@code{ideque@sub{i+1}} (as opposed, for example, to comparing
+@code{ideque@sub{1}} to every @code{ideque@sub{i}}, for i > 1). If there
+are zero or one ideque arguments, @code{ideque=} simply returns true.
+The name does not end in a question mark for compatibility with the
+SRFI-1 procedure @code{list=}.
+
+Note that the dynamic order in which the @code{elt=} procedure is
+applied to pairs of elements is not specified. For example, if
+@code{ideque=} is applied to three ideques, A, B, and C, it may first
+completely compare A to B, then compare B to C, or it may compare the
+first elements of A and B, then the first elements of B and C, then the
+second elements of A and B, and so forth.
+
+The equality procedure must be consistent with @code{eq?}. Note that
+this implies that two ideques which are @code{eq?} are always
+@code{ideque=}, as well; implementations may exploit this fact to
+"short-cut" the element-by-element comparisons.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-any }@code{pred ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-every }@code{pred ideque}
+
+Invokes @code{pred} on the elements of the @code{ideque} in order until
+one call returns a true/false value, which is then returned. If there
+are no elements, returns @code{#f}/@code{#t}. Takes O(n) time.
+
+@end deffn
+@node SRFI-134  Queue operations
+@subheading Queue operations
+
+@deffn {Scheme Procedure} @code{ideque-front }@code{ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-back }@code{ideque}
+
+Returns the front/back element of @code{ideque}. It is an error for
+@code{ideque} to be empty. Takes O(1) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-remove-front }@code{ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-remove-back }@code{ideque}
+
+Returns an ideque with the front/back element of @code{ideque} removed.
+It is an error for @code{ideque} to be empty. Takes O(1) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-add-front }@code{ideque obj}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-add-back }@code{ideque obj}
+
+Returns an ideque with @code{obj} pushed to the front/back of
+@code{ideque}. Takes O(1) time.
+
+@end deffn
+@node SRFI-134  Other accessors
+@subheading Other accessors
+
+@deffn {Scheme Procedure} @code{ideque-ref }@code{ideque n}
+
+Returns the @code{nth} element of @code{ideque}. It is an error unless
+@code{n} is less than the length of @code{ideque}. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-take }@code{ideque n}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-take-right }@code{ideque n}
+
+Returns an ideque containing the first/last @code{n} elements of
+@code{ideque}. It is an error if @code{n} is greater than the length of
+@code{ideque}. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-drop }@code{ideque n}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-drop-right }@code{ideque n}
+
+Returns an ideque containing all but the first/last @code{n} elements of
+@code{ideque}. It is an error if @code{n} is greater than the length of
+@code{ideque}. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-split-at }@code{ideque n}
+
+Returns two values, the results of @code{(ideque-take }@code{ideque
+n}@code{)} and @code{(ideque-drop }@code{ideque n}@code{)} respectively,
+but may be more efficient. Takes O(n) time.
+
+@end deffn
+@node SRFI-134  The whole ideque
+@subheading The whole ideque
+
+@deffn {Scheme Procedure} @code{ideque-length }@code{ideque}
+
+Returns the length of @code{ideque} as an exact integer. May take O(n)
+time, though O(1) is optimal.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-append }@code{ideque} ...
+
+Returns an ideque with the contents of the @code{ideque} followed by the
+others, or an empty ideque if there are none. Takes O(kn) time, where k
+is the number of ideques and n is the number of elements involved,
+though O(k log n) is possible.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-reverse }@code{ideque}
+
+Returns an ideque containing the elements of @code{ideque} in reverse
+order. Takes O(1) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-count }@code{pred ideque}
+
+@code{Pred} is a procedure taking a single value and returning a single
+value. It is applied element-wise to the elements of @code{ideque}, and
+a count is tallied of the number of elements that produce a true value.
+This count is returned. Takes O(n) time. The dynamic order of calls to
+@code{pred} is unspecified.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-zip }@code{ideque@sub{1} ideque@sub{2}} ...
+
+Returns an ideque of lists (not ideques) each of which contains the
+corresponding elements of @code{ideques} in the order specified.
+Terminates when all the elements of any of the ideques have been
+processed. Takes O(kn) time, where @code{k} is the number of ideques and
+@code{n} is the number of elements in the shortest ideque.
+
+@end deffn
+@node SRFI-134  Mapping
+@subheading Mapping
+
+@deffn {Scheme Procedure} @code{ideque-map }@code{proc ideque}
+
+Applies @code{proc} to the elements of @code{ideque} and returns an
+ideque containing the results in order. The dynamic order of calls to
+@code{proc} is unspecified. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-filter-map }@code{proc ideque}
+
+Applies @code{proc} to the elements of @code{ideque} and returns an
+ideque containing the true (i.e. non-@code{#f}) results in order. The
+dynamic order of calls to @code{proc} is unspecified. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-for-each }@code{proc ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-for-each-right }@code{proc ideque}
+
+Applies @code{proc} to the elements of @code{ideque} in forward/reverse
+order and returns an unspecified result. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-fold }@code{proc nil ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-fold-right }@code{proc nil ideque}
+
+Invokes @code{proc} on the elements of @code{ideque} in forward/reverse
+order, passing the result of the previous invocation as a second
+argument. For the first invocation, @code{nil} is used as the second
+argument. Returns the result of the last invocation, or @code{nil} if
+there was no invocation. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-append-map }@code{proc ideque}
+
+Applies @code{proc} to the elements of @code{ideque}. It is an error if
+the result is not a list. Returns an ideque containing the elements of
+the lists in order. Takes O(n) time, where n is the number of elements
+in all the lists returned.
+
+@end deffn
+@node SRFI-134  Filtering
+@subheading Filtering
+
+@deffn {Scheme Procedure} @code{ideque-filter }@code{pred ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-remove }@code{pred ideque}
+
+Returns an ideque containing the elements of @code{ideque} that do/do
+not satisfy @code{pred}. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-partition }@code{proc ideque}
+
+Returns two values, the results of @code{(ideque-filter }@code{pred
+ideque}@code{)} and @code{(ideque-remove }@code{pred ideque}@code{)}
+respectively, but may be more efficient. Takes O(n) time.
+
+@end deffn
+@node SRFI-134  Searching
+@subheading Searching
+
+@deffn {Scheme Procedure} @code{ideque-find }@code{pred ideque} [ @code{failure} ]
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-find-right }@code{pred ideque} [ @code{failure} ]
+
+Returns the first/last element of @code{ideque} that satisfies
+@code{pred}. If there is no such element, returns the result of invoking
+the thunk @code{failure}; the default thunk is @end deffn
+@deffn {Scheme Procedure} @code{lambda () #f)}.
+Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-take-while }@code{pred ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-take-while-right }@code{pred ideque}
+
+Returns an ideque containing the longest initial/final prefix of
+elements in @code{ideque} all of which satisfy @code{pred}. Takes O(n)
+time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-drop-while }@code{pred ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-drop-while-right }@code{pred ideque}
+
+Returns an ideque which omits the longest initial/final prefix of
+elements in @code{ideque} all of which satisfy @code{pred}, but includes
+all other elements of @code{ideque}. Takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-span }@code{pred ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-break }@code{pred ideque}
+
+Returns two values, the initial prefix of the elements of @code{ideque}
+which do/do not satisfy @code{pred}, and the remaining elements. Takes
+O(n) time.
+
+@end deffn
+@node SRFI-134  Conversion
+@subheading Conversion
+@deffn {Scheme Procedure} @code{list->ideque }@code{list}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque->list }@code{ideque}
+
+Conversion between ideque and list structures. FIFO order is preserved,
+so the front of a list corresponds to the front of an ideque. Each
+operation takes O(n) time.
+
+@end deffn
+@deffn {Scheme Procedure} @code{generator->ideque }@code{generator}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque->generator }@code{ideque}
+
+Conversion between
+@uref{https://srfi.schemers.org/srfi-121/srfi-121.html,SRFI 121}
+generators and ideques. Each operation takes O(n) time. A generator is a
+procedure that is called repeatedly with no arguments to generate
+consecutive values, and returns an end-of-file object when it has no
+more values to return.
+
+@end deffn
 
 @node SRFI-171
 @subsection Transducers

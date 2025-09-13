@@ -160,6 +160,7 @@ SCM_TESTS = tests/00-initial-env.test		\
 	    tests/srfi-105.test			\
 	    tests/srfi-111.test			\
 	    tests/srfi-119.test			\
+	    tests/srfi-134.test			\
 	    tests/srfi-171.test			\
 	    tests/srfi-197.sr64			\
 	    tests/srfi-207.test			\
