@@ -3321,7 +3321,7 @@ immediately.
 
 @deffn {Scheme Procedure} substring/read-only str start [end]
 @deffnx {C Function} scm_substring_read_only (str, start, end)
-Like @code{substring}, but the resulting string can not be modified.
+Like @code{substring/copy}, but the resulting string can not be modified.
 @end deffn
 
 @deftypefn  {C Function} SCM scm_c_substring (SCM str, size_t start, size_t end)
