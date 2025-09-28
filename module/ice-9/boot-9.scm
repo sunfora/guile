@@ -2229,12 +2229,17 @@ not already present.  This helps create file names."
 ;; scm_compile_shell_switches.
 
 (define (load-user-init)
-  (let* ((home (or (getenv "HOME")
-                   (false-if-exception (passwd:dir (getpwuid (getuid))))
-                   file-name-separator-string))  ;; fallback for cygwin etc.
-         (init-file (in-vicinity home ".guile")))
-    (if (file-exists? init-file)
-        (primitive-load init-file))))
+  (let ((env-init-path (getenv "GUILE_INIT_FILE")))
+    (if env-init-path
+        (if (file-exists? env-init-path)
+            (primitive-load env-init-path)
+            (error "file specified by GUILE_INIT_FILE was not found."))
+        (let* ((home (or (getenv "HOME")
+                         (false-if-exception (passwd:dir (getpwuid (getuid))))
+                         file-name-separator-string)) ;; fallback for cygwin etc.
+               (init-file (in-vicinity home ".guile")))
+          (if (file-exists? init-file)
+              (primitive-load init-file))))))
 
 
 
