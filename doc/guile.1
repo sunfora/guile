@@ -212,6 +212,16 @@ Scheme files (.go files) when loading.
 It should be a colon-separated list of directories,
 which will be prefixed to the default
 .B %load-compiled-path.
+.TP
+.B GUILE_INIT_FILE
+If
+.RB $ GUILE_INIT_FILE
+is set before
+.B guile
+is started and points to a file,
+its contents are executed before any other processing occurs.
+If not set, the default is
+.I ~/.guile
 .
 .SH FILES
 .TP
