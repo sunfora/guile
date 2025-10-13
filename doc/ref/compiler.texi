@@ -23,6 +23,7 @@ know how to compile your @code{.scm} file.
 * Continuation-Passing Style::                 
 * Bytecode::                
 * Writing New High-Level Languages::
+* Compiling Brainfuck::
 * Extending the Compiler::
 @end menu
 
@@ -1377,9 +1378,48 @@ containing the language definition and referencing the parser,
 compiler and other routines processing it. The module hierarchy in
 @code{(language brainfuck)} defines a very basic Brainfuck
 implementation meant to serve as easy-to-understand example on how to
-do this. See for instance @url{http://en.wikipedia.org/wiki/Brainfuck}
-for more information about the Brainfuck language itself.
+do this. @xref{Compiling Brainfuck} for some usage details.
 
+@node Compiling Brainfuck
+@subsection Compiling Brainfuck
+
+Here is how to transpile Brainfuck into Scheme:
+
+@example lisp
+(use-modules (system base compile)) ; for read-and-compile
+;; This Brainfuck program reads a character; then increments and prints.
+(define bf-program ",+.")
+(define scheme
+  (call-with-input-string bf-program
+    (lambda (port)
+      (read-and-compile port #:from 'brainfuck #:to 'scheme))))
+@end example
+
+The @code{read-and-compile} procedure will read the Brainfuck program
+according to its reader specified in its @code{define-language} spec and
+then compile it into Scheme.  That reader is the @code{read-brainfuck}
+procedure, which we can also use directly:
+
+@example lisp
+(use-modules (language brainfuck parse)) ; for read-brainfuck
+(define bf-program ",+.")
+(define bf-ast (call-with-input-string bf-program read-brainfuck))
+(define scheme  (compile bf-ast #:from 'brainfuck #:to 'scheme))
+(define tree-il (compile bf-ast #:from 'brainfuck #:to 'tree-il))
+@end example
+
+The @code{read-brainfuck} procedure converts the Brainfuck source code
+into an abstract syntax tree that is then processed by the compiler into
+either Scheme or Tree-IL.  These can further be processed down to a
+@code{value}, which would in effect execute the Brainfuck program.  Note
+that Brainfuck targets both Scheme and Tree-IL directly, but in usual
+circumstances one would target only one level of the compiler tower, as
+all the lower levels (such as @code{value}) are then indirectly
+available by transitivity.
+
+The compiler is also specified in the language spec, and for Brainfuck
+it is given by @code{compile-scheme} and @code{compile-tree-il},
+according to the target language.
 
 @node Extending the Compiler
 @subsection Extending the Compiler
