@@ -273,6 +273,13 @@ try_parse_arity (SCM program, int *req, int *opt, int *rest)
   uint32_t *code = SCM_PROGRAM_CODE (program);
   uint32_t slots, min;
 
+  if (code == NULL) {
+    *req = 0;
+    *opt = 0;
+    *rest = 0;
+    return 1;
+  }
+
   if ((code[0] & 0xff) == scm_op_instrument_entry)
     code += 2;
 
