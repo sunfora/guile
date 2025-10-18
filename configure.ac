@@ -66,9 +66,10 @@ AC_MSG_CHECKING([whether the compiler supports -Werror=array-bounds])
 old_CFLAGS="$CFLAGS"
 CFLAGS="$CFLAGS -Werror=array-bounds"
 AC_COMPILE_IFELSE([AC_LANG_PROGRAM([int foo;], [])],
-  [AC_MSG_RESULT([yes])],
-  [AC_MSG_RESULT([no])
-   CFLAGS="$old_CFLAGS"])
+  [AC_MSG_RESULT([yes])
+   AM_CFLAGS="$AM_CFLAGS -Werror=array-bounds"],
+  [AC_MSG_RESULT([no])])
+CFLAGS="$old_CFLAGS"
 
 AC_MSG_CHECKING([whether the compiler supports -fexcess-precision=standard])
 old_CFLAGS="$CFLAGS"
@@ -134,7 +135,7 @@ case "$enable_lto" in
     if test -z "$LTO_CFLAGS"; then
       AC_MSG_ERROR([--enable-lto=$enable_lto unsupported for $CC])
     fi
-    CFLAGS="$CFLAGS $LTO_CFLAGS"
+    AM_CFLAGS="$AM_CFLAGS $LTO_CFLAGS"
     AC_MSG_CHECKING([for lto-specific prefix for ar, nm, objcopy, ranlib])
     if test "$GCC" = yes; then
        TOOLCHAIN_PREFIX=gcc
