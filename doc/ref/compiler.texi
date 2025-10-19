@@ -440,8 +440,8 @@ any, then the rest argument if any, then all of the keyword arguments.
 an appropriate number of arguments, @var{body} is evaluated in tail
 position.  Otherwise, if there is an @var{alternate}, it should be a
 @code{<lambda-case>} expression, representing the next clause to try.
-If there is no @var{alternate}, a wrong-number-of-arguments error is
-signaled.
+If there is no @var{alternate} (i.e. it is set to @code{#f}), a
+wrong-number-of-arguments error is signaled.
 @end deftp
 
 @deftp {Scheme Variable} <let> src names gensyms vals exp
