@@ -1212,6 +1212,8 @@ also make loops out of recursive function nests.  Guile also does dead
 code elimination, common subexpression elimination, loop peeling and
 invariant code motion, and range and type inference.
 
+@cindex closure conversion
+
 The rest of the optimization passes are really cleanups and
 canonicalizations.  CPS spans the gap between high-level languages and
 low-level bytecodes, which allows much of the compilation process to be
