@@ -677,8 +677,9 @@ names @var{names}, and then evaluate @var{term}.
 The @var{names} of a @code{$kargs} are just for debugging, and will end
 up residualized in the object file for use by the debugger.
 
-The @var{term} in a @code{$kargs} is always a @code{$continue}, which
-evaluates an expression and continues to a continuation.
+The @var{term} in a @code{$kargs} is always a @emph{CPS Term}, such as
+@code{$continue} which evaluates an expression and continues to a
+continuation.
 
 @deftp {CPS Term} $continue k src exp
 Evaluate the expression @var{exp} and pass the resulting values (if any)
