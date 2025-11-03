@@ -112,7 +112,8 @@ SCM_SNARF_INIT(scm_set_smob_equalp((tag), (c_name));)
 
 #define SCM_SMOB_APPLY(tag, c_name, req, opt, rest, arglist) \
 SCM_SNARF_HERE(static SCM c_name arglist) \
-SCM_SNARF_INIT(scm_set_smob_apply((tag), (c_name), (req), (opt), (rest));)
+SCM_SNARF_INIT(scm_set_smob_apply((tag), ((scm_t_subr) c_name), (req), (opt), \
+               (rest));)
 
 #define SCM_GLOBAL_SMOB_APPLY(tag, c_name, req, opt, rest, arglist) \
 SCM_SNARF_HERE(SCM c_name arglist) \

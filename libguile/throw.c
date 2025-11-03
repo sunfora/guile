@@ -461,7 +461,7 @@ void
 scm_init_throw ()
 {
   tc16_catch_handler = scm_make_smob_type ("catch-handler", 0);
-  scm_set_smob_apply (tc16_catch_handler, apply_catch_handler, 0, 0, 1);
+  scm_set_smob_apply (tc16_catch_handler, (scm_t_subr) apply_catch_handler, 0, 0, 1);
 
   throw_var = scm_c_define ("throw", SCM_BOOL_F);
 

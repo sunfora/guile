@@ -133,28 +133,28 @@ static SCM scm_smob_trampolines[16];
 static SCM
 apply_0 (SCM smob)
 {
-  SCM (*subr)() = SCM_SMOB_DESCRIPTOR (smob).apply;
+  SCM (*subr)(SCM) = (void *) SCM_SMOB_DESCRIPTOR (smob).apply;
   return subr (smob);
 }
 
 static SCM
 apply_1 (SCM smob, SCM a)
 {
-  SCM (*subr)() = SCM_SMOB_DESCRIPTOR (smob).apply;
+  SCM (*subr)(SCM, SCM) = (void *) SCM_SMOB_DESCRIPTOR (smob).apply;
   return subr (smob, a);
 }
 
 static SCM
 apply_2 (SCM smob, SCM a, SCM b)
 {
-  SCM (*subr)() = SCM_SMOB_DESCRIPTOR (smob).apply;
+  SCM (*subr)(SCM, SCM, SCM) = (void *) SCM_SMOB_DESCRIPTOR (smob).apply;
   return subr (smob, a, b);
 }
 
 static SCM
 apply_3 (SCM smob, SCM a, SCM b, SCM c)
 {
-  SCM (*subr)() = SCM_SMOB_DESCRIPTOR (smob).apply;
+  SCM (*subr)(SCM, SCM, SCM, SCM) = (void *) SCM_SMOB_DESCRIPTOR (smob).apply;
   return subr (smob, a, b, c);
 }
 
@@ -177,19 +177,19 @@ scm_smob_trampoline (unsigned int nreq, unsigned int nopt,
       /* The + 1 is for the smob itself.  */
     case 0:
       trampoline = scm_c_make_gsubr ("apply-smob/0", nreq + 1, nopt, rest,
-                                     apply_0);
+                                     (scm_t_subr) apply_0);
       break;
     case 1:
       trampoline = scm_c_make_gsubr ("apply-smob/1", nreq + 1, nopt, rest,
-                                     apply_1);
+                                     (scm_t_subr) apply_1);
       break;
     case 2:
       trampoline = scm_c_make_gsubr ("apply-smob/2", nreq + 1, nopt, rest,
-                                     apply_2);
+                                     (scm_t_subr) apply_2);
       break;
     case 3:
       trampoline = scm_c_make_gsubr ("apply-smob/3", nreq + 1, nopt, rest,
-                                     apply_3);
+                                     (scm_t_subr) apply_3);
       break;
     default:
       abort ();

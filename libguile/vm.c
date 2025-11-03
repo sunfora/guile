@@ -417,9 +417,9 @@ static void
 scm_init_vm_builtins (void)
 {
   scm_c_define_gsubr ("builtin-name->index", 1, 0, 0,
-                      scm_vm_builtin_name_to_index);
+                      (scm_t_subr) scm_vm_builtin_name_to_index);
   scm_c_define_gsubr ("builtin-index->name", 1, 0, 0,
-                      scm_vm_builtin_index_to_name);
+                      (scm_t_subr) scm_vm_builtin_index_to_name);
 }
 
 static uint32_t*

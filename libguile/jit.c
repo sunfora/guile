@@ -136,6 +136,8 @@
 
 
 
+typedef void (*enter_mcode_t) (scm_thread *thread, const uint8_t *mcode);
+
 static const uint32_t default_jit_threshold = 1000;
 
 /* Threshold for when to JIT-compile a function.  Set from the
@@ -155,7 +157,7 @@ static int jit_log_level = 0;
 
 /* Entry trampoline: saves registers, initializes THREAD and SP
    registers, and jumps into mcode. */
-static void (*enter_mcode) (scm_thread *thread, const uint8_t *mcode);
+static enter_mcode_t enter_mcode;
 
 /* Exit trampoline: restores registers and returns to interpreter.  */
 static void *exit_mcode;
@@ -6139,7 +6141,7 @@ initialize_jit (void)
 
   jit_pointer_t enter_mcode_addr = emit_code (j, emit_entry_trampoline);
   ASSERT (enter_mcode_addr);
-  enter_mcode = jit_address_to_function_pointer (enter_mcode_addr);
+  enter_mcode = (enter_mcode_t) jit_address_to_function_pointer (enter_mcode_addr);
 
   handle_interrupts_trampoline =
     emit_code (j, emit_handle_interrupts_trampoline);

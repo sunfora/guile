@@ -2591,7 +2591,7 @@ SCM_DEFINE (scm_gethostname, "gethostname", 0, 0, 0,
 static void
 scm_init_popen (void)
 {
-  scm_c_define_gsubr ("piped-process", 2, 2, 0, scm_piped_process);
+  scm_c_define_gsubr ("piped-process", 2, 2, 0, (scm_t_subr) scm_piped_process);
 }
 
 

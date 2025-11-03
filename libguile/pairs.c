@@ -335,8 +335,8 @@ void
 scm_init_pairs ()
 {
 #include "pairs.x"
-  scm_c_define_gsubr ("cons", 2, 0, 0, scm_cons);
-  scm_c_define_gsubr ("car", 1, 0, 0, scm_car);
-  scm_c_define_gsubr ("cdr", 1, 0, 0, scm_cdr);
+  scm_c_define_gsubr ("cons", 2, 0, 0, (scm_t_subr) scm_cons);
+  scm_c_define_gsubr ("car", 1, 0, 0, (scm_t_subr) scm_car);
+  scm_c_define_gsubr ("cdr", 1, 0, 0, (scm_t_subr) scm_cdr);
 }
 

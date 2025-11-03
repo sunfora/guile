@@ -967,14 +967,14 @@ scm_init_eval ()
 {
   SCM primitive_eval;
 
-  f_apply = scm_c_define_gsubr ("apply", 2, 0, 1, scm_apply);
+  f_apply = scm_c_define_gsubr ("apply", 2, 0, 1, (scm_t_subr)scm_apply);
 
   scm_tc16_boot_closure = scm_make_smob_type ("boot-closure", 0);
-  scm_set_smob_apply (scm_tc16_boot_closure, boot_closure_apply, 0, 0, 1);
+  scm_set_smob_apply (scm_tc16_boot_closure, (scm_t_subr)boot_closure_apply, 0, 0, 1);
   scm_set_smob_print (scm_tc16_boot_closure, boot_closure_print);
 
   primitive_eval = scm_c_make_gsubr ("primitive-eval", 1, 0, 0,
-                                     scm_c_primitive_eval);
+                                     (scm_t_subr)scm_c_primitive_eval);
   var_primitive_eval = scm_define (SCM_SUBR_NAME (primitive_eval),
                                    primitive_eval);
 

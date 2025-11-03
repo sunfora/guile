@@ -1656,7 +1656,7 @@ scm_init_expand ()
   const_unbound =
     CONST_ (SCM_BOOL_F, scm_list_1 (scm_from_latin1_symbol ("unbound")));
 
-  scm_c_define_gsubr ("convert-assignment", 1, 0, 0, scm_convert_assignment);
+  scm_c_define_gsubr ("convert-assignment", 1, 0, 0, (scm_t_subr)scm_convert_assignment);
 
   scm_c_define ("%expanded-vtables", scm_vector (exp_vtable_list));
   

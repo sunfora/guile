@@ -149,7 +149,7 @@ static void
 scm_init_ice_9_control (void *unused)
 {
   scm_c_define_gsubr ("suspendable-continuation?", 1, 0, 0,
-                      scm_suspendable_continuation_p);
+                      (scm_t_subr)scm_suspendable_continuation_p);
 }
 
 void

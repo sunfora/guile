@@ -326,6 +326,6 @@ scm_backtrace (void)
 void
 scm_init_backtrace ()
 {
-  scm_c_define_gsubr ("print-exception", 4, 0, 0, boot_print_exception);
+  scm_c_define_gsubr ("print-exception", 4, 0, 0, (scm_t_subr)boot_print_exception);
 #include "backtrace.x"
 }

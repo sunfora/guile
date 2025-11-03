@@ -494,10 +494,11 @@ void
 scm_init_exceptions ()
 {
   tc16_thunk = scm_make_smob_type ("thunk", 0);
-  scm_set_smob_apply (tc16_thunk, call_thunk, 0, 0, 0);
+  scm_set_smob_apply (tc16_thunk, (scm_t_subr)call_thunk, 0, 0, 0);
 
   tc16_exception_handler = scm_make_smob_type ("exception-handler", 0);
-  scm_set_smob_apply (tc16_exception_handler, call_exception_handler, 1, 0, 0);
+  scm_set_smob_apply (tc16_exception_handler,
+                      (scm_t_subr)call_exception_handler, 1, 0, 0);
 
   exception_handler_fluid = scm_make_thread_local_fluid (SCM_BOOL_F);
   exception_epoch_fluid = scm_make_fluid_with_default (SCM_INUM1);

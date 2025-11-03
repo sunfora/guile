@@ -375,7 +375,7 @@ scm_init_guardians ()
   tc16_guardian = scm_make_smob_type ("guardian", 0);
 
   scm_set_smob_print (tc16_guardian, guardian_print);
-  scm_set_smob_apply (tc16_guardian, guardian_apply, 0, 1, 0);
+  scm_set_smob_apply (tc16_guardian, (scm_t_subr)guardian_apply, 0, 1, 0);
 
 #include "guardians.x"
 }

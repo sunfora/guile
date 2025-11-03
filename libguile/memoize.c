@@ -903,12 +903,12 @@ scm_init_memoize ()
 {
 #include "memoize.x"
 
-  wind = scm_c_make_gsubr ("wind", 2, 0, 0, do_wind);
+  wind = scm_c_make_gsubr ("wind", 2, 0, 0, (scm_t_subr) do_wind);
   unwind = scm_c_make_gsubr ("unwind", 0, 0, 0, do_unwind);
-  push_fluid = scm_c_make_gsubr ("push-fluid", 2, 0, 0, do_push_fluid);
+  push_fluid = scm_c_make_gsubr ("push-fluid", 2, 0, 0, (scm_t_subr) do_push_fluid);
   pop_fluid = scm_c_make_gsubr ("pop-fluid", 0, 0, 0, do_pop_fluid);
   push_dynamic_state = scm_c_make_gsubr ("push-dynamic_state", 1, 0, 0,
-                                         do_push_dynamic_state);
+                                         (scm_t_subr) do_push_dynamic_state);
   pop_dynamic_state = scm_c_make_gsubr ("pop-dynamic_state", 0, 0, 0,
                                         do_pop_dynamic_state);
 
