@@ -90,9 +90,9 @@ enum word_type
 
 static SCM word_type_symbols[] =
   {
-#define FALSE(type) SCM_BOOL_F,
-    FOR_EACH_INSTRUCTION_WORD_TYPE (FALSE)
-#undef FALSE
+#define SCM_FALSE(type) SCM_BOOL_F,
+    FOR_EACH_INSTRUCTION_WORD_TYPE (SCM_FALSE)
+#undef SCM_FALSE
   };
 
 #define OP(n,type) (((type) + 1) << (n*TYPE_WIDTH))
