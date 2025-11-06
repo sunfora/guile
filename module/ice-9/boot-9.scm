@@ -199,13 +199,6 @@ This is handy for tracing function calls, e.g.:
   (newline (current-warning-port))
   (car (last-pair stuff)))
 
-(define (info . stuff)
-  (newline (current-info-port))
-  (display ";;; INFO " (current-info-port))
-  (display stuff (current-info-port))
-  (newline (current-info-port))
-  (car (last-pair stuff)))
-
 
 
 ;;; {Features}
