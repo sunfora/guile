@@ -170,10 +170,12 @@
 	(begin 
 	  (assert-fixnum fx2) 
 	  (let ((r (- fx1 fx2))) 
-	    (or (inline-fixnum? r) (raise (make-assertion-violation)))
+	    (or (inline-fixnum? r)
+                (raise (make-implementation-restriction-violation)))
 	    r))
 	(let ((r (- fx1))) 
-	  (or (inline-fixnum? r) (raise (make-assertion-violation)))
+	  (or (inline-fixnum? r)
+              (raise (make-implementation-restriction-violation)))
 	  r)))
 
   (define (fxdiv fx1 fx2)

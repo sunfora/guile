@@ -2156,7 +2156,7 @@ These procedures return the sum or product of their arguments.
 Returns the difference of @var{fx1} and @var{fx2}, or the negation of
 @var{fx}, if called with a single argument.
 
-An @code{&assertion} condition is raised if the result is not itself a
+An @code{&implementation-restriction} condition is raised if the result is not itself a
 fixnum.
 @end deffn
 
