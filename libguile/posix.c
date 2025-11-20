@@ -990,7 +990,7 @@ SCM_DEFINE (scm_getpgrp, "getpgrp", 0, 0, 0,
 {
   int (*fn)();
   fn = (int (*) ()) getpgrp;
-  return scm_from_int (fn (0));
+  return scm_from_int (fn ());
 }
 #undef FUNC_NAME
 #endif /* HAVE_GETPGRP */
