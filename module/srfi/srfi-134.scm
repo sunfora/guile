@@ -204,9 +204,9 @@
           (reverse (ideque-back-elements ideq))))
 
 (define (list->ideque l)
-  (ideque l))
+  (apply ideque l))
 
-(define (ideque elements)
+(define (ideque . elements)
   "Returns an ideque containing the elements. The first element (if any) will be at the front of the ideque and the last element (if any) will be at the back. Takes O(n) time, where n is the number of elements. "
   (if (null? elements)
       (make-ideque '() '())
@@ -216,7 +216,7 @@
 
 (define (ideque-tabulate n proc)
   " Invokes the predicate proc on every exact integer from 0 (inclusive) to n (exclusive). Returns an ideque containing the results in order of generation. Takes O(n) time. "
-  (ideque (map proc (iota n))))
+  (apply ideque (map proc (iota n))))
 
 (define (ideque-unfold stop? mapper successor seed)
   "Invokes the predicate stop? on seed. If it returns false, generate the next result by applying mapper to seed, generate the next seed by applying successor to seed, and repeat this algorithm with the new seed. If stop? returns true, return an ideque containing the results in order of accumulation. Takes O(n) time. "
@@ -244,15 +244,15 @@
          0)))))
   (let loop ((elements-reverse '()) (seed seed))
     (if (stop? seed)
-        (ideque elements-reverse)
+        (apply ideque elements-reverse)
         (loop (cons (mapper seed) elements-reverse)
               (successor seed)))))
 
 (define (ideque-empty? ideq)
   "Returns #t if ideque contains zero elements, and #f otherwise. Takes O(1) time. "
   #((tests
-     (test-equal #t (ideque-empty? (ideque '())))
-     (test-equal #f (ideque-empty? (ideque '(1))))
+     (test-equal #t (ideque-empty? (apply ideque '())))
+     (test-equal #f (ideque-empty? (apply ideque '(1))))
      (test-equal #t (ideque-empty? (make-ideque '() '())))
      (test-equal #f (ideque-empty? (make-ideque '(1) '())))
      (test-equal #f (ideque-empty? (make-ideque '() '(1))))
@@ -262,8 +262,8 @@
 
 (define (ideque= elt= . ideques)
   #((tests
-     (test-equal #f (ideque= = (ideque '(1 2)) (ideque '(1 3))))
-     (test-equal #f (ideque= = (ideque '(1 2)) (ideque '(1))))))
+     (test-equal #f (ideque= = (apply ideque '(1 2)) (apply ideque '(1 3))))
+     (test-equal #f (ideque= = (apply ideque '(1 2)) (apply ideque '(1))))))
   (if
    (or (null? ideques)
        (null? (cdr ideques)))
@@ -285,12 +285,12 @@
 (define (ideque-any pred ideq)
   "Invokes pred on the elements of the ideque in order until one call returns a true value, which is then returned. If there are no elements, returns #f. Takes O(n) time."
   #((tests
-     (test-equal #t (ideque-any zero? (ideque '(0 0 0))))
-     (test-equal #t (ideque-any zero? (ideque '(0 1 0))))
-     (test-equal #t (ideque-any zero? (ideque '(1 0))))
-     (test-equal #f (ideque-any zero? (ideque '())))
-     (test-equal #f (ideque-any zero? (ideque '(1))))
-     (test-equal #f (ideque-any zero? (ideque '(1 1))))))
+     (test-equal #t (ideque-any zero? (apply ideque '(0 0 0))))
+     (test-equal #t (ideque-any zero? (apply ideque '(0 1 0))))
+     (test-equal #t (ideque-any zero? (apply ideque '(1 0))))
+     (test-equal #f (ideque-any zero? (apply ideque '())))
+     (test-equal #f (ideque-any zero? (apply ideque '(1))))
+     (test-equal #f (ideque-any zero? (apply ideque '(1 1))))))
   (if (ideque-empty? ideq) #f
       (let loop
           ((front (ideque-front-elements ideq))
@@ -308,12 +308,12 @@
 (define (ideque-every pred ideq)
   "Invokes pred on the elements of the ideque in order until one call returns a false value, which is then returned. If there are no elements, returns #t. Takes O(n) time."
   #((tests
-     (test-equal #t (ideque-every zero? (ideque '(0 0 0))))
-     (test-equal #f (ideque-every zero? (ideque '(0 1 0))))
-     (test-equal #f (ideque-every zero? (ideque '(1 0))))
-     (test-equal #t (ideque-every zero? (ideque '())))
-     (test-equal #f (ideque-every zero? (ideque '(1))))
-     (test-equal #f (ideque-every zero? (ideque '(1 1))))))
+     (test-equal #t (ideque-every zero? (apply ideque '(0 0 0))))
+     (test-equal #f (ideque-every zero? (apply ideque '(0 1 0))))
+     (test-equal #f (ideque-every zero? (apply ideque '(1 0))))
+     (test-equal #t (ideque-every zero? (apply ideque '())))
+     (test-equal #f (ideque-every zero? (apply ideque '(1))))
+     (test-equal #f (ideque-every zero? (apply ideque '(1 1))))))
   (if (ideque-empty? ideq) #t
       (let loop
           ((front (ideque-front-elements ideq))
@@ -331,10 +331,10 @@
 (define (ideque-ref ideq n)
   "Returns the nth element of ideque. It is an error unless n is less than the length of ideque. Takes O(n) time."
   #((tests
-     (test-error (ideque-ref (ideque '()) 0))
-     (test-equal 1 (ideque-ref (ideque '(1)) 0))
-     (test-equal 'b (ideque-ref (ideque '(a b)) 1))
-     (test-error (ideque-ref (ideque '(a b)) 2))))
+     (test-error (ideque-ref (apply ideque '()) 0))
+     (test-equal 1 (ideque-ref (apply ideque '(1)) 0))
+     (test-equal 'b (ideque-ref (apply ideque '(a b)) 1))
+     (test-error (ideque-ref (apply ideque '(a b)) 2))))
   (let loop ((q ideq) (n n))
     (if (zero? n)
         (ideque-front q)
@@ -344,10 +344,10 @@
 (define (ideque-take ideq n)
   "Returns an ideque containing the first n elements of ideque. It is an error if n is greater than the length of ideque. Takes O(n) time."
   #((tests
-     (test-error (ideque-take (ideque '()) 1))
-     (test-equal '() (ideque-take (ideque '(1)) 0))
-     (test-equal '(a) (ideque-take (ideque '(a b)) 1))
-     (test-error (ideque-take (ideque '(a b)) 3))))
+     (test-error (ideque-take (apply ideque '()) 1))
+     (test-equal '() (ideque-take (apply ideque '(1)) 0))
+     (test-equal '(a) (ideque-take (apply ideque '(a b)) 1))
+     (test-error (ideque-take (apply ideque '(a b)) 3))))
   (let loop ((q ideq) (n n) (res '()))
     (if (zero? n)
         (reverse! res)
@@ -360,10 +360,10 @@
 (define (ideque-take-right ideq n)
   "Returns an ideque containing the last n elements of ideque. It is an error if n is greater than the length of ideque. Takes O(n) time."
   #((tests
-     (test-error (ideque-take (ideque '()) 1))
-     (test-equal '() (ideque-take-right (ideque '(1)) 0))
-     (test-equal '(b) (ideque-take-right (ideque '(a b)) 1))
-     (test-error (ideque-take (ideque '(a b)) 3))))
+     (test-error (ideque-take (apply ideque '()) 1))
+     (test-equal '() (ideque-take-right (apply ideque '(1)) 0))
+     (test-equal '(b) (ideque-take-right (apply ideque '(a b)) 1))
+     (test-error (ideque-take (apply ideque '(a b)) 3))))
   (let loop ((q ideq) (n n) (res '()))
     (if (zero? n)
         (reverse! res)
@@ -376,10 +376,10 @@
 (define (ideque-drop ideq n)
   "Returns an ideque containing all but the first n elements of ideque. It is an error if n is greater than the length of ideque. Takes O(n) time. "
   #((tests
-     (test-error (ideque-drop (ideque '()) 1))
-     (test-equal '(1) (ideque->list (ideque-drop (ideque '(1)) 0)))
-     (test-equal '(b) (ideque->list (ideque-drop (ideque '(a b)) 1)))
-     (test-error (ideque-drop (ideque '(a b)) 3))))
+     (test-error (ideque-drop (apply ideque '()) 1))
+     (test-equal '(1) (ideque->list (ideque-drop (apply ideque '(1)) 0)))
+     (test-equal '(b) (ideque->list (ideque-drop (apply ideque '(a b)) 1)))
+     (test-error (ideque-drop (apply ideque '(a b)) 3))))
   (let loop ((q ideq) (n n))
     (if (zero? n)
         q
@@ -389,10 +389,10 @@
 (define (ideque-drop-right ideq n)
   "Returns an ideque containing all but the last n elements of ideque. It is an error if n is greater than the length of ideque. Takes O(n) time. "
   #((tests
-     (test-error (ideque-drop (ideque '()) 1))
-     (test-equal '(1) (ideque->list (ideque-drop-right (ideque '(1)) 0)))
-     (test-equal '(a b) (ideque->list (ideque-drop-right (ideque '(a b c)) 1)))
-     (test-error (ideque-drop (ideque '(a b)) 3))))
+     (test-error (ideque-drop (apply ideque '()) 1))
+     (test-equal '(1) (ideque->list (ideque-drop-right (apply ideque '(1)) 0)))
+     (test-equal '(a b) (ideque->list (ideque-drop-right (apply ideque '(a b c)) 1)))
+     (test-error (ideque-drop (apply ideque '(a b)) 3))))
   (let loop ((q ideq) (n n))
     (if (zero? n)
         q
@@ -402,11 +402,11 @@
 (define (ideque-split-at ideq n)
   "Returns an ideque containing the first n elements of ideque. It is an error if n is greater than the length of ideque. Takes O(n) time."
   #((tests
-     (test-error (ideque-split-at (ideque '()) 1))
-     (test-equal '() (ideque-split-at (ideque '(1)) 0))
-     (test-equal '(a) (ideque-split-at (ideque '(a b c)) 1))
-     (test-equal '(b c) (call-with-values (λ() (ideque-split-at (ideque '(a b c)) 1)) (λ(x y) y)))
-     (test-error (ideque-split-at (ideque '(a b)) 3))))
+     (test-error (ideque-split-at (apply ideque '()) 1))
+     (test-equal '() (ideque-split-at (apply ideque '(1)) 0))
+     (test-equal '(a) (ideque-split-at (apply ideque '(a b c)) 1))
+     (test-equal '(b c) (call-with-values (λ() (ideque-split-at (apply ideque '(a b c)) 1)) (λ(x y) y)))
+     (test-error (ideque-split-at (apply ideque '(a b)) 3))))
   (let loop ((q ideq) (n n) (res '()))
     (if (zero? n)
         (values
@@ -421,9 +421,9 @@
 (define (ideque-length ideq)
   "Returns the length of ideque as an exact integer. Takes O(n) time."
   #((tests
-     (test-equal 2 (ideque-length (ideque '(1 2))))
+     (test-equal 2 (ideque-length (apply ideque '(1 2))))
      (test-equal 3 (ideque-length (make-ideque '(1 2) '(1))))
-     (test-equal 0 (ideque-length (ideque '())))))
+     (test-equal 0 (ideque-length (apply ideque '())))))
   (+ (length (ideque-front-elements ideq))
      (length (ideque-back-elements ideq))))
 
@@ -431,16 +431,16 @@
   "Returns an ideque with the contents of the ideque followed by the others, or an empty ideque if there are none. Takes O(kn) time, where k is the number of ideques and n is the number of elements involved. For ideques that have all elements in the back elements, the time can be O(n - m), with m the elements in the last ideque, as for append."
   #((tests
      (test-equal '() (ideque->list (ideque-append)))
-     (test-equal '(1) (ideque->list (ideque-append (ideque '(1)))))
-     (test-equal '(2 3 4) (ideque->list (ideque-remove-front (ideque-append (ideque '())  (ideque '(1 2 3 4))))))
-     (test-equal '(1 2 3) (ideque->list (ideque-append (ideque '(1 2 3)))))
+     (test-equal '(1) (ideque->list (ideque-append (apply ideque '(1)))))
+     (test-equal '(2 3 4) (ideque->list (ideque-remove-front (ideque-append (apply ideque '())  (apply ideque '(1 2 3 4))))))
+     (test-equal '(1 2 3) (ideque->list (ideque-append (apply ideque '(1 2 3)))))
      (test-equal '(1 2 3) (ideque->list (ideque-append (make-ideque '(1) '(3 2)))))
-     (test-equal '(1 2 3 4) (ideque->list (ideque-append (make-ideque '(1) '(3 2)) (ideque '(4)))))
-     (test-equal '(1 2 3 4 5) (ideque->list (ideque-append (make-ideque '(1) '(3 2)) (ideque '(4 5)))))
+     (test-equal '(1 2 3 4) (ideque->list (ideque-append (make-ideque '(1) '(3 2)) (apply ideque '(4)))))
+     (test-equal '(1 2 3 4 5) (ideque->list (ideque-append (make-ideque '(1) '(3 2)) (apply ideque '(4 5)))))
      (test-equal (iota 10) (ideque->list (apply ideque-append (map ideque (map list (iota 10))))))))
   (cond
    ((null? ideqs)
-    (ideque '()))
+    (apply ideque '()))
    ((null? (cdr ideqs))
     (let ((ideq (car ideqs)))
       (make-ideque
@@ -482,10 +482,10 @@
 (define (ideque-reverse ideq)
   "Returns an ideque containing the elements of ideque in reverse order. Takes O(1) time. "
   #((tests
-     (test-equal (ideque->list (ideque '(3 2 1)))
-       (ideque->list (ideque-reverse (ideque '(1 2 3)))))
-     (test-equal (ideque->list (ideque '(x a v)))
-       (ideque->list (ideque-reverse (ideque '(v a x)))))))
+     (test-equal (ideque->list (apply ideque '(3 2 1)))
+       (ideque->list (ideque-reverse (apply ideque '(1 2 3)))))
+     (test-equal (ideque->list (apply ideque '(x a v)))
+       (ideque->list (ideque-reverse (apply ideque '(v a x)))))))
   (make-ideque
    (ideque-back-elements ideq)
    (ideque-front-elements ideq)))
@@ -494,11 +494,11 @@
   "Pred is a procedure taking a single value and returning a single value. It is applied element-wise to the elements of ideque, and a count is tallied of the number of elements that produce a true value. This count is returned. Takes O(n) time. The dynamic order of calls to pred is unspecified."
   #((tests
      (test-equal 3
-       (ideque-count zero? (ideque '(1 3 5 9 0 7 4 0 3 0))))
+       (ideque-count zero? (apply ideque '(1 3 5 9 0 7 4 0 3 0))))
      (test-equal 2
-       (ideque-count even? (ideque '(1 2 3 4 5))))
+       (ideque-count even? (apply ideque '(1 2 3 4 5))))
      (test-equal 3
-       (ideque-count odd? (ideque '(1 2 3 4 5))))))
+       (ideque-count odd? (apply ideque '(1 2 3 4 5))))))
   (define (add-one-if-true element count)
     (if (pred element)
         (+ count 1)
@@ -513,8 +513,8 @@
      (test-equal '((11 21) (12 22) (13 23))
        (ideque->list
         (ideque-zip
-         (ideque '(11 12 13))
-         (ideque '(21 22 23)))))))
+         (apply ideque '(11 12 13))
+         (apply ideque '(21 22 23)))))))
   (list->ideque (apply zip (map ideque->list ideques))))
 
 (define (make-balanced-ideque/internal front back)
@@ -643,7 +643,7 @@
 
 (define (ideque-take-while pred ideq)
   "Returns an ideque containing the longest initial prefix of elements in ideque all of which satisfy pred. Takes O(n) time. "
-  (let loop ((res (ideque '())) (ideq ideq))
+  (let loop ((res (apply ideque '())) (ideq ideq))
     (if (or (ideque-empty? ideq) (not (pred (ideque-front ideq))))
         res
         (loop
@@ -653,7 +653,7 @@
 
 (define (ideque-take-while-right pred ideq)
   "Returns an ideque containing the longest final prefix of elements in ideque all of which satisfy pred. Takes O(n) time. "
-  (let loop ((res (ideque '())) (ideq ideq))
+  (let loop ((res (apply ideque '())) (ideq ideq))
     (if (or (ideque-empty? ideq) (not (pred (ideque-back ideq))))
         res
         (loop
@@ -677,7 +677,7 @@
 
 (define (ideque-span pred ideq)
   "Returns two values, the initial prefix of the elements of ideque which do satisfy pred, and the remaining elements. Takes O(n) time."
-  (let loop ((res (ideque '())) (ideq ideq))
+  (let loop ((res (apply ideque '())) (ideq ideq))
     (if (or (ideque-empty? ideq) (not (pred (ideque-front ideq))))
         (values res ideq)
         (loop
@@ -687,7 +687,7 @@
 
 (define (ideque-break pred ideq)
   "Returns two values, the initial prefix of the elements of ideque which do not satisfy pred, and the remaining elements. Takes O(n) time."
-  (let loop ((res (ideque '())) (ideq ideq))
+  (let loop ((res (apply ideque '())) (ideq ideq))
     (if (or (ideque-empty? ideq) (pred (ideque-front ideq)))
         (values res ideq)
         (loop
@@ -708,7 +708,7 @@
 
 (define (generator->ideque gen)
   "Conversion from a SRFI 121 generator and an ideque. Takes O(n) time. A generator is a procedure that is called repeatedly with no arguments to generate consecutive values, and returns an end-of-file object when it has no more values to return."
-  (let loop ((ideq (ideque '())))
+  (let loop ((ideq (apply ideque '())))
     (define res (gen))
     (if (eof-object? res)
         ideq

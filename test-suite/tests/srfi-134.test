@@ -25,9 +25,9 @@
 (define make-ideque (@@ (srfi srfi-134) make-ideque))
 
 (test-group "ideque-remove-back"
-  (test-equal (ideque '())
+  (test-equal (apply ideque '())
     (ideque-remove-back (make-ideque '(1) '())))
-  (test-equal (ideque '())
+  (test-equal (apply ideque '())
     (ideque-remove-back (make-ideque '() '(1))))
   (test-equal '(1 2)
     (ideque->list (ideque-remove-back (make-ideque '(1) '(3 2)))))
@@ -36,7 +36,7 @@
   (test-equal '(1)
     (ideque->list (ideque-remove-back (make-ideque '(1) '(2)))))
   (test-error
-   (ideque-remove-back (ideque '()))))
+   (ideque-remove-back (apply ideque '()))))
 
 (test-group "ideque-front/back"
   (test-error
@@ -46,10 +46,10 @@
 
 (test-group "ideque->list"
   (test-equal (list 1 2 3)
-    (ideque->list (ideque '(1 2 3)))))
+    (ideque->list (apply ideque '(1 2 3)))))
 
 (test-group "ideque-tabulate"
-  (test-equal (ideque '(0 1 2 3))
+  (test-equal (apply ideque '(0 1 2 3))
     (ideque-tabulate 4 (λ(x) x))))
 
 (test-group "ideque-unfold"
@@ -65,38 +65,38 @@
   (test-equal '(2 3 4)
     (ideque->list
      (ideque-map 1+
-                 (ideque '(1 2 3))))))
+                 (apply ideque '(1 2 3))))))
 
 (test-group "ideque-filter-map"
   (test-equal '(4 8)
     (ideque->list
      (ideque-filter-map
       (λ(x) (and (even? x) (* 2 x)))
-      (ideque '(1 2 3 4))))))
+      (apply ideque '(1 2 3 4))))))
 
 (test-group "ideque-for-each"
   (test-equal '(1 2 3)
     (let ((l (list)))
       (ideque-for-each (λ(x) (set! l (cons x l)))
-                       (ideque '(1 2 3)))
+                       (apply ideque '(1 2 3)))
       (reverse l))))
 
 (test-group "ideque-for-each-right"
   (test-equal '(3 2 1)
     (let ((l (list)))
       (ideque-for-each-right (λ(x) (set! l (cons x l)))
-                             (ideque '(1 2 3)))
+                             (apply ideque '(1 2 3)))
       (reverse l))))
 
 (test-group "ideque-fold"
   (test-equal (fold cons '() '(a b c))
-    (ideque-fold cons '() (ideque '(a b c))))
+    (ideque-fold cons '() (apply ideque '(a b c))))
   (test-equal (fold cons '() '(a b c d e f))
     (ideque-fold cons '() (make-ideque '(a b c) '(f e d)))))
 
 (test-group "ideque-fold-right"
   (test-equal (fold-right cons '() '(a b c))
-    (ideque-fold-right cons '() (ideque '(a b c))))
+    (ideque-fold-right cons '() (apply ideque '(a b c))))
   (test-equal (fold-right cons '() '(a b c d e f))
     (ideque-fold-right cons '() (make-ideque '(a b c) '(f e d)))))
 
@@ -104,121 +104,121 @@
   (test-equal '(1 2 3)
     (ideque->list
      (ideque-append-map (λ(x) (list x))
-                        (ideque '(1 2 3))))))
+                        (apply ideque '(1 2 3))))))
 
 (test-group "ideque-filter"
   (test-equal '(2 4 6)
     (ideque->list (ideque-filter even? (make-ideque '(1 2 3) '(7 6 5 4)))))
   (test-equal '(1 3)
-    (ideque->list (ideque-filter odd? (ideque '(1 2 3))))))
+    (ideque->list (ideque-filter odd? (apply ideque '(1 2 3))))))
 
 (test-group "ideque-remove"
   (test-equal '(2 4 6)
     (ideque->list (ideque-remove odd? (make-ideque '(1 2 3) '(7 6 5 4)))))
   (test-equal '(1 3)
-    (ideque->list (ideque-remove even? (ideque '(1 2 3))))))
+    (ideque->list (ideque-remove even? (apply ideque '(1 2 3))))))
 
 (test-group "ideque-partition"
   (test-equal '((1 3) (2 4))
-    (let-values (((true false) (ideque-partition odd? (ideque '(1 2 3 4)))))
+    (let-values (((true false) (ideque-partition odd? (apply ideque '(1 2 3 4)))))
       (map ideque->list (list true false)))))
 
 (test-group "ideque-find"
   (test-equal 0
-    (ideque-find zero? (ideque '(1 2 0 3))))
+    (ideque-find zero? (apply ideque '(1 2 0 3))))
   (test-equal 2
-    (ideque-find even? (ideque '(1 2 0 3))))
+    (ideque-find even? (apply ideque '(1 2 0 3))))
   (test-equal 'failed
-    (ideque-find even? (ideque '(1 3))
+    (ideque-find even? (apply ideque '(1 3))
                  (λ() 'failed)))
   (test-equal #f
-    (ideque-find even? (ideque '(1 3))))
+    (ideque-find even? (apply ideque '(1 3))))
   (test-equal #f
-    (ideque-find even? (ideque '()))))
+    (ideque-find even? (apply ideque '()))))
 
 (test-group "ideque-find-right"
   (test-equal 0
-    (ideque-find-right zero? (ideque '(1 2 0 3))))
+    (ideque-find-right zero? (apply ideque '(1 2 0 3))))
   (test-equal 0
-    (ideque-find-right even? (ideque '(1 2 0 3))))
+    (ideque-find-right even? (apply ideque '(1 2 0 3))))
   (test-equal 'failed
-    (ideque-find-right even? (ideque '(1 3))
+    (ideque-find-right even? (apply ideque '(1 3))
                        (λ() 'failed)))
   (test-equal #f
-    (ideque-find-right even? (ideque '(1 3))))
+    (ideque-find-right even? (apply ideque '(1 3))))
   (test-equal #f
-    (ideque-find-right even? (ideque '()))))
+    (ideque-find-right even? (apply ideque '()))))
 
 (test-group "ideque-take-while"
   (test-equal '(2 4 6)
-    (ideque->list (ideque-take-while even? (ideque '(2 4 6 1 3 5 8))))))
+    (ideque->list (ideque-take-while even? (apply ideque '(2 4 6 1 3 5 8))))))
 
 (test-group "ideque-take-while-right"
   (test-equal '(8)
-    (ideque->list (ideque-take-while-right even? (ideque '(2 4 6 1 3 5 8))))))
+    (ideque->list (ideque-take-while-right even? (apply ideque '(2 4 6 1 3 5 8))))))
 
 (test-group "ideque-drop-while"
   (test-equal '(1 3 5 8)
-    (ideque->list (ideque-drop-while even? (ideque '(2 4 6 1 3 5 8))))))
+    (ideque->list (ideque-drop-while even? (apply ideque '(2 4 6 1 3 5 8))))))
 
 (test-group "ideque-drop-while-right"
   (test-equal '(2 4 6 1 3 5)
-    (ideque->list (ideque-drop-while-right even? (ideque '(2 4 6 1 3 5 8))))))
+    (ideque->list (ideque-drop-while-right even? (apply ideque '(2 4 6 1 3 5 8))))))
 
 (test-group "ideque-span"
   (test-equal '((1 3) (6 7 8))
     (map ideque->list
-         (let-values (((do do-not) (ideque-span odd? (ideque '(1 3 6 7 8)))))
+         (let-values (((do do-not) (ideque-span odd? (apply ideque '(1 3 6 7 8)))))
            (list do do-not)))))
 
 (test-group "ideque-break"
   (test-equal '((1 3) (6 7 8))
     (map ideque->list
-         (let-values (((do do-not) (ideque-break even? (ideque '(1 3 6 7 8)))))
+         (let-values (((do do-not) (ideque-break even? (apply ideque '(1 3 6 7 8)))))
            (list do do-not)))))
 
 (test-group "ideque->generator"
   (test-equal 1
-    ((ideque->generator (ideque '(1 2 3))))))
+    ((ideque->generator (apply ideque '(1 2 3))))))
 
 (test-group "generator->ideque"
   (test-equal '(1 2 3)
     (ideque->list
      (generator->ideque
       (ideque->generator
-       (ideque '(1 2 3)))))))
+       (apply ideque '(1 2 3)))))))
 
 (test-group "ideque-pop-front"
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-front (make-ideque '(1) '())))
-  (test-equal (cons (ideque '()) 2)
+  (test-equal (cons (apply ideque '()) 2)
     (ideque-pop-front
-     (car (ideque-pop-front (ideque '(1 2))))))
+     (car (ideque-pop-front (apply ideque '(1 2))))))
   (test-equal #f
-    (ideque-pop-front (ideque '()))))
+    (ideque-pop-front (apply ideque '()))))
 
 (test-group "ideque-pop-front!"
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-front (make-ideque '(1) '())))
-  (test-equal (cons (ideque '()) 2)
+  (test-equal (cons (apply ideque '()) 2)
     (ideque-pop-front
      (car (ideque-pop-front (make-ideque '(1) '(2))))))
   (test-equal #f
-    (ideque-pop-front (ideque '()))))
+    (ideque-pop-front (apply ideque '()))))
 
 (test-group "ideque-pop-back"
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-back (make-ideque '(1) '())))
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-back (make-ideque '() '(1))))
   (test-equal #f
-    (ideque-pop-back (ideque '()))))
+    (ideque-pop-back (apply ideque '()))))
 
 (test-group "ideque-pop-back!"
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-back (make-ideque '(1) '())))
-  (test-equal (cons (ideque '()) 1)
+  (test-equal (cons (apply ideque '()) 1)
     (ideque-pop-back (make-ideque '() '(1))))
   (test-equal #f
-    (ideque-pop-back (ideque '()))))
+    (ideque-pop-back (apply ideque '()))))
 
