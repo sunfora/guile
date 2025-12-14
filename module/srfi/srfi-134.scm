@@ -1,6 +1,6 @@
 ;;; srfi-134.scm --- Immutable Deques
 
-;; 	Copyright (C) 2001, 2002, 2003, 2004, 2006 Free Software Foundation, Inc.
+;; 	Copyright (C) 2001, 2002, 2003, 2004, 2006, 2024, 2025 Free Software Foundation, Inc.
 ;;
 ;; This library is free software; you can redistribute it and/or
 ;; modify it under the terms of the GNU Lesser General Public
@@ -45,9 +45,7 @@
           ;; Searching
           ideque-find ideque-find-right
           ;; Conversion
-          ideque->list list->ideque ideque-take-while ideque-take-while-right ideque-drop-while ideque-drop-while-right ideque-span ideque-break
-          ;; Extensions to SRFI-134
-          ideque-add-front! ideque-add-back! ideque-pop-front ideque-pop-back ideque-pop-front! ideque-pop-back! generator->ideque ideque->generator))
+          ideque->list list->ideque ideque-take-while ideque-take-while-right ideque-drop-while ideque-drop-while-right ideque-span ideque-break generator->ideque ideque->generator))
 
 (cond-expand-provide (current-module) '(srfi-134))
 
@@ -88,14 +86,6 @@
          value)))
     (make-ideque front back)))
 
-
-(define (ideque-add-front! ideq value)
-  "Adds the obj to the front of ideque. Takes O(1) time. Mutates the ideque."
-  (ideque-front-elements-set! ideq (cons value (ideque-front-elements ideq))))
-
-(define (ideque-add-back! ideq value)
-  "Adds the obj to the back of ideque. Takes O(1) time. Mutates the ideque."
-  (ideque-back-elements-set! ideq (cons value (ideque-back-elements ideq))))
 
 (define (ideque-add-back ideq value)
   "Returns an ideque with obj pushed to the back of ideque. Takes O(1) time. "
@@ -713,59 +703,5 @@
     (if (eof-object? res)
         ideq
         (loop (ideque-add-back ideq res)))))
-
-
-
-;; two further accessors which better match my use-case; these are not in SRFI-134
-
-(define (ideque-pop-front ideq)
-  "Returns a cons of the ideque with the front element of ideque removed and the retrieved value, similar to assoc. Returns #f for an empty ideque. Takes O(1) time."
-  (define-values (front back value)
-    (ideque-remove/internal
-     (ideque-front-elements ideq)
-     (ideque-back-elements ideq)))
-  (if front ;; legal ideque
-      (cons
-       (make-ideque front back)
-       value)
-      #f))
-
-(define (ideque-pop-front! ideq)
-  "Returns a cons of the ideque with the front element of ideque removed and the retrieved value, similar to assoc. Returns #f for an empty ideque. Takes O(1) time."
-  (define-values (front back value)
-    (ideque-remove/internal
-     (ideque-front-elements ideq)
-     (ideque-back-elements ideq)))
-  (if (not front)
-      #f
-      (begin
-        (ideque-front-elements-set! ideq front)
-        (ideque-back-elements-set! ideq back)
-        (cons ideq value))))
-
-(define (ideque-pop-back ideq)
-  "Returns a cons of the ideque with the front element of ideque removed and the retrieved value, similar to assoc. Returns #f for an empty ideque. Takes O(1) time."
-  (define-values (back front value)
-    (ideque-remove/internal
-     (ideque-back-elements ideq)
-     (ideque-front-elements ideq)))
-  (if (not front)
-      #f
-      (cons
-       (make-ideque front back)
-       value)))
-
-(define (ideque-pop-back! ideq)
-  "Returns a cons of the ideque with the front element of ideque removed and the retrieved value, similar to assoc. Returns #f for an empty ideque. Takes O(1) time."
-  (define-values (back front value)
-    (ideque-remove/internal
-     (ideque-back-elements ideq)
-     (ideque-front-elements ideq)))
-  (if (not front)
-      #f
-      (begin
-        (ideque-front-elements-set! ideq front)
-        (ideque-back-elements-set! ideq back)
-        (cons ideq value))))
 
 ;;; srfi-134.scm ends here

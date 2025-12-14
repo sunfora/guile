@@ -6697,6 +6697,7 @@ Deques are disjoint from all other Scheme types.
 * SRFI-134 Filtering::
 * SRFI-134 Searching::
 * SRFI-134 Conversion::
+* SRFI-134 GNU Extensions::
 @end menu
 
 @node SRFI-134  Constructors
@@ -7033,6 +7034,48 @@ generators and ideques. Each operation takes O(n) time. A generator is a
 procedure that is called repeatedly with no arguments to generate
 consecutive values, and returns an end-of-file object when it has no
 more values to return.
+
+@end deffn
+
+@node SRFI-134  GNU Extensions
+@subheading GNU Extensions
+
+These additons to SRFI-134 can be imported via
+
+@lisp
+(use-modules (srfi srfi-134 gnu))
+@end lisp
+
+@deffn {Scheme Procedure} @code{ideque-add-front! }@code{ideque }@code{value}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-add-back! }@code{ideque }@code{value}
+
+Mutating versions of the procedures @code{ideque-add-front} and
+@code{ideque-add-back}. They avoid some allocations for efficiency.
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-pop-front }@code{ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-pop-front! }@code{ideque}
+
+Returns a cons of the ideque with the front element of @code{ideque} removed and the retrieved value, similar to assoc. Returns @code{#f} for an empty ideque. Takes O(1) time.
+
+@code{ideque-pop-front} returns a new @code{ideque} while
+@code{ideque-pop-front!} mutates the passed @code{ideque}.
+
+@end deffn
+
+@deffn {Scheme Procedure} @code{ideque-pop-back }@code{ideque}
+
+@end deffn
+@deffn {Scheme Procedure} @code{ideque-pop-back! }@code{ideque}
+
+Returns a cons of the ideque with the back element of @code{ideque} removed and the retrieved value, similar to assoc. Returns @code{#f} for an empty ideque. Takes O(1) time.
+
+@code{ideque-pop-back} returns a new @code{ideque} while
+@code{ideque-pop-back!} mutates the passed @code{ideque}.
 
 @end deffn
 
