@@ -25,6 +25,7 @@
 #include <stdint.h>
 
 #include "libguile/scm.h"
+#include "libguile/numbers.h"
 
 
 

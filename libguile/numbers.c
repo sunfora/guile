@@ -94,16 +94,23 @@ verify (FLT_RADIX == 2);
 /* Make sure that scm_t_inum fits within a SCM value.  */
 verify (sizeof (scm_t_inum) <= sizeof (scm_t_bits));
 
+#if SCM_SIZEOF_INTPTR_T == 4
+#define L1 INT32_C(1)
+#elif SCM_SIZEOF_INTPTR_T == 8
+#define L1 INT64_C(1)
+#else
+#error "Bad SCM_SIZEOF_INTPTR_T"
+#endif
+
 /* Several functions below assume that fixnums fit within an intptr_t, and
    furthermore that there is some headroom to spare for other operations
    without overflowing. */
+verify (SCM_I_FIXNUM_BIT <= SCM_INTPTR_T_BIT - 2);
 verify (SCM_I_FIXNUM_BIT <= SCM_INTPTR_T_BIT - 2);
 
 /* Some functions that use GMP's mpn functions assume that a
    non-negative fixnum will always fit in a 'mp_limb_t'.  */
 verify (SCM_MOST_POSITIVE_FIXNUM <= (mp_limb_t) -1);
-
-#define scm_from_inum(x) (scm_from_signed_integer (x))
 
 /* Test an inum to see if it can be converted to a double without loss
    of precision.  Note that this will sometimes return 0 even when 1
@@ -111,7 +118,7 @@ verify (SCM_MOST_POSITIVE_FIXNUM <= (mp_limb_t) -1);
    to be a fast check to optimize common cases. */
 #define INUM_LOSSLESSLY_CONVERTIBLE_TO_DOUBLE(n)                        \
   (SCM_I_FIXNUM_BIT-1 <= DBL_MANT_DIG                                   \
-   || ((n) ^ ((n) >> (SCM_I_FIXNUM_BIT-1))) < (1L << DBL_MANT_DIG))
+   || ((n) ^ ((n) >> (SCM_I_FIXNUM_BIT-1))) < (L1 << DBL_MANT_DIG))
 
 #if (! HAVE_DECL_MPZ_INITS) || SCM_ENABLE_MINI_GMP
 
@@ -6632,7 +6639,7 @@ inum_in_range (SCM x, scm_t_inum min, scm_t_inum max)
     }
   else if (!SCM_BIGP (x))
     scm_wrong_type_arg_msg (NULL, 0, x, "exact integer");
-  range_error (x, scm_from_long (min), scm_from_long (max));
+  range_error (x, scm_from_intptr_t (min), scm_from_intptr_t (max));
 }
 
 SCM
@@ -6741,7 +6748,7 @@ scm_from_uint16 (uint16_t arg)
 int32_t
 scm_to_int32 (SCM arg)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
   if (SCM_I_INUMP (arg))
     return SCM_I_INUM (arg);
   else if (!SCM_BIGP (arg))
@@ -6751,7 +6758,7 @@ scm_to_int32 (SCM arg)
     return ret;
   range_error (arg, scm_integer_from_int32 (INT32_MIN),
                scm_integer_from_int32 (INT32_MAX));
-#elif SCM_SIZEOF_LONG == 8
+#elif SCM_SIZEOF_INTPTR_T == 8
   return inum_in_range (arg, INT32_MIN, INT32_MAX);
 #else
 #error bad inum size
@@ -6761,9 +6768,9 @@ scm_to_int32 (SCM arg)
 SCM
 scm_from_int32 (int32_t arg)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
   return scm_integer_from_int32 (arg);
-#elif SCM_SIZEOF_LONG == 8
+#elif SCM_SIZEOF_INTPTR_T == 8
   return SCM_I_MAKINUM (arg);
 #else
 #error bad inum size
@@ -6773,7 +6780,7 @@ scm_from_int32 (int32_t arg)
 uint32_t
 scm_to_uint32 (SCM arg)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
   if (SCM_I_INUMP (arg))
     {
       if (SCM_I_INUM (arg) >= 0)
@@ -6788,7 +6795,7 @@ scm_to_uint32 (SCM arg)
   else
     scm_wrong_type_arg_msg (NULL, 0, arg, "exact integer");
   range_error (arg, scm_integer_from_uint32 (0), scm_integer_from_uint32 (UINT32_MAX));
-#elif SCM_SIZEOF_LONG == 8
+#elif SCM_SIZEOF_INTPTR_T == 8
   return inum_in_range (arg, 0, UINT32_MAX);
 #else
 #error bad inum size
@@ -6798,9 +6805,9 @@ scm_to_uint32 (SCM arg)
 SCM
 scm_from_uint32 (uint32_t arg)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
   return scm_integer_from_uint32 (arg);
-#elif SCM_SIZEOF_LONG == 8
+#elif SCM_SIZEOF_INTPTR_T == 8
   return SCM_I_MAKINUM (arg);
 #else
 #error bad inum size

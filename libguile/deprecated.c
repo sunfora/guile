@@ -209,7 +209,7 @@ scm_c_bitvector_set_x (SCM vec, size_t idx, SCM val)
 	scm_out_of_range (NULL, scm_from_size_t (idx));
       idx = idx*inc + off;
 
-      mask = 1L << (idx%32);
+      mask = (size_t)1 << (idx%32);
       if (scm_is_true (val))
         bits[idx/32] |= mask;
       else

@@ -42,6 +42,14 @@ verify (SCM_MOST_POSITIVE_FIXNUM <= (mp_limb_t) -1);
 
 #define NLIMBS_MAX (SSIZE_MAX / sizeof(mp_limb_t))
 
+#if SCM_SIZEOF_INTPTR_T == 4
+#define L1 INT32_C(1)
+#elif SCM_SIZEOF_INTPTR_T == 8
+#define L1 INT64_C(1)
+#else
+#error "Bad SIZEOF_INTPTR_T"
+#endif
+
 #ifndef NDEBUG
 #define ASSERT(x)                                                       \
   do {                                                                  \
@@ -102,17 +110,17 @@ bignum_limbs (struct scm_bignum *z)
   return z->u.z.limbs;
 }
 
-static inline unsigned long
-long_magnitude (long l)
+static inline uintptr_t
+intptr_t_magnitude (scm_t_inum l)
 {
-  unsigned long mag = l;
+  uintptr_t mag = l;
   return l < 0 ? ~mag + 1 : mag;
 }
 
-static inline long
-negative_long (unsigned long mag)
+static inline scm_t_inum
+negative_intptr_t (uintptr_t mag)
 {
-  ASSERT (mag <= (unsigned long) LONG_MIN);
+  ASSERT (mag <= (uintptr_t) INTPTR_MIN);
   return ~mag + 1;
 }
 
@@ -139,6 +147,14 @@ inum_magnitude (scm_t_inum i)
   if (i < 0)
     mag = ~mag + 1;
   return mag;
+}
+
+static inline scm_t_inum
+negative_inum (scm_t_bits mag)
+{
+  scm_t_inum i = ~mag + 1;
+  ASSERT (i >= SCM_MOST_NEGATIVE_FIXNUM);
+  return i;
 }
 
 static struct scm_bignum *
@@ -223,7 +239,7 @@ make_bignum_2 (int is_negative, mp_limb_t lo, mp_limb_t hi)
 static struct scm_bignum *
 make_bignum_from_uint64 (uint64_t val)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
   if (val > UINT32_MAX)
     return make_bignum_2 (0, val, val >> 32);
 #endif
@@ -239,7 +255,7 @@ make_bignum_from_int64 (int64_t val)
 }
 
 static struct scm_bignum *
-ulong_to_bignum (unsigned long u)
+uintptr_t_to_bignum (uintptr_t u)
 {
   return u == 0 ? make_bignum_0 () : make_bignum_1 (0, u);
 };
@@ -249,9 +265,9 @@ inum_to_bignum (scm_t_inum i)
 {
 #if SCM_LONG_BIT >= SCM_I_FIXNUM_BIT
   if (i > 0)
-    return ulong_to_bignum (i);
+    return uintptr_t_to_bignum (i);
 
-  return i == 0 ? make_bignum_0 () : make_bignum_1 (1, long_magnitude (i));
+  return i == 0 ? make_bignum_0 () : make_bignum_1 (1, inum_magnitude (i));
 #else
   return make_bignum_from_int64 (i);
 #endif
@@ -272,11 +288,11 @@ scm_from_inum (scm_t_inum i)
 }
 
 static SCM
-ulong_to_scm (unsigned long i)
+uintptr_t_to_scm (uintptr_t i)
 {
   if (SCM_POSFIXABLE (i))
     return SCM_I_MAKINUM (i);
-  return scm_from_bignum (ulong_to_bignum (i));
+  return scm_from_bignum (uintptr_t_to_bignum (i));
 }
 
 static struct scm_bignum *
@@ -313,7 +329,7 @@ normalize_bignum (struct scm_bignum *z)
     {
     case -1:
       if (bignum_limbs (z)[0] <= inum_magnitude (SCM_MOST_NEGATIVE_FIXNUM))
-        return SCM_I_MAKINUM (negative_long (bignum_limbs (z)[0]));
+        return SCM_I_MAKINUM (negative_intptr_t (bignum_limbs (z)[0]));
       break;
     case 0:
       return SCM_INUM0;
@@ -334,13 +350,13 @@ take_mpz (mpz_ptr mpz)
   if (mpz_fits_slong_p (mpz))
     ret = scm_from_inum (mpz_get_si (mpz));
   else
-    ret = scm_from_bignum (make_bignum_from_mpz (mpz));
+    ret = scm_integer_from_mpz (mpz);
   mpz_clear (mpz);
   return ret;
 }
 
 static int
-long_sign (long l)
+intptr_t_sign (intptr_t l)
 {
   if (l < 0) return -1;
   if (l == 0) return 0;
@@ -370,7 +386,7 @@ bignum_to_int64 (struct scm_bignum *z, int64_t *val)
 {
   switch (bignum_size (z))
     {
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
     case -2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -385,7 +401,7 @@ bignum_to_int64 (struct scm_bignum *z, int64_t *val)
       return 1;
     case 1:
       return positive_uint64_to_int64 (bignum_limbs (z)[0], val);
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
     case 2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -409,7 +425,7 @@ bignum_to_uint64 (struct scm_bignum *z, uint64_t *val)
     case 1:
       *val = bignum_limbs (z)[0];
       return 1;
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
     case 2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -423,13 +439,13 @@ bignum_to_uint64 (struct scm_bignum *z, uint64_t *val)
     }
 }
 
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
 static int
 negative_uint32_to_int32 (uint32_t magnitude, int32_t *val)
 {
-  if (magnitude > long_magnitude (INT32_MIN))
+  if (magnitude > intptr_t_magnitude (INT32_MIN))
     return 0;
-  *val = negative_long (magnitude);
+  *val = negative_intptr_t (magnitude);
   return 1;
 }
 
@@ -477,22 +493,22 @@ bignum_to_uint32 (struct scm_bignum *z, uint32_t *val)
 #endif
 
 static int
-bignum_cmp_long (struct scm_bignum *z, long l)
+bignum_cmp_intptr_t (struct scm_bignum *z, intptr_t l)
 {
   switch (bignum_size (z))
     {
     case -1:
       if (l >= 0)
         return -1;
-      return long_sign (long_magnitude (l) - bignum_limbs (z)[0]);
+      return intptr_t_sign (intptr_t_magnitude (l) - bignum_limbs (z)[0]);
     case 0:
-      return long_sign (l);
+      return intptr_t_sign (l);
     case 1:
       if (l <= 0)
         return 1;
-      return long_sign (bignum_limbs (z)[0] - (unsigned long) l);
+      return intptr_t_sign (bignum_limbs (z)[0] - (uintptr_t) l);
     default:
-      return long_sign (bignum_size (z));
+      return intptr_t_sign (bignum_size (z));
     }
 }
 
@@ -783,7 +799,7 @@ scm_integer_ceiling_quotient_iz (scm_t_inum x, struct scm_bignum *y)
       if (x > 0)
         return SCM_INUM1;
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -864,7 +880,7 @@ scm_integer_ceiling_remainder_iz (scm_t_inum x, struct scm_bignum *y)
           return take_mpz (r);
         }
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -961,7 +977,7 @@ scm_integer_ceiling_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM 
           *rp = take_mpz (r);
         }
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -1046,7 +1062,7 @@ SCM
 scm_integer_truncate_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1108,7 +1124,7 @@ SCM
 scm_integer_truncate_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1163,7 +1179,7 @@ void
 scm_integer_truncate_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_intptr_t (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1633,7 +1649,7 @@ scm_integer_round_quotient_ii (scm_t_inum x, scm_t_inum y)
       r2 = -r2;
     }
 
-  if (q & 1L)
+  if (q & L1)
     {
       if (r2 >= ay)
         q++;
@@ -1772,7 +1788,7 @@ scm_integer_round_remainder_ii (scm_t_inum x, scm_t_inum y)
       r2 = -r2;
     }
 
-  if (q & 1L)
+  if (q & L1)
     {
       if (r2 >= ay)
         r -= y;
@@ -1892,7 +1908,7 @@ scm_integer_round_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
       r2 = -r2;
     }
 
-  if (q & 1L)
+  if (q & L1)
     {
       if (r2 >= ay)
         { q++; r -= y; }
@@ -2027,11 +2043,19 @@ scm_integer_gcd_zi (struct scm_bignum *x, scm_t_inum y)
     }
 #endif
 
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > ULONG_MAX)
+    {
+      struct scm_bignum *y_bignum = inum_to_bignum (y);
+      return scm_integer_gcd_zz (x, y_bignum);
+    }
+#endif
+
   mpz_t zx;
   alias_bignum_to_mpz (x, zx);
   result = mpz_gcd_ui (NULL, zx, y);
   scm_remember_upto_here_1 (x);
-  return ulong_to_scm (result);
+  return uintptr_t_to_scm (result);
 }
 
 SCM
@@ -2251,9 +2275,9 @@ scm_integer_logtest_zz (struct scm_bignum *x, struct scm_bignum *y)
 int
 scm_integer_logbit_ui (unsigned long index, scm_t_inum n)
 {
-  if (index < SCM_LONG_BIT)
+  if (index < SCM_INTPTR_T_BIT)
     /* Assume two's complement representation.  */
-    return (n >> index) & 1;
+    return (n >> (scm_t_inum) index) & 1;
   else
     return n < 0;
 }
@@ -2298,7 +2322,7 @@ scm_integer_expt_ii (scm_t_inum n, scm_t_inum k)
   if (n == 2)
     {
       if (k < SCM_I_FIXNUM_BIT - 1)
-        return SCM_I_MAKINUM (1L << k);
+        return SCM_I_MAKINUM (L1 << k);
       if (k < 64)
         return scm_integer_from_uint64 (((uint64_t) 1) << k);
       size_t nlimbs = k / (sizeof (mp_limb_t)*8) + 1;
@@ -2338,6 +2362,16 @@ scm_integer_modulo_expt_nnn (SCM n, SCM k, SCM m)
 
   mpz_t n_tmp, k_tmp, m_tmp;
 
+#if (! HAVE_DECL_MPZ_INITS) || SCM_ENABLE_MINI_GMP
+  mpz_init (n_tmp);
+  mpz_init (k_tmp);
+  mpz_init (m_tmp);
+#else
+  mpz_inits (n_tmp, k_tmp, m_tmp, NULL);
+#endif
+  scm_to_mpz (n, n_tmp);
+  scm_to_mpz (k, k_tmp);
+  scm_to_mpz (m, m_tmp);
 #if (! HAVE_DECL_MPZ_INITS) || SCM_ENABLE_MINI_GMP
   mpz_init (n_tmp);
   mpz_init (k_tmp);
@@ -2457,12 +2491,12 @@ scm_integer_round_rsh_iu (scm_t_inum n, unsigned long count)
     {
       scm_t_inum q = SCM_SRS (n, count);
 
-      if (0 == (n & (1L << (count-1))))
+      if (0 == (n & (L1 << (count-1))))
         return SCM_I_MAKINUM (q);                /* round down */
-      else if (n & ((1L << (count-1)) - 1))
+      else if (n & ((L1 << (count-1)) - 1))
         return SCM_I_MAKINUM (q + 1);            /* round up */
       else
-        return SCM_I_MAKINUM ((~1L) & (q + 1));  /* round to even */
+        return SCM_I_MAKINUM ((~L1) & (q + 1));  /* round to even */
     }
 }
 
@@ -2504,11 +2538,12 @@ scm_integer_bit_extract_i (scm_t_inum n, unsigned long start,
 
   /* mask down to requisite bits */
   bits = MIN (bits, SCM_I_FIXNUM_BIT);
-  return SCM_I_MAKINUM (n & ((1L << bits) - 1));
+  return SCM_I_MAKINUM (n & ((L1 << bits) - 1));
 }
 
 SCM
-scm_integer_bit_extract_z (struct scm_bignum *n, unsigned long start, unsigned long bits)
+scm_integer_bit_extract_z (struct scm_bignum *n, unsigned long start,
+                           unsigned long bits)
 {
   mpz_t zn;
   alias_bignum_to_mpz (n, zn);
@@ -2538,7 +2573,7 @@ static const char scm_logtab[] = {
 SCM
 scm_integer_logcount_i (scm_t_inum n)
 {
-  unsigned long c = 0;
+  uintptr_t c = 0;
   if (n < 0)
     n = -1 - n;
   while (n)
@@ -2552,7 +2587,7 @@ scm_integer_logcount_i (scm_t_inum n)
 SCM
 scm_integer_logcount_z (struct scm_bignum *n)
 {
-  unsigned long count;
+  uintptr_t count;
   mpz_t zn;
   alias_bignum_to_mpz (n, zn);
   if (mpz_sgn (zn) >= 0)
@@ -2565,7 +2600,7 @@ scm_integer_logcount_z (struct scm_bignum *n)
       mpz_clear (z_negative_one);
     }
   scm_remember_upto_here_1 (n);
-  return scm_from_ulong (count);
+  return scm_from_uintptr_t (count);
 }
 
 static const char scm_ilentab[] = {
@@ -2575,7 +2610,7 @@ static const char scm_ilentab[] = {
 SCM
 scm_integer_length_i (scm_t_inum n)
 {
-  unsigned long c = 0;
+  uintptr_t c = 0;
   unsigned int l = 4;
   if (n < 0)
     n = -1 - n;
@@ -2597,8 +2632,9 @@ scm_integer_length_z (struct scm_bignum *n)
   mpz_t zn;
   alias_bignum_to_mpz (n, zn);
   size_t size = mpz_sizeinbase (zn, 2);
+  const mp_bitcnt_t bitcnt_max = (mp_bitcnt_t) ~ (mp_bitcnt_t) 0;
   /* If negative and no 0 bits above the lowest 1, adjust result.  */
-  if (mpz_sgn (zn) < 0 && mpz_scan0 (zn, mpz_scan1 (zn, 0)) == ULONG_MAX)
+  if (mpz_sgn (zn) < 0 && mpz_scan0 (zn, mpz_scan1 (zn, 0)) == bitcnt_max)
     size--;
   scm_remember_upto_here_1 (n);
   return scm_from_size_t (size);
@@ -3061,16 +3097,16 @@ scm_integer_mul_ii (scm_t_inum x, scm_t_inum y)
     return SCM_I_MAKINUM (k);
 #endif
 
-  mp_limb_t xd[1] = { long_magnitude (x) };
+  mp_limb_t xd[1] = { intptr_t_magnitude (x) };
   mp_limb_t lo;
   int negative = (x < 0) != (y < 0);
-  mp_limb_t hi = mpn_mul_1 (&lo, xd, 1, long_magnitude (y));
+  mp_limb_t hi = mpn_mul_1 (&lo, xd, 1, intptr_t_magnitude (y));
   if (!hi)
     {
       if (negative)
         {
-          if (lo <= long_magnitude (SCM_MOST_NEGATIVE_FIXNUM))
-            return SCM_I_MAKINUM (negative_long (lo));
+          if (lo <= intptr_t_magnitude (SCM_MOST_NEGATIVE_FIXNUM))
+            return SCM_I_MAKINUM (negative_intptr_t (lo));
         }
       else if (lo <= SCM_MOST_POSITIVE_FIXNUM)
         return SCM_I_MAKINUM (lo);
@@ -3100,7 +3136,7 @@ scm_integer_mul_zi (struct scm_bignum *x, scm_t_inum y)
         struct scm_bignum *result = allocate_bignum (xn + 1);
         mp_limb_t *rd = bignum_limbs (result);
         const mp_limb_t *xd = bignum_limbs (x);
-        mp_limb_t yd = long_magnitude (y);
+        mp_limb_t yd = intptr_t_magnitude (y);
         int negate = bignum_is_negative (x) != (y < 0);
         mp_limb_t hi = mpn_mul_1 (rd, xd, xn, yd);
         if (hi)
@@ -3192,7 +3228,7 @@ scm_integer_exact_quotient_iz (scm_t_inum n, struct scm_bignum *d)
   if (n == 0)
     return SCM_INUM0;
   ASSERT (n == SCM_MOST_NEGATIVE_FIXNUM);
-  ASSERT (bignum_cmp_long (d, SCM_MOST_POSITIVE_FIXNUM + 1) == 0);
+  ASSERT (bignum_cmp_intptr_t (d, SCM_MOST_POSITIVE_FIXNUM + 1) == 0);
   return SCM_I_MAKINUM (-1);
 }
 
@@ -3235,7 +3271,7 @@ scm_integer_exact_quotient_zz (struct scm_bignum *n, struct scm_bignum *d)
   return take_mpz (q);
 }
 
-#if SCM_SIZEOF_LONG == 4
+#if SCM_SIZEOF_INTPTR_T == 4
 SCM
 scm_integer_from_int32 (int32_t n)
 {
@@ -3249,7 +3285,7 @@ scm_integer_from_uint32 (uint32_t n)
 {
   if (SCM_POSFIXABLE (n))
     return SCM_I_MAKINUM (n);
-  return scm_from_bignum (ulong_to_bignum (n));
+  return scm_from_bignum (uintptr_t_to_bignum (n));
 }
 
 int
@@ -3422,7 +3458,7 @@ scm_integer_scan1_z (struct scm_bignum *n)
 {
   mpz_t zn;
   alias_bignum_to_mpz (n, zn);
-  unsigned long pos = mpz_scan1 (zn, 0L);
+  uintptr_t pos = mpz_scan1 (zn, 0L);
   scm_remember_upto_here_1 (n);
-  return ulong_to_scm (pos);
+  return uintptr_t_to_scm (pos);
 }
