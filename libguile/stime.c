@@ -151,11 +151,19 @@ struct timeval gettimeofday_real_time_base;
 static long
 get_internal_real_time_gettimeofday (void)
 {
+#ifdef HAVE_CLOCK_GETTIME
+  struct timespec ts;
+  clock_gettime (CLOCK_REALTIME, &ts);
+  return time_from_seconds_and_nanoseconds
+    (ts.tv_sec - gettimeofday_real_time_base.tv_sec,
+     ts.tv_nsec - gettimeofday_real_time_base.tv_usec * 1000);
+#else
   struct timeval tv;
-  gettimeofday (&tv, NULL);
+    gettimeofday (&tv, NULL);
   return time_from_seconds_and_nanoseconds
     (tv.tv_sec - gettimeofday_real_time_base.tv_sec,
      (tv.tv_usec - gettimeofday_real_time_base.tv_usec) * 1000);
+#endif
 }
 #endif
 
@@ -289,7 +297,15 @@ SCM_DEFINE (scm_gettimeofday, "gettimeofday", 0, 0, 0,
 	    "operating system.")
 #define FUNC_NAME s_scm_gettimeofday
 {
-#ifdef HAVE_GETTIMEOFDAY
+#ifdef HAVE_CLOCK_GETTIME
+  struct timespec ts;
+
+  if (clock_gettime (CLOCK_REALTIME, &ts))
+    SCM_SYSERROR;
+
+  return scm_cons (scm_from_long (ts.tv_sec),
+       scm_from_long (ts.tv_nsec / 1000));
+#elif defined(HAVE_GETTIMEOFDAY)
   struct timeval time;
 
   if (gettimeofday (&time, NULL))
@@ -844,11 +860,13 @@ scm_init_stime()
 #endif /* HAVE_CLOCKTIME */
 
   /* If needed, init and use gettimeofday timer. */
+#ifndef HAVE_CLOCK_GETTIME
 #ifdef HAVE_GETTIMEOFDAY
   if (!get_internal_real_time
       && gettimeofday (&gettimeofday_real_time_base, NULL) == 0)
     get_internal_real_time = get_internal_real_time_gettimeofday;
 #endif
+#endif /* not HAVE_CLOCK_GETTIME */
 
   /* Init ticks_per_second for scm_times, and use times(2)-based
      run-time timer if needed. */
