@@ -2655,3 +2655,12 @@
 
 (with-test-prefix "xcons"
   (pass-if (equal? '(y . x) (xcons 'x 'y))))
+
+;;
+;; zip
+;;
+
+(with-test-prefix "zip"
+  (pass-if (equal? '() (zip '())))
+  (pass-if (equal? '((1) (2) (3)) (zip '(1 2 3))))
+  (pass-if (equal? '((1 a) (2 b) (3 c)) (zip '(1 2 3) '(a b c)))))
