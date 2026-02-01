@@ -87,18 +87,42 @@ static int
 string_lookup_predicate_fn (SCM sym, void *closure)
 {
   struct string_lookup_data *data = closure;
+  SCM string = data->string;
+  size_t n;
 
-  if (scm_i_symbol_hash (sym) == data->string_hash
-      && scm_i_symbol_length (sym) == scm_i_string_length (data->string))
-    {
-      size_t n = scm_i_symbol_length (sym);
-      while (n--)
-        if (scm_i_symbol_ref (sym, n) != scm_i_string_ref (data->string, n))
-          return 0;
-      return 1;
-    }
-  else
+  /* Early rejection based on hash.  */
+  if (scm_i_symbol_hash (sym) != data->string_hash)
     return 0;
+
+  /* Early rejection based on length.  */
+  n = scm_i_symbol_length (sym);
+  if (n != scm_i_string_length (string))
+    return 0;
+
+  /* Fast path: both are narrow (common case, since most source code is
+     ASCII).  Use memcmp(3) for SIMD-optimized comparison.  */
+  if (SCM_LIKELY (scm_i_is_narrow_symbol (sym)))
+    {
+      if (SCM_LIKELY (scm_i_is_narrow_string (string)))
+        return memcmp (scm_i_symbol_chars (sym),
+                       scm_i_string_chars (string), n) == 0;
+    }
+  else if (!scm_i_is_narrow_string (string))
+    {
+      /* Both wide.  */
+      return memcmp (scm_i_symbol_wide_chars (sym),
+                     scm_i_string_wide_chars (string),
+                     n * sizeof (scm_t_wchar)) == 0;
+    }
+
+  /* Mixed narrow/wide: compare character by character.  This can happen
+     because a string may be widened by string-set! and remain wide even
+     after all characters are back in Latin-1 range.  */
+  for (size_t i = 0; i < n; i++)
+    if (scm_i_symbol_ref (sym, i) != scm_i_string_ref (string, i))
+      return 0;
+
+  return 1;
 }
 
 static SCM
