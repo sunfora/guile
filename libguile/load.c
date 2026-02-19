@@ -81,14 +81,16 @@ static SCM *scm_loc_load_hook_with_arguments;
 static SCM the_reader = SCM_BOOL_F;
 
 /* Helper to call %load-hook. */
-static void call_hook (SCM hook, SCM filename) {
+static void call_hook (SCM hook, SCM filename)
+{
   if (scm_is_false (hook))
     return;
   scm_call_1(hook, filename);
 }
 
 /* Helper to call %load-hook-with-arguments. */
-static void call_hook_with_arguments (SCM hook, SCM filename, SCM depth) {
+static void call_hook_with_arguments (SCM hook, SCM filename, SCM depth)
+{
   if (scm_is_false (hook))
     return;
   scm_call_3(hook, filename, scm_from_utf8_keyword("depth"), depth);
@@ -113,26 +115,28 @@ SCM_DEFINE (scm_primitive_load, "primitive-load", 0, 0, 1,
   SCM hook_with_arguments = *scm_loc_load_hook_with_arguments;
   SCM ret = SCM_UNSPECIFIED;
 
-  if (scm_is_string (args)) {
+  if (scm_is_string (args))
+    {
       /* C code written for 3.0.10 and earlier expects this function to
          take a single argument (the file name).  */
       filename = args;
       depth = scm_from_int(0);
     }
-  else {
-    /* Starting from 3.0.11, this function takes 1 required and 1
-       optional arguments. */
-    long len;
+  else
+    {
+      /* Starting from 3.0.11, this function takes 1 required and 1
+         optional arguments. */
+      long len;
 
-    SCM_VALIDATE_LIST_COPYLEN (SCM_ARG1, args, len);
-    if (len < 1 || len > 2)
-      scm_error_num_args_subr (FUNC_NAME);
+      SCM_VALIDATE_LIST_COPYLEN (SCM_ARG1, args, len);
+      if (len < 1 || len > 2)
+        scm_error_num_args_subr (FUNC_NAME);
 
-    filename = SCM_CAR (args);
-    SCM_VALIDATE_STRING (SCM_ARG1, filename);
+      filename = SCM_CAR (args);
+      SCM_VALIDATE_STRING (SCM_ARG1, filename);
 
-    depth = len > 1 ? SCM_CADR (args) : scm_from_int(0);
-  }
+      depth = len > 1 ? SCM_CADR (args) : scm_from_int(0);
+    }
 
   SCM_VALIDATE_STRING (1, filename);
   if (scm_is_true (hook) && scm_is_false (scm_procedure_p (hook)))
