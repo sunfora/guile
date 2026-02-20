@@ -43,6 +43,7 @@
 #include <sys/select.h>
 #include <full-write.h>
 
+#include "alist.h"
 #include "async.h"
 #include "boolean.h"
 #include "dynwind.h"
@@ -63,6 +64,7 @@
 # include "posix-w32.h"
 #endif
 #include "read.h"
+#include "srfi-13.h"
 #include "strings.h"
 #include "symbols.h"
 #include "syscalls.h"
@@ -127,6 +129,7 @@ SCM_DEFINE (scm_file_port_p, "file-port?", 1, 0, 0,
 
 
 static SCM sys_file_port_name_canonicalization;
+static SCM sys_file_port_stripped_prefixes;
 static SCM sym_relative;
 static SCM sym_absolute;
 
@@ -147,7 +150,34 @@ fport_canonicalize_filename (SCM filename)
                                                     "%load-path"));
       rel = scm_i_relativize_path (filename, path);
 
-      return scm_is_true (rel) ? rel : filename;
+      if (scm_is_true (rel))
+      {
+        SCM relative_dir = scm_dirname (rel);
+        SCM stripped_prefixes = scm_fluid_ref
+          (sys_file_port_stripped_prefixes);
+
+        /* Extend the association list if needed, but keep its size
+           capped to limit memory usage. */
+        if (scm_is_false (scm_assoc_ref(stripped_prefixes, relative_dir)))
+        {
+          SCM stripped_prefix = scm_string_drop_right
+            (filename, scm_string_length (rel));
+
+          stripped_prefixes = scm_cons (scm_cons (relative_dir,
+                                                  stripped_prefix),
+                                        stripped_prefixes);
+
+          if (scm_to_int (scm_length (stripped_prefixes)) > 100)
+            stripped_prefixes = scm_list_head (stripped_prefixes,
+                                               scm_from_int(100));
+
+          scm_fluid_set_x (sys_file_port_stripped_prefixes,
+                           stripped_prefixes);
+        }
+
+        return rel;
+      }
+      return filename;
     }
   else if (scm_is_eq (mode, sym_absolute))
     {
@@ -797,4 +827,11 @@ scm_init_fports ()
   sys_file_port_name_canonicalization = scm_make_fluid ();
   scm_c_define ("%file-port-name-canonicalization",
                 sys_file_port_name_canonicalization);
+
+  /* Used by `include' to locate the true source when relative
+     canonicalization strips a leading part of the source file. */
+  sys_file_port_stripped_prefixes = scm_make_fluid_with_default (SCM_EOL);
+
+  scm_c_define ("%file-port-stripped-prefixes",
+                sys_file_port_stripped_prefixes);
 }
