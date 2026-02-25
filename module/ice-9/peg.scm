@@ -26,7 +26,8 @@
   #:use-module (ice-9 peg simplify-tree)
   #:use-module (ice-9 peg using-parsers)
   #:use-module (ice-9 peg cache)
-  #:re-export (define-peg-pattern
+  #:re-export (%peg:trace?
+               define-peg-pattern
                define-peg-string-patterns
                match-pattern
                search-for-pattern

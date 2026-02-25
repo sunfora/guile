@@ -1047,3 +1047,61 @@ symbol function)}, where @code{symbol} is the symbol that will indicate
 a form of this type and @code{function} is the code generating function
 described above.  The function @code{add-peg-compiler!} is exported from
 the @code{(ice-9 peg codegen)} module.
+
+@subsubheading Debug tracing
+
+Due to the backtracking nature of PEG, the parser result is @code{#f}
+when it cannot match the input text.  It proves to be a big pain
+determining whether the problem is actually in the input or in the
+grammar, especially during development of the grammar.  Setting the
+parameter @code{%peg:trace?} to @code{(const #t)} enables debug tracing
+of all non-terminals, alternatively parameter @code{%peg:trace?} can be
+set to a predicate procedure which maps the given symbol name of a
+non-terminal to @code{#t} or @code{#f}.  Tracing will make the PEG
+parser print to (current-error-port) for each enabled non-terminal: its
+name, the parsed substring and the next few characters of the remaining
+input.
+
+@lisp
+(use-modules (ice-9 peg))
+(use-modules (ice-9 pretty-print))
+
+(define-peg-string-patterns
+  "\
+expression <-- term (PLUS / MINUS) expression
+term       <-- factor (DIV / MULT) term / factor
+factor     <-- LPAR expression RPAR / number
+number     <-  MINUS? [0-9]+
+PLUS       <-  '+'
+MINUS      <-  '-'
+DIV        <-  '/'
+MULT       <-  '*'
+LPAR       <  '('
+RPAR       <  ')'
+")
+
+(parameterize ((%peg:trace? (const #t)))
+  (pretty-print (match-pattern expression "(1+2)%2")))
+@result{}
+expression
+    term
+        factor
+            LPAR
+            number
+                MINUS
+            number := "1"	next: "+"
+        factor := "1"	next: "+"
+        DIV
+        MULT
+    term := "1"	next: "+"
+    PLUS
+    PLUS := "+"	next: ""
+    expression
+        term
+            factor
+                LPAR
+                number
+                    MINUS
+#f
+
+@end lisp

@@ -19,9 +19,12 @@
 ;;;;
 
 (define-module (ice-9 peg codegen)
-  #:export (compile-peg-pattern wrap-parser-for-users add-peg-compiler!)
   #:use-module (ice-9 pretty-print)
-  #:use-module (system base pmatch))
+  #:use-module (system base pmatch)
+  #:export (%peg:trace?
+            add-peg-compiler!
+            compile-peg-pattern
+            wrap-parser-for-users))
 
 (define-syntax single?
   (syntax-rules ()
@@ -354,11 +357,28 @@ return EXP."
                          (error "Bad peg form" nm #'args
                                 "Not one of" (map car peg-compiler-alist)))))))
 
+(define %peg:trace? (make-parameter (const #f)))
+(define indent 0)
+
 ;; Packages the results of a parser
 (define (wrap-parser-for-users for-syntax parser accumsym s-syn)
-   #`(lambda (str strlen at)
+  #`(lambda (str strlen at)
+      (when (and ((%peg:trace?) '#,s-syn))
+        (format (current-error-port) "~a~a\n"
+                (make-string indent #\space)
+                '#,s-syn)
+        (set! indent (+ indent 4)))
       (let ((res (#,parser str strlen at)))
         ;; Try to match the nonterminal.
+        (when ((%peg:trace?) '#,s-syn)
+          (set! indent (- indent 4))
+          (let ((pos (or (and=> res car) 0)))
+            (when (<= at pos)
+              (format (current-error-port) "~a~a := ~s; next: ~s\n"
+                      (make-string indent #\space)
+                      '#,s-syn
+                      (substring str at pos)
+                      (substring str pos (min strlen (+ pos 10)))))))
         (if res
             ;; If we matched, do some post-processing to figure out
             ;; what data to propagate upward.
