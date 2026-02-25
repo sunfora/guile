@@ -6,12 +6,14 @@
 
 (define-module (test-suite test-peg)
   :use-module (test-suite lib)
+  :use-module (ice-9 match)
   :use-module (ice-9 peg)
   :use-module (ice-9 pretty-print)
   :use-module (srfi srfi-1))
 
 ;; Doubled up for pasting into REPL.
-(use-modules (test-suite lib))  
+(use-modules (test-suite lib))
+(use-modules (ice-9 match))
 (use-modules (ice-9 peg))
 (use-modules (ice-9 pretty-print))
 (use-modules (srfi srfi-1))
@@ -397,3 +399,192 @@ blurb       <-- [ \\t\\n\\f\\r]+ / comment")
     (equal?
       (peg:tree (match-pattern html html-example))
       '(html (blurb "\n") (doctype "<!DOCTYPE html>") (blurb "\n") (elem (normalElem "<" (elemName "html") attributes ">" (normalContent "\n" (elem (normalElem "<" (elemName "head") attributes ">" (normalContent "\n    " (elem (escRawTextElem "<" (escRawTextElemName "title") attributes ">" (escRawTextContent "Example Domain") (endElem "</" (elemName "title") ">"))) "\n    " (elem (selfClosingElem "<" (elemName "meta") (attributes " " (doubleQuoteAttr (attrName "charset") "=\"utf-8\"") " ") "/>")) "\n    " (elem (selfClosingElem "<" (elemName "meta") (attributes " " (doubleQuoteAttr (attrName "http-equiv") "=\"Content-type\"") " " (doubleQuoteAttr (attrName "content") "=\"text/html; charset=utf-8\"") " ") "/>")) "\n    " (elem (selfClosingElem "<" (elemName "meta") (attributes " " (doubleQuoteAttr (attrName "name") "=\"viewport\"") " " (doubleQuoteAttr (attrName "content") "=\"width=device-width, initial-scale=1\"") " ") "/>")) "\n    " (elem (rawTextElem "<" (rawTextElemName "style") (attributes " " (doubleQuoteAttr (attrName "type") "=\"text/css\"")) ">" (rawTextContent "\n    body {\n        background-color: #f0f0f2;\n        margin: 0;\n        padding: 0;\n    }\n    ") (endElem "</" (elemName "style") ">"))) "\n") (endElem "</" (elemName "head") ">"))) "\n\n" (elem (normalElem "<" (elemName "body") attributes ">" (normalContent "\n" (elem (normalElem "<" (elemName "div") attributes ">" (normalContent "\n    " (elem (normalElem "<" (elemName "h1") attributes ">" (normalContent "Example Domain") (endElem "</" (elemName "h1") ">"))) "\n    " (elem (normalElem "<" (elemName "p") attributes ">" (normalContent "This domain is for use in illustrative examples in documents. You may\n    use this domain in literature without prior coordination or asking for\n    permission.") (endElem "</" (elemName "p") ">"))) " " (elem (normalElem "<" (elemName "p") attributes ">" (normalContent (elem (normalElem "<" (elemName "a") (attributes " " (doubleQuoteAttr (attrName "href") "=\"https://www.iana.org/domains/example\"")) ">" (normalContent "More\n    information...") (endElem "</" (elemName "a") ">")))) (endElem "</" (elemName "p") ">"))) "\n") (endElem "</" (elemName "div") ">"))) "\n") (endElem "</" (elemName "body") ">"))) "\n") (endElem "</" (elemName "html") ">"))) (blurb "\n")))))
+
+(define (parse-expression str)
+  (define-peg-string-patterns
+    "\
+expression <-- term (PLUS / MINUS) expression / term
+term       <-- factor (DIV / MULT) term / factor
+factor     <-- LPAR expression RPAR / number
+number     <-  MINUS? [0-9]+
+PLUS       <-  '+'
+MINUS      <-  '-'
+DIV        <-  '/'
+MULT       <-  '*'
+LPAR       <  '('
+RPAR       <  ')'
+")
+  (match-pattern expression str))
+
+(define (parse-with-expect str)
+  (define-peg-string-patterns
+    "\
+expression <-- term (PLUS / MINUS) expression@ / term
+term       <-- factor (DIV / MULT) term@ / factor
+factor     <-- LPAR expression@ RPAR@ / number@
+number     <-  MINUS? [0-9]+
+PLUS       <-  '+'
+MINUS      <-  '-'
+DIV        <-  '/'
+MULT       <-  '*'
+LPAR       <  '('
+RPAR       <  ')'
+")
+  (match-pattern expression str))
+
+(define (parse-fall-back str)
+  (define-peg-string-patterns
+    "\
+expression <-- term (PLUS / MINUS) expression@ / term
+term       <-- factor (DIV / MULT) term@ / factor
+factor     <-- LPAR expression RPAR@ / number
+number     <-  MINUS? [0-9]+
+PLUS       <-  '+'
+MINUS      <-  '-'
+DIV        <-  '/'
+MULT       <-  '*'
+LPAR       <   '('
+RPAR       <   ')'
+")
+  (match-pattern expression str))
+
+(define (parse-skip str)
+  (define-peg-string-patterns
+    "\
+space      <   [ \n\t]*
+expression <-- (plus / minus / term)@ EOF
+plus       <-- term PLUS expression
+minus      <-- term MINUS expression
+term       <-  mult / div / factor
+mult       <-- factor MULT term
+div        <-- factor DIV term
+factor     <-  LPAR expression RPAR@ / number
+number     <-- MINUS? [0-9]+
+PLUS       <  '+'
+MINUS      <  '-'
+DIV        <  '/'
+MULT       <  '*'
+LPAR       <  '('
+RPAR       <  ')'
+EOF        <  !.
+")
+  (parameterize ((%peg:skip (cons 'space space)))
+    (match-pattern expression str)))
+
+(define (ast->expr o)
+  (match o
+    (('expression expr) (ast->expr expr))
+    (('plus . tail)  `(+ ,@(map ast->expr tail)))
+    (('minus . tail) `(- ,@(map ast->expr tail)))
+    (('mult . tail)  `(* ,@(map ast->expr tail)))
+    (('div . tail)   `(/ ,@(map ast->expr tail)))
+    (('number str)    (string->number str))))
+
+(with-test-prefix "peg-enhancements"
+  (pass-if "peg-trace"
+    (equal?
+     "expression
+    term
+        factor
+            LPAR
+            LPAR := \"(\"; next: \"1+2)%2\"
+            expression
+                term
+                    factor
+                        LPAR
+                        number
+                            MINUS
+                        number := \"1\"; next: \"+2)%2\"
+                    factor := \"1\"; next: \"+2)%2\"
+                    DIV
+                    MULT
+                term := \"1\"; next: \"+2)%2\"
+                PLUS
+                PLUS := \"+\"; next: \"2)%2\"
+                expression
+                    term
+                        factor
+                            LPAR
+                            number
+                                MINUS
+                            number := \"2\"; next: \")%2\"
+                        factor := \"2\"; next: \")%2\"
+                        DIV
+                        MULT
+                    term := \"2\"; next: \")%2\"
+                    PLUS
+                    MINUS
+                expression := \"2\"; next: \")%2\"
+            expression := \"1+2\"; next: \")%2\"
+            RPAR
+            RPAR := \")\"; next: \"%2\"
+        factor := \"(1+2)\"; next: \"%2\"
+        DIV
+        MULT
+    term := \"(1+2)\"; next: \"%2\"
+    PLUS
+    MINUS
+expression := \"(1+2)\"; next: \"%2\"
+"
+     (with-output-to-string
+       (lambda _
+         (with-error-to-port (current-output-port)
+           (lambda _
+             (parameterize ((%peg:trace? (const #t)))
+               (parse-expression "(1+2)%2"))))))))
+
+  (pass-if "peg-location"
+    (equal? '(expression
+              (0 7)
+              (term (0 1) (factor (0 1) "1"))
+              "+"
+              (expression
+               (2 7)
+               (term (2 7)
+                     (factor (2 3) "2")
+                     "/"
+                     (term (4 7) (factor (4 5) "3")
+                           "*" (term (6 7) (factor (6 7) "4"))))))
+            (parameterize ((%peg:locations? #t))
+              (peg:tree (parse-expression "1+2/3*4")))))
+
+  (pass-if "peg-expect"
+    (equal?
+     'expect
+     (catch 'expect
+       (lambda _
+         (parse-with-expect "1/(2+var)*4"))
+       (lambda (key . args)
+         key))))
+
+  (pass-if "peg-fall-back"
+    (equal? '((expression
+               (term
+                (factor "1")
+                "/"
+                (term
+                 (factor
+                  (expression
+                   (term
+                    (factor "2"))
+                   "+"
+                   (expression (5 5) missing))
+                  (RPAR (5 5) missing)))))
+              .
+              (errors (5 RPAR)
+                      (5 expression)))
+            (let ((errors '()))
+              (define (handle-error at nonterminal)
+                (set! errors (cons `(,at ,nonterminal) errors)))
+              (parameterize ((%peg:fall-back? #t)
+                             (%peg:collect-error handle-error))
+                `(,(peg:tree (parse-fall-back "1/(2+var)*4"))
+                  .
+                  (errors ,@errors))))))
+
+  (pass-if "peg-skip"
+    (equal? (/ 5 3)
+            (primitive-eval
+             (ast->expr
+              (peg:tree
+               (parse-skip " 1 + 2 / 3 ")))))))
