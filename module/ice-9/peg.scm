@@ -1,6 +1,7 @@
 ;;;; peg.scm --- Parsing Expression Grammar (PEG) parser generator
 ;;;;
 ;;;; 	Copyright (C) 2010, 2011 Free Software Foundation, Inc.
+;;;;    Copyright © 2025 Rutger van Beusekom <rutger@reasonable-sourcery.coop>
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -26,7 +27,8 @@
   #:use-module (ice-9 peg simplify-tree)
   #:use-module (ice-9 peg using-parsers)
   #:use-module (ice-9 peg cache)
-  #:re-export (%peg:trace?
+  #:re-export (%peg:locations?
+               %peg:trace?
                define-peg-pattern
                define-peg-string-patterns
                match-pattern

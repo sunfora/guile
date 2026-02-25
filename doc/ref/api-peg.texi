@@ -2,6 +2,7 @@
 @c This is part of the GNU Guile Reference Manual.
 @c Copyright (C) 2006, 2010, 2011
 @c   Free Software Foundation, Inc.
+@c Copyright (C) 2026 Rutger van Beusekom <regtur@hansei-kaizen.org>
 @c See the file guile.texi for copying conditions.
 
 @node PEG Parsing
@@ -1103,5 +1104,29 @@ expression
                 number
                     MINUS
 #f
+@end lisp
 
+@subsubheading Locations
+
+Having the corresponding location of non-terminal matches in the parse
+tree proves to be useful when providing the user with feedback about the
+input matching.  Location generation in the parse tree is enabled by
+setting the parameter @code{%peg:locations?} to @code{#t}.
+
+Example:
+
+@lisp
+(parameterize ((%peg:locations? #t))
+  (and=> (match-pattern expression "1+2/3*4")
+         (compose pretty-print peg:tree)))
+@result{}
+(expression (0 7)
+  (term (0 1) (factor (0 1) "1"))
+  "+"
+  (expression (2 7)
+    (term (2 7) (factor (2 3) "2")
+          "*"
+          (term (4 7) (factor (4 5) "3")
+                "/"
+                (term (6 7) (factor (6 7) "4"))))))
 @end lisp

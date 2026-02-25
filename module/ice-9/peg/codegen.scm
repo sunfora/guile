@@ -21,7 +21,8 @@
 (define-module (ice-9 peg codegen)
   #:use-module (ice-9 pretty-print)
   #:use-module (system base pmatch)
-  #:export (%peg:trace?
+  #:export (%peg:locations?
+            %peg:trace?
             add-peg-compiler!
             compile-peg-pattern
             wrap-parser-for-users))
@@ -357,6 +358,9 @@ return EXP."
                          (error "Bad peg form" nm #'args
                                 "Not one of" (map car peg-compiler-alist)))))))
 
+;; disabled by default, because peg is written in peg which cannot
+;; deal with locations
+(define %peg:locations? (make-parameter #f))
 (define %peg:trace? (make-parameter (const #f)))
 (define indent 0)
 
@@ -382,21 +386,23 @@ return EXP."
         (if res
             ;; If we matched, do some post-processing to figure out
             ;; what data to propagate upward.
-            (let ((at (car res))
-                  (body (cadr res)))
-              #,(cond
-                 ((eq? accumsym 'name)
-                  #`(list at '#,s-syn))
-                 ((eq? accumsym 'all)
-                  #`(list (car res)
-                          (cond
-                           ((not (pair? body))
-                            (list '#,s-syn body))
-                           ((null? body) '#,s-syn)
-                           ((symbol? (car body))
-                            (list '#,s-syn body))
-                           (else (cons '#,s-syn body)))))
-                 ((eq? accumsym 'none) #`(list (car res) '()))
-                 (else #`(begin res))))
+            (let* ((from at)
+                   (to (car res))
+                   (loc (if (%peg:locations?) `((,from ,to)) '()))
+                   (body (cadr res)))
+              #,(case accumsym
+                  ((all)
+                   #`(list to
+                           (cond
+                            ((null? body) `(,'#,s-syn ,@loc))
+                            ((not (pair? body)) `(,'#,s-syn ,@loc ,body))
+                            ((symbol? (car body)) `(,'#,s-syn ,@loc ,body))
+                            (else `(,'#,s-syn ,@loc ,@body)))))
+                  ((body)
+                   #``(,to ,body))
+                  ((name)
+                   #``(,to ,'#,s-syn))
+                  ((none)
+                   #``(,to ()))))
             ;; If we didn't match, just return false.
             #f))))
