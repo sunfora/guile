@@ -30,6 +30,7 @@
   #:re-export (%peg:collect-error
                %peg:fall-back?
                %peg:locations?
+               %peg:skip
                %peg:trace?
                define-peg-pattern
                define-peg-string-patterns

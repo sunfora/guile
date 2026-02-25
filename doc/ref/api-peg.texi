@@ -1144,6 +1144,85 @@ Example:
                 (term (6 7) (factor (6 7) "4"))))))
 @end lisp
 
+@subsubheading Skip parsing
+
+To write a PEG parser for a whitespace invariant language or a language
+which includes line and block comments requires littering the grammar
+with whitespace and comment parser expressions, which not only violates
+the DRY principle, but is hard to get right by hand.
+
+To this end, the @code{%peg:skip} parameter is available.  When setting
+this parameter to a @emph{parser} using, this parser will be interleaved
+with each @emph{non terminal} parser of the @emph{grammar}.
+
+Example:
+
+@lisp
+(use-modules (ice-9 match)
+             (ice-9 peg)
+             (ice-9 pretty-print)
+             (srfi srfi-26))
+
+(define-peg-string-patterns
+  "\
+space      <   [ \n\t]*
+expression <-- (plus / minus / term)@@ EOF
+plus       <-- term PLUS expression
+minus      <-- term MINUS expression
+term       <-  mult / div / factor
+mult       <-- factor MULT term
+div        <-- factor DIV term
+factor     <-  LPAR expression RPAR@@ / number
+number     <-- MINUS? [0-9]+
+PLUS       <  '+'
+MINUS      <  '-'
+DIV        <  '/'
+MULT       <  '*'
+LPAR       <  '('
+RPAR       <  ')'
+EOF        <  !.
+")
+
+(define (ast->expr o)
+  (match o
+    (('expression expr) (ast->expr expr))
+    (('plus . tail)  `(+ ,@@(map ast->expr tail)))
+    (('minus . tail) `(- ,@@(map ast->expr tail)))
+    (('mult . tail)  `(* ,@@(map ast->expr tail)))
+    (('div . tail)   `(/ ,@@(map ast->expr tail)))
+    (('number str)    (string->number str))))
+
+(parameterize ((%peg:skip (cons 'space space)))
+  (let* ((str " 1 + 2 / 3 ")
+         (res (match-pattern expression str))
+         (end (peg:end res))
+         (ast (peg:tree res)))
+    (cond ((< end (string-length str))
+           (format (current-error-port)
+                   "incomplete parse, input remaining: ~s
+parse tree for partial input:\n"
+                   (substring str end)))
+          (else
+           (pretty-print ast)
+           (pretty-print (primitive-eval (ast->expr ast)))))))
+@result{}
+(expression
+  (plus (number "1")
+        (expression (div (number "2") (number "3")))))
+5/3
+@end lisp
+
+There is a caveat though, you must write the skip parser as a single
+non-terminal, i.e. only using PEG primitives.  Otherwise the
+non-terminals of the skip parser will also call the skip parser.  With
+tracing enabled, you will notice this soon enough.  So if you want a
+skip parser for C, you would have to write something like this:
+
+@lisp
+(define-peg-string-patterns "skip < ('/*' (!'*/' .)* '*/' / [ \n\r\t])+")
+@end lisp
+
+
 @subsubheading Expect parsing
 
 PEG distinguishes itself from other parsing approaches by backtracking,

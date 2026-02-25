@@ -21,9 +21,12 @@
 (define-module (ice-9 peg codegen)
   #:use-module (ice-9 pretty-print)
   #:use-module (system base pmatch)
+  #:use-module (srfi srfi-2)
+  #:use-module (srfi srfi-26)
   #:export (%peg:collect-error
             %peg:fall-back?
             %peg:locations?
+            %peg:skip
             %peg:trace?
             add-peg-compiler!
             compile-peg-pattern
@@ -222,7 +225,8 @@ return EXP."
      (cggr accum 'cg-and #`(reverse #,body) at))
     ((first rest ...)
      #`(let* ((nonterminal #,(compile-peg-pattern #'first accum))
-              (continuation (and (%peg:fall-back?) #,(cg-or #'(rest ...) accum)))
+              (continuation #,(or (cg-or #'(rest ...) accum) (const #f)))
+              (continuation (and (%peg:fall-back?) continuation))
               (res ((partial nonterminal continuation) #,str #,strlen #,at)))
          (and res
               ;; update AT and BODY then recurse
@@ -397,6 +401,15 @@ return EXP."
 (define %peg:trace? (make-parameter (const #f)))
 (define indent 0)
 
+(define %peg:skip (make-parameter #f))
+
+(define (skip parser-sym str strlen at)
+  (and-let* ((param (%peg:skip))
+             (sym (car param))
+             (skip (cdr param)))
+    (and (not (eq? sym parser-sym))
+         (skip str strlen at))))
+
 ;; Packages the results of a parser
 (define (wrap-parser-for-users for-syntax parser accumsym s-syn)
   #`(lambda (str strlen at)
@@ -405,37 +418,44 @@ return EXP."
                 (make-string indent #\space)
                 '#,s-syn)
         (set! indent (+ indent 4)))
-      (let ((res (#,parser str strlen at)))
-        ;; Try to match the nonterminal.
-        (when ((%peg:trace?) '#,s-syn)
-          (set! indent (- indent 4))
-          (let ((pos (or (and=> res car) 0)))
-            (when (<= at pos)
-              (format (current-error-port) "~a~a := ~s; next: ~s\n"
-                      (make-string indent #\space)
-                      '#,s-syn
-                      (substring str at pos)
-                      (substring str pos (min strlen (+ pos 10)))))))
-        (if res
-            ;; If we matched, do some post-processing to figure out
-            ;; what data to propagate upward.
-            (let* ((from at)
-                   (to (car res))
-                   (loc (if (%peg:locations?) `((,from ,to)) '()))
-                   (body (cadr res)))
-              #,(case accumsym
-                  ((all)
-                   #`(list to
-                           (cond
-                            ((null? body) `(,'#,s-syn ,@loc))
-                            ((not (pair? body)) `(,'#,s-syn ,@loc ,body))
-                            ((symbol? (car body)) `(,'#,s-syn ,@loc ,body))
-                            (else `(,'#,s-syn ,@loc ,@body)))))
-                  ((body)
-                   #``(,to ,body))
-                  ((name)
-                   #``(,to ,'#,s-syn))
-                  ((none)
-                   #``(,to ()))))
-            ;; If we didn't match, just return false.
-            #f))))
+      (and
+       (let* ((ws (skip '#,s-syn str strlen at))
+              (at (or (and=> ws car) at))
+              (res (#,parser str strlen at)))
+         ;; Try to match the nonterminal.
+         (when ((%peg:trace?) '#,s-syn)
+           (set! indent (- indent 4))
+           (let ((pos (or (and=> res car) 0)))
+             (when (<= at pos)
+               (format (current-error-port) "~a~a := ~s~a\n"
+                       (make-string indent #\space)
+                       '#,s-syn
+                       (substring str at pos)
+                       (if (= pos strlen) ""
+                           (string-append
+                            "; next: \""
+                            (substring str pos (min strlen (+ pos 10)))
+                            "\""))))))
+         (if res
+             ;; If we matched, do some post-processing to figure out
+             ;; what data to propagate upward.
+             (let* ((from at)
+                    (to (car res))
+                    (loc (if (%peg:locations?) `((,from ,to)) '()))
+                    (body (cadr res)))
+               #,(case accumsym
+                   ((all)
+                    #`(list to
+                            (cond
+                             ((null? body) `(,'#,s-syn ,@loc))
+                             ((not (pair? body)) `(,'#,s-syn ,@loc ,body))
+                             ((symbol? (car body)) `(,'#,s-syn ,@loc ,body))
+                             (else `(,'#,s-syn ,@loc ,@body)))))
+                   ((body)
+                    #``(,to ,body))
+                   ((name)
+                    #``(,to ,'#,s-syn))
+                   ((none)
+                    #``(,to ()))))
+             ;; If we didn't match, just return false.
+             #f)))))
