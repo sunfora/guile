@@ -2,6 +2,7 @@
 ;;;;
 ;;;; 	Copyright (C) 2010, 2011, Free Software Foundation, Inc.
 ;;;; 	Copyright (C) 2024 Ekaitz Zarraga <ekaitz@elenq.tech>
+;;;;    Copyright (C) 2026 Rutger van Beusekom <regtur@hansei-kaizen.org>
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -33,7 +34,7 @@
 
 ;; Gets the left-hand depth of a list.
 (define (depth lst)
-  (if (or (not (list? lst)) (null? lst))
+  (if (or (not (pair? lst)) (null? lst))
       0
       (+ 1 (depth (car lst)))))
 
@@ -207,7 +208,7 @@ EndOfFile < !.
           #f)
         (let ((lst (peg:tree parsed)))
           (cond
-           ((or (not (list? lst)) (null? lst))
+           ((or (not (pair? lst)) (null? lst))
             lst)
            ((eq? (car lst) 'Grammar)
             (Grammar->defn lst for-syntax)))))))
@@ -415,7 +416,7 @@ EndOfFile < !.
 ;; Compresses a list to save the optimizer work.
 ;; e.g. (or (and a)) -> a
 (define (compressor-core lst)
-  (if (or (not (list? lst)) (null? lst))
+  (if (or (not (pair? lst)) (null? lst))
       lst
       (cond
        ((and (or (eq? (car lst) 'or) (eq? (car lst) 'and))

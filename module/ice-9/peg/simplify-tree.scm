@@ -1,6 +1,7 @@
 ;;;; simplify-tree.scm --- utility functions for the PEG parser
 ;;;;
 ;;;; 	Copyright (C) 2010, 2011 Free Software Foundation, Inc.
+;;;;    Copyright (C) 2026 Rutger van Beusekom <regtur@hansei-kaizen.org>
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -40,13 +41,13 @@
 
 ;; Is LST a list of strings?
 (define (string-list? lst)
-  (and (list? lst) (not (null? lst))
+  (and (pair? lst) (not (null? lst))
        (andlst (map string? lst))))
 
 ;; Groups all strings that are next to each other in LST.  Used in
 ;; STRING-COLLAPSE.
 (define (string-group lst)
-  (if (not (list? lst))
+  (if (not (pair? lst))
       lst
       (if (null? lst)
           '()
@@ -54,7 +55,7 @@
             (if (not (string? (car lst)))
                 (cons (car lst) next)
                 (if (and (not (null? next))
-                         (list? (car next))
+                         (pair? (car next))
                          (string? (caar next)))
                     (cons (cons (car lst) (car next)) (cdr next))
                     (cons (list (car lst)) next)))))))
@@ -63,7 +64,7 @@
 ;; Collapses all the string in LST.
 ;; ("a" "b" (c d) "e" "f") -> ("ab" (c d) "ef")
 (define (string-collapse lst)
-  (if (list? lst)
+  (if (pair? lst)
       (let ((res (map (lambda (x) (if (string-list? x)
                                       (apply string-append x)
                                       x))
@@ -73,12 +74,12 @@
 
 ;; If LST is an atom, return (list LST), else return LST.
 (define (mklst lst)
-  (if (not (list? lst)) (list lst) lst))
+  (if (not (pair? lst)) (list lst) lst))
 
 ;; Takes a list and "flattens" it, using the predicate TST to know when to stop
 ;; instead of terminating on atoms (see tutorial).
 (define (context-flatten tst lst)
-  (if (or (not (list? lst)) (null? lst))
+  (if (or (not (pair? lst)) (null? lst))
       lst
       (if (tst lst)
           (list lst)
@@ -91,7 +92,7 @@
 (define (keyword-flatten keyword-lst lst)
   (context-flatten
    (lambda (x)
-     (if (or (not (list? x)) (null? x))
+     (if (or (not (pair? x)) (null? x))
          #t
          (member (car x) keyword-lst)))
    lst))

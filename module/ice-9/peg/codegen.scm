@@ -1,6 +1,7 @@
 ;;;; codegen.scm --- code generation for composable parsers
 ;;;;
 ;;;; 	Copyright (C) 2011 Free Software Foundation, Inc.
+;;;;    Copyright (C) 2026 Rutger van Beusekom <regtur@hansei-kaizen.org>
 ;;;;
 ;;;; This library is free software; you can redistribute it and/or
 ;;;; modify it under the terms of the GNU Lesser General Public
@@ -69,7 +70,7 @@ return EXP."
         ((and (eq? accum 'all) name)
          #`(list #,at
                  (cond
-                  ((not (list? body)) (list '#,name body))
+                  ((not (pair? body)) (list '#,name body))
                   ((null? body) '#,name)
                   ((symbol? (car body)) (list '#,name body))
                   (else (cons '#,name body)))))
@@ -369,7 +370,7 @@ return EXP."
                  ((eq? accumsym 'all)
                   #`(list (car res)
                           (cond
-                           ((not (list? body))
+                           ((not (pair? body))
                             (list '#,s-syn body))
                            ((null? body) '#,s-syn)
                            ((symbol? (car body))
