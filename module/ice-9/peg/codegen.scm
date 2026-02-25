@@ -21,7 +21,9 @@
 (define-module (ice-9 peg codegen)
   #:use-module (ice-9 pretty-print)
   #:use-module (system base pmatch)
-  #:export (%peg:locations?
+  #:export (%peg:collect-error
+            %peg:fall-back?
+            %peg:locations?
             %peg:trace?
             add-peg-compiler!
             compile-peg-pattern
@@ -177,6 +179,23 @@ return EXP."
     ((inner)
      (compile-peg-pattern #'inner 'body))))
 
+(define %peg:collect-error (make-parameter (lambda _ #f)))
+
+(define (partial nonterminal continuation)
+  "Record missing expect nonterminals"
+  (if (not continuation) nonterminal
+      (lambda (str len at)
+        (catch 'expect
+          (lambda _ (nonterminal str len at))
+          (lambda (key args)
+            (let* ((error `(,(cadr args) (,at ,at) missing))
+                   (res `(,at ,error)))
+              ((%peg:collect-error) at (cadr args))
+              (let loop ((p at))
+                (if (or (= p len)
+                        (false-if-exception (continuation str len p))) res
+                        (loop (1+ p))))))))))
+
 ;; Filters the accum argument to compile-peg-pattern for buildings like string
 ;; literals (since we don't want to tag them with their name if we're doing an
 ;; "all" accum).
@@ -194,6 +213,8 @@ return EXP."
       (let ((body '()))
         #,(cg-and-int clauses (baf accum) #'str #'len #'pos #'body))))
 
+(define %peg:fall-back? (make-parameter #f))
+
 ;; Internal function builder for AND (calls itself).
 (define (cg-and-int clauses accum str strlen at body)
   (syntax-case clauses ()
@@ -201,7 +222,8 @@ return EXP."
      (cggr accum 'cg-and #`(reverse #,body) at))
     ((first rest ...)
      #`(let* ((nonterminal #,(compile-peg-pattern #'first accum))
-              (res (nonterminal #,str #,strlen #,at)))
+              (continuation (and (%peg:fall-back?) #,(cg-or #'(rest ...) accum)))
+              (res ((partial nonterminal continuation) #,str #,strlen #,at)))
          (and res
               ;; update AT and BODY then recurse
               (let ((newat (car res))
