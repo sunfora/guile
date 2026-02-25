@@ -200,7 +200,8 @@ return EXP."
     (()
      (cggr accum 'cg-and #`(reverse #,body) at))
     ((first rest ...)
-     #`(let ((res (#,(compile-peg-pattern #'first accum) #,str #,strlen #,at)))
+     #`(let* ((nonterminal #,(compile-peg-pattern #'first accum))
+              (res (nonterminal #,str #,strlen #,at)))
          (and res
               ;; update AT and BODY then recurse
               (let ((newat (car res))
@@ -227,10 +228,10 @@ return EXP."
   (syntax-case args ()
     ((pat)
      #`(lambda (str strlen at)
-         (let ((body '()))
+         (let ((body '())
+               (nonterminal #,(compile-peg-pattern #'pat (baf accum))))
            (let lp ((end at) (count 0))
-             (let* ((match (#,(compile-peg-pattern #'pat (baf accum))
-                            str strlen end))
+             (let* ((match (nonterminal str strlen end))
                     (new-end (if match (car match) end))
                     (count (if (> new-end end) (1+ count) count)))
                (if (> new-end end)
@@ -240,17 +241,17 @@ return EXP."
                    (lp new-end count)
                    (let ((success #,#t))
                      #,#`(and success
-                                 #,(cggr (baf accum) 'cg-body
-                                         #'(reverse body) #'new-end)))))))))))
+                              #,(cggr (baf accum) 'cg-body
+                                      #'(reverse body) #'new-end)))))))))))
 
 (define (cg-+ args accum)
   (syntax-case args ()
     ((pat)
      #`(lambda (str strlen at)
-         (let ((body '()))
+         (let ((body '())
+               (nonterminal #,(compile-peg-pattern #'pat (baf accum))))
            (let lp ((end at) (count 0))
-             (let* ((match (#,(compile-peg-pattern #'pat (baf accum))
-                            str strlen end))
+             (let* ((match (nonterminal str strlen end))
                     (new-end (if match (car match) end))
                     (count (if (> new-end end) (1+ count) count)))
                (if (> new-end end)
@@ -260,17 +261,17 @@ return EXP."
                    (lp new-end count)
                    (let ((success #,#'(>= count 1)))
                      #,#`(and success
-                                 #,(cggr (baf accum) 'cg-body
-                                         #'(reverse body) #'new-end)))))))))))
+                              #,(cggr (baf accum) 'cg-body
+                                      #'(reverse body) #'new-end)))))))))))
 
 (define (cg-? args accum)
   (syntax-case args ()
     ((pat)
      #`(lambda (str strlen at)
-         (let ((body '()))
+         (let ((body '())
+               (nonterminal #,(compile-peg-pattern #'pat (baf accum))))
            (let lp ((end at) (count 0))
-             (let* ((match (#,(compile-peg-pattern #'pat (baf accum))
-                            str strlen end))
+             (let* ((match (nonterminal str strlen end))
                     (new-end (if match (car match) end))
                     (count (if (> new-end end) (1+ count) count)))
                (if (> new-end end)
@@ -280,17 +281,17 @@ return EXP."
                    (lp new-end count)
                    (let ((success #,#t))
                      #,#`(and success
-                                 #,(cggr (baf accum) 'cg-body
-                                         #'(reverse body) #'new-end)))))))))))
+                              #,(cggr (baf accum) 'cg-body
+                                      #'(reverse body) #'new-end)))))))))))
 
 (define (cg-followed-by args accum)
   (syntax-case args ()
     ((pat)
      #`(lambda (str strlen at)
-         (let ((body '()))
+         (let ((body '())
+               (nonterminal #,(compile-peg-pattern #'pat (baf accum))))
            (let lp ((end at) (count 0))
-             (let* ((match (#,(compile-peg-pattern #'pat (baf accum))
-                            str strlen end))
+             (let* ((match (nonterminal str strlen end))
                     (new-end (if match (car match) end))
                     (count (if (> new-end end) (1+ count) count)))
                (if (> new-end end)
@@ -306,10 +307,10 @@ return EXP."
   (syntax-case args ()
     ((pat)
      #`(lambda (str strlen at)
-         (let ((body '()))
+         (let ((body '())
+               (nonterminal #,(compile-peg-pattern #'pat (baf accum))))
            (let lp ((end at) (count 0))
-             (let* ((match (#,(compile-peg-pattern #'pat (baf accum))
-                            str strlen end))
+             (let* ((match (nonterminal str strlen end))
                     (new-end (if match (car match) end))
                     (count (if (> new-end end) (1+ count) count)))
                (if (> new-end end)
@@ -318,9 +319,8 @@ return EXP."
                         #,#'(< count 1))
                    (lp new-end count)
                    (let ((success #,#'(= count 1)))
-                     #,#`(if success
-                                #f
-                                #,(cggr (baf accum) 'cg-body #''() #'at)))))))))))
+                     #,#`(if success #f
+                             #,(cggr (baf accum) 'cg-body #''() #'at)))))))))))
 
 (define (cg-expect-int clauses accum str strlen at)
   (syntax-case clauses ()
@@ -359,9 +359,9 @@ return EXP."
     (peg-any
      (cg-peg-any (baf accum)))
     (sym (identifier? #'sym) ;; nonterminal
-     #'sym)
+         #'sym)
     (str (string? (syntax->datum #'str)) ;; literal string
-     (cg-string (syntax->datum #'str) (baf accum)))
+         (cg-string (syntax->datum #'str) (baf accum)))
     ((name . args) (let* ((nm (syntax->datum #'name))
                           (entry (assq-ref peg-compiler-alist nm)))
                      (if entry
