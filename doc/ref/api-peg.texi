@@ -172,6 +172,19 @@ Would be:
  (+ "e"))
 @end lisp
 
+@deftp {PEG Pattern} {expect}
+Expect to parse @var{a}.  Upon failure, throw a @code{'expect}
+including its offset position and its symbol.
+
+@code{(expect a)}
+@end deftp
+
+Example:
+
+@example
+"a <-- b (c / d)@@"
+@end example
+
 @subsubheading Extended Syntax
 
 There is some extra syntax for S-expressions.
@@ -1129,4 +1142,43 @@ Example:
           (term (4 7) (factor (4 5) "3")
                 "/"
                 (term (6 7) (factor (6 7) "4"))))))
+@end lisp
+
+@subsubheading Expect parsing
+
+PEG distinguishes itself from other parsing approaches by backtracking,
+effectively giving it @emph{infinite} look ahead capability.  At the
+same time it severely limits the debugability of the grammar, as already
+mentioned in debug tracing section.  The ability to short circuit
+backtracking is offered by introducing the @code{@@} operator to the PEG
+language.  Placing a @code{@@} behind a non-terminal indicates that its
+parsing must succeed, otherwise an exception is thrown containing the
+current offset and the corresponding @emph{non terminal} parser symbol.
+
+Example:
+
+@lisp
+(use-modules (ice-9 peg))
+
+(define-peg-string-patterns
+  "expression <-- term (PLUS / MINUS) expression@@ / term
+   term       <-- factor (DIV / MULT) term@@ / factor
+   factor     <-- LPAR expression@ RPAR@@ / number@@
+   number     <-  MINUS? [0-9]+
+   PLUS       <-  '+'
+   MINUS      <-  '-'
+   DIV        <-  '/'
+   MULT       <-  '*'
+   LPAR       <  '('
+   RPAR       <  ')'")
+
+(let ((input "1/(2+var)*4"))
+  (catch 'expect
+        (lambda _ (match-pattern expression input))
+        (match-lambda*
+          ((key (at nonterm))
+            (format #t "at position ~a, expect a ~a, not: ~s\n"
+                    at nonterm (substring input (car args)))))))
+@result{}
+at position 5, expect a number, not: "var)*4"
 @end lisp

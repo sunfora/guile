@@ -53,9 +53,10 @@ Expression <-- Sequence (SLASH Sequence)*
 Sequence <-- Prefix*
 Prefix <-- (AND / NOT)? Suffix
 Suffix <-- Primary (QUESTION / STAR / PLUS)?
-Primary <-- Identifier !LEFTARROW
-           / OPEN Expression CLOSE
-           / Literal / Class / NotInClass / DOT
+Primary <-- Secondary AT?
+Secondary <-- Identifier !LEFTARROW
+            / OPEN Expression CLOSE
+            / Literal / Class / NotInClass / DOT
 
 # Lexical syntax
 Identifier <-- IdentStart IdentCont* Spacing
@@ -92,6 +93,7 @@ PLUS <-- '+' Spacing
 OPEN < '(' Spacing
 CLOSE < ')' Spacing
 DOT <-- '.' Spacing
+AT <-- '@' Spacing
 
 Spacing < (Space / Comment)*
 Comment < '#' (!EndOfLine .)* EndOfLine
@@ -123,6 +125,8 @@ EndOfFile < !.
 (define-sexp-parser Suffix all
   (and Primary (? (or QUESTION STAR PLUS))))
 (define-sexp-parser Primary all
+  (and Secondary (? AT)))
+(define-sexp-parser Secondary all
   (or (and Identifier (not-followed-by LEFTARROW))
       (and OPEN Expression CLOSE)
       Literal
@@ -176,6 +180,8 @@ EndOfFile < !.
   (and ")" Spacing))
 (define-sexp-parser DOT all
   (and "." Spacing))
+(define-sexp-parser AT all
+  (and "@" Spacing))
 (define-sexp-parser SQUOTE none "'")
 (define-sexp-parser DQUOTE none "\"")
 (define-sexp-parser OPENBRACKET none "[")
@@ -286,8 +292,12 @@ EndOfFile < !.
     (('Suffix prim ('QUESTION _)) #`(? #,(Primary->defn prim for-syntax)))
     (('Suffix prim ('PLUS     _)) #`(+ #,(Primary->defn prim for-syntax)))))
 
-
 (define (Primary->defn lst for-syntax)
+  (match lst
+    (('Primary sec)               (Secondary->defn sec for-syntax))
+    (('Primary sec ('AT       _)) #`(expect #,(Secondary->defn sec for-syntax)))))
+
+(define (Secondary->defn lst for-syntax)
   (let ((value (second lst)))
     (match (car value)
       ('DOT        #'peg-any)
