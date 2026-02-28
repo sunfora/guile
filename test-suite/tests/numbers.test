@@ -1705,9 +1705,24 @@
 		))
     #t)
 
-  (pass-if-exception "exponent too big"
-    exception:out-of-range
-    (string->number "12.13e141414"))
+  (pass-if "exponent too big"
+    (for-each (lambda (str) (if (not (= (string->number str) +inf.0))
+                            (throw 'fail)))
+              '("12.13e141414"
+                "9d470"
+                "9f470"
+                "41.3e1999"
+                "20e566"
+                "4729l1888"))
+
+    (for-each (lambda (str) (if (not (= (string->number str) -inf.0))
+                            (throw 'fail)))
+              '("-12.13e141414"
+                "-9d470"
+                "-9f470"
+                "-271.7f2122"
+                "-20e566"
+                "-4729l1888")))
 
   ;; in guile 1.6.7 and earlier, bad polar forms (where the conversion of
   ;; the angle gave #f) caused a segv

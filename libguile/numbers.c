@@ -3899,10 +3899,8 @@ mem2decimal_from_point (SCM result, SCM mem,
 
 	  if (exponent > ((sign == 1) ? SCM_MAXEXP : SCM_MAXEXP + DBL_DIG + 1))
 	    {
-	      size_t exp_len = idx - start;
-	      SCM exp_string = scm_i_substring_copy (mem, start, start + exp_len);
-	      SCM exp_num = scm_string_to_number (exp_string, SCM_UNDEFINED);
-	      scm_out_of_range ("string->number", exp_num);
+              SCM inf = scm_inf ();
+	      return sign == -1 ? scm_difference (SCM_INUM0, inf) : inf;
 	    }
 
 	  e = scm_integer_expt (SCM_I_MAKINUM (10), SCM_I_MAKINUM (exponent));
