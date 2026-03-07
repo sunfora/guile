@@ -241,7 +241,24 @@
       '(#f #f)
     ;; The baseline compiler (-O0 and -O1) in 3.0.8 would crash.
     (list (compile '(not (list 1 2)) #:optimization-level 2)
-          (compile '(not (list 1 2)) #:optimization-level 0))))
+          (compile '(not (list 1 2)) #:optimization-level 0)))
+
+  (pass-if-equal "integer? type info propagation" ;https://codeberg.org/guile/guile/issues/77
+      '(int int num num num others others)
+    (let ((proc (compile '(lambda (n)
+                            (cond
+                             ((integer? n) 'int)
+                             ((number? n) 'num)
+                             (else 'others)))
+                         #:optimization-level 2)))
+      (list
+       (proc 1.0)
+       (proc 5+0i)
+       (proc 0.1)
+       (proc 2/3)
+       (proc 4+5i)
+       (proc "1")
+       (proc (string->symbol "1"))))))
 
 (with-test-prefix "prompt body slot allocation"
   (define test-code
