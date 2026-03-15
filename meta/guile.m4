@@ -15,7 +15,7 @@
 ## You should have received a copy of the GNU Lesser General Public License
 ## along with this program.  If not, see <https://www.gnu.org/licenses/>.
 
-# serial 11
+# serial 12
 
 ## Index
 ## -----
@@ -307,6 +307,19 @@ AC_DEFUN([GUILE_PROGS],
     AC_PATH_PROG(GUILE_TOOLS,[guile-tools$_guile_suffix])
   fi
   AC_SUBST(GUILE_TOOLS)
+ ])
+
+# GUILE_SNARF -- set path to guile-snarf program
+#
+# Usage: GUILE_SNARF_PROG
+#
+# This macro looks for the @code{guile-snarf} program, setting
+# the variable @var{GUILE_SNARF} to its path.
+# The variable is marked for substitution, as by @code{AC_SUBST}.
+AC_DEFUN([GUILE_SNARF_PROG],
+ [AC_REQUIRE([GUILE_PROGS])
+  AC_PATH_PROG(GUILE_SNARF,[guile-snarf$_guile_suffix])
+  AC_SUBST(GUILE_SNARF)
  ])
 
 # GUILE_CHECK -- evaluate Guile Scheme code and capture the return value
