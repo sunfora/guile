@@ -52,6 +52,7 @@
   #:use-module (gnu packages libffi)
   #:use-module (gnu packages libunistring)
   #:use-module (gnu packages linux)
+  #:use-module (gnu packages multiprecision)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages readline)
   #:use-module (gnu packages tex)
@@ -128,7 +129,7 @@
                    (list this-package)
                    '())))
       (inputs
-       (append (list libffi)
+       (append (list gmp libffi)
 
                (if (target-mingw?)
                    '()
