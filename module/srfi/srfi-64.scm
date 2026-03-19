@@ -691,9 +691,9 @@ test is considered successful."
     (test-runner-test-name! r (or test-name ""))
     (test-runner-result-alist! r properties)
 
-    (let ((fail? (should-fail?))
-          (run?  (should-run?))
-          (skip? (should-skip?)))
+    (let* ((fail? (should-fail?))
+           (run?  (should-run?))
+           (skip? (or (should-skip?) (not run?))))
       (preliminary-result-kind! r fail? skip?)
       ((test-runner-on-test-begin r) r)
       (when run?
