@@ -1,6 +1,6 @@
 /* srfi-60.c --- Integers as Bits
 
-   Copyright 2005-2006,2008,2010,2014,2018,2022
+   Copyright 2005-2006,2008,2010,2014,2018,2022,2026
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -131,39 +131,30 @@ SCM_DEFINE (scm_srfi60_rotate_bit_field, "rotate-bit-field", 4, 0, 0,
 
   if (SCM_I_INUMP (n))
     {
-      long nn = SCM_I_INUM (n);
+      scm_t_inum nn = SCM_I_INUM (n);
 
-      if (ee <= SCM_LONG_BIT-1)
+      if (ee <= SCM_I_FIXNUM_BIT-1)
         {
-          /* Everything fits within a long.  To avoid undefined behavior
+          /* Everything fits within a fixnum.  To avoid undefined behavior
              when shifting negative numbers, we do all operations using
              unsigned values, and then convert to signed at the end. */
-          unsigned long unn = nn;
-          unsigned long below = unn &  ((1UL << ss) - 1);  /* below start */
-          unsigned long above = unn & ~((1UL << ee) - 1);  /* above end */
-          unsigned long fmask = ((1UL << ww) - 1) << ss;   /* field mask */
-          unsigned long ff = unn & fmask;                  /* field */
-          unsigned long uresult = (above
-                                   | ((ff << cc) & fmask)
-                                   | ((ff >> (ww-cc)) & fmask)
-                                   | below);
-          long result;
+          scm_t_bits unn = nn;
+          scm_t_bits below = unn &  (((scm_t_bits) 1 << ss) - 1);  /* below start */
+          scm_t_bits above = unn & ~(((scm_t_bits) 1 << ee) - 1);  /* above end */
+          scm_t_bits fmask = (((scm_t_bits) 1 << ww) - 1) << ss;   /* field mask */
+          scm_t_bits ff = unn & fmask;                              /* field */
+          scm_t_bits uresult = (above
+                                | ((ff << cc) & fmask)
+                                | ((ff >> (ww-cc)) & fmask)
+                                | below);
+          scm_t_inum result;
 
-          if (uresult > LONG_MAX)
-            /* The high bit is set in uresult, so the result is
-               negative.  We have to handle the conversion to signed
-               integer carefully, to avoid undefined behavior.  First we
-               compute ~uresult, equivalent to (ULONG_MAX - uresult),
-               which will be between 0 and LONG_MAX (inclusive): exactly
-               the set of numbers that can be represented as both signed
-               and unsigned longs and thus convertible between them.  We
-               cast that difference to a signed long and then substract
-               it from -1. */
-            result = -1 - (long) ~uresult;
+          if (uresult > (scm_t_bits) SCM_T_SIGNED_BITS_MAX)
+            result = -1 - (scm_t_inum) ~uresult;
           else
-            result = (long) uresult;
+            result = (scm_t_inum) uresult;
 
-          return scm_from_long (result);
+          return SCM_I_MAKINUM (result);
         }
       else
         {
@@ -171,7 +162,11 @@ SCM_DEFINE (scm_srfi60_rotate_bit_field, "rotate-bit-field", 4, 0, 0,
           if (cc == 0)
             return n;
 
-          mpz_init_set_si (zn, nn);
+          scm_t_bits mag = nn < 0 ? ~(scm_t_bits)nn + 1 : (scm_t_bits)nn;
+          mpz_init (zn);
+          mpz_import (zn, 1, -1, sizeof (mag), 0, 0, &mag);
+          if (nn < 0)
+            mpz_neg (zn, zn);
         }
     }
   else if (SCM_BIGP (n))
@@ -237,31 +232,35 @@ SCM_DEFINE (scm_srfi60_reverse_bit_field, "reverse-bit-field", 3, 0, 0,
 
   if (SCM_I_INUMP (n))
     {
-      long nn = SCM_I_INUM (n);
+      scm_t_inum nn = SCM_I_INUM (n);
 
-      if (ee <= SCM_LONG_BIT-1)
+      if (ee <= SCM_I_FIXNUM_BIT-1)
         {
-          /* all within a long */
-          long smask = 1L << ss;
-          long emask = 1L << (ee-1);
+          /* all within a fixnum */
+          scm_t_inum smask = (scm_t_inum) 1 << ss;
+          scm_t_inum emask = (scm_t_inum) 1 << (ee-1);
           for ( ; swaps > 0; swaps--)
             {
-              long sbit = nn & smask;
-              long ebit = nn & emask;
+              scm_t_inum sbit = nn & smask;
+              scm_t_inum ebit = nn & emask;
               nn ^= sbit ^ (ebit ? smask : 0)  /* zap sbit, put ebit value */
                 ^   ebit ^ (sbit ? emask : 0); /* zap ebit, put sbit value */
 
               smask <<= 1;
               emask >>= 1;
             }
-          return scm_from_long (nn);
+          return SCM_I_MAKINUM (nn);
         }
       else
         {
           /* avoid creating a new bignum if reversing only 0 or 1 bits */
           if (ee - ss <= 1)
             return n;
-          mpz_init_set_si (b, nn);
+          scm_t_bits mag = nn < 0 ? ~(scm_t_bits)nn + 1 : (scm_t_bits)nn;
+          mpz_init (b);
+          mpz_import (b, 1, -1, sizeof (mag), 0, 0, &mag);
+          if (nn < 0)
+            mpz_neg (b, b);
         }
     }
   else if (SCM_BIGP (n))
@@ -369,7 +368,7 @@ SCM_DEFINE (scm_srfi60_list_to_integer, "list->integer", 1, 0, 0,
   if (len <= SCM_I_FIXNUM_BIT - 1)
     {
       /* fits an inum (a positive inum) */
-      long n = 0;
+      scm_t_inum n = 0;
       while (scm_is_pair (lst))
         {
           n <<= 1;
