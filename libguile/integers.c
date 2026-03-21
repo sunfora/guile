@@ -347,10 +347,35 @@ static SCM
 take_mpz (mpz_ptr mpz)
 {
   SCM ret;
-  if (mpz_fits_slong_p (mpz))
-    ret = scm_from_inum (mpz_get_si (mpz));
+
+  if (mpz_sgn (mpz) == 0)
+    {
+      ret = SCM_INUM0;
+    }
+  else if (mpz_size (mpz) == 1)
+    {
+      mp_limb_t limb = mpz_limbs_read (mpz)[0];
+      if (mpz_sgn (mpz) > 0)
+        {
+          if (limb <= (scm_t_bits) SCM_MOST_POSITIVE_FIXNUM)
+            ret = SCM_I_MAKINUM ((scm_t_inum) limb);
+          else
+            goto bignum;
+        }
+      else
+        {
+          if (limb <= (scm_t_bits) (-SCM_MOST_NEGATIVE_FIXNUM))
+            ret = SCM_I_MAKINUM (negative_inum (limb));
+          else
+            goto bignum;
+        }
+    }
   else
-    ret = scm_from_bignum (make_bignum_from_mpz (mpz));
+    {
+    bignum:
+      ret = scm_from_bignum (make_bignum_from_mpz (mpz));
+    }
+
   mpz_clear (mpz);
   return ret;
 }
