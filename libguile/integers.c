@@ -1,4 +1,4 @@
-/* Copyright 1995-2016,2018-2022
+/* Copyright 1995-2016,2018-2022, 2026
      Free Software Foundation, Inc.
 
    This file is part of Guile.
@@ -35,6 +35,22 @@
 #include "strings.h"
 
 #include "integers.h"
+
+#ifdef MINI_GMP_LIMB_TYPE
+# ifdef _WIN64
+#  define SIZEOF_MP_LIMB_T SCM_SIZEOF_LONG_LONG
+# else /* !_WIN64 */
+#  define SIZEOF_MP_LIMB_T SCM_SIZEOF_LONG
+# endif /* !_WIN64 */
+#elif defined(GMP_LIMB_BITS)
+# if GMP_LIMB_BITS == 64
+#  define SIZEOF_MP_LIMB_T 8
+# elif GMP_LIMB_BITS == 32
+#  define SIZEOF_MP_LIMB_T 4
+# endif
+#else /* ! GMP_LIMB_BITS && ! MINI_GMP_LIMB_TYPE */
+# define SIZEOF_MP_LIMB_T SCM_SIZEOF_LONG
+#endif
 
 /* Some functions that use GMP's mpn functions assume that a
    non-negative fixnum will always fit in a 'mp_limb_t'.  */
