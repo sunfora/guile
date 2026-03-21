@@ -132,6 +132,13 @@ negative_long (unsigned long mag)
   return ~mag + 1;
 }
 
+static inline scm_t_inum
+negative_inum (scm_t_bits mag)
+{
+  ASSERT (mag <= (scm_t_bits) (-1 - SCM_MOST_NEGATIVE_FIXNUM) + 1);
+  return ~(scm_t_inum)mag + 1;
+}
+
 static inline int64_t
 negative_int64 (uint64_t mag)
 {
@@ -239,9 +246,9 @@ make_bignum_2 (int is_negative, mp_limb_t lo, mp_limb_t hi)
 static struct scm_bignum *
 make_bignum_from_uint64 (uint64_t val)
 {
-#if SCM_SIZEOF_LONG == 4
+#if SIZEOF_MP_LIMB_T == 4
   if (val > UINT32_MAX)
-    return make_bignum_2 (0, val, val >> 32);
+    return make_bignum_2 (0, val & 0xFFFFFFFF, val >> 32);
 #endif
   return val == 0 ? make_bignum_0 () : make_bignum_1 (0, val);
 }
@@ -329,12 +336,12 @@ normalize_bignum (struct scm_bignum *z)
     {
     case -1:
       if (bignum_limbs (z)[0] <= inum_magnitude (SCM_MOST_NEGATIVE_FIXNUM))
-        return SCM_I_MAKINUM (negative_long (bignum_limbs (z)[0]));
+        return SCM_I_MAKINUM (negative_inum (bignum_limbs (z)[0]));
       break;
     case 0:
       return SCM_INUM0;
     case 1:
-      if (bignum_limbs (z)[0] <= SCM_MOST_POSITIVE_FIXNUM)
+      if (bignum_limbs (z)[0] <= (scm_t_bits) SCM_MOST_POSITIVE_FIXNUM)
         return SCM_I_MAKINUM (bignum_limbs (z)[0]);
       break;
     default:
@@ -380,6 +387,23 @@ take_mpz (mpz_ptr mpz)
   return ret;
 }
 
+/* Initialize an mpz from an scm_t_inum.  Normally, scm_t_inum fits in
+   long so mpz_init_set_si suffices.  On LLP64 (Win64), scm_t_inum is
+   64-bit but long is 32-bit, so we use mpz_import. */
+static void
+mpz_init_set_inum (mpz_t mpz, scm_t_inum i)
+{
+#if SCM_I_FIXNUM_BIT < SCM_LONG_BIT
+  mpz_init_set_si (mpz, (long) i);
+#else
+  scm_t_bits mag = inum_magnitude (i);
+  mpz_init (mpz);
+  mpz_import (mpz, 1, -1, sizeof (mag), 0, 0, &mag);
+  if (i < 0)
+    mpz_neg (mpz, mpz);
+#endif
+}
+
 static int
 long_sign (long l)
 {
@@ -411,7 +435,7 @@ bignum_to_int64 (struct scm_bignum *z, int64_t *val)
 {
   switch (bignum_size (z))
     {
-#if SCM_SIZEOF_LONG == 4
+#if SIZEOF_MP_LIMB_T == 4
     case -2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -426,7 +450,7 @@ bignum_to_int64 (struct scm_bignum *z, int64_t *val)
       return 1;
     case 1:
       return positive_uint64_to_int64 (bignum_limbs (z)[0], val);
-#if SCM_SIZEOF_LONG == 4
+#if SIZEOF_MP_LIMB_T == 4
     case 2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -450,7 +474,7 @@ bignum_to_uint64 (struct scm_bignum *z, uint64_t *val)
     case 1:
       *val = bignum_limbs (z)[0];
       return 1;
-#if SCM_SIZEOF_LONG == 4
+#if SIZEOF_MP_LIMB_T == 4
     case 2:
       {
         uint64_t mag = bignum_limbs (z)[0];
@@ -466,16 +490,16 @@ bignum_to_uint64 (struct scm_bignum *z, uint64_t *val)
 
 #if SCM_SIZEOF_LONG == 4
 static int
-negative_uint32_to_int32 (uint32_t magnitude, int32_t *val)
+negative_uint32_to_int32 (mp_limb_t magnitude, int32_t *val)
 {
-  if (magnitude > long_magnitude (INT32_MIN))
+  if (magnitude > (uint32_t) INT32_MAX + 1)
     return 0;
-  *val = negative_long (magnitude);
+  *val = -(int32_t) magnitude;
   return 1;
 }
 
 static int
-positive_uint32_to_int32 (uint32_t magnitude, int32_t *val)
+positive_uint32_to_int32 (mp_limb_t magnitude, int32_t *val)
 {
   if (magnitude > INT32_MAX)
     return 0;
@@ -509,6 +533,8 @@ bignum_to_uint32 (struct scm_bignum *z, uint32_t *val)
       *val = 0;
       return 1;
     case 1:
+      if (bignum_limbs (z)[0] > UINT32_MAX)
+        return 0;
       *val = bignum_limbs (z)[0];
       return 1;
     default:
@@ -534,6 +560,36 @@ bignum_cmp_long (struct scm_bignum *z, long l)
       return long_sign (bignum_limbs (z)[0] - (unsigned long) l);
     default:
       return long_sign (bignum_size (z));
+    }
+}
+
+/* Like bignum_cmp_long but works for scm_t_inum-range values, which on
+   LLP64 (Win64) can exceed the range of long. */
+static int
+bignum_cmp_inum (struct scm_bignum *z, scm_t_inum l)
+{
+  switch (bignum_size (z))
+    {
+    case -1:
+      if (l >= 0)
+        return -1;
+      {
+        scm_t_bits lmag = inum_magnitude (l);
+        mp_limb_t zmag = bignum_limbs (z)[0];
+        return (lmag > zmag) - (lmag < zmag);
+      }
+    case 0:
+      return (l > 0) - (l < 0);
+    case 1:
+      if (l <= 0)
+        return 1;
+      {
+        mp_limb_t zmag = bignum_limbs (z)[0];
+        scm_t_bits lmag = (scm_t_bits) l;
+        return (zmag > lmag) - (zmag < lmag);
+      }
+    default:
+      return (bignum_size (z) > 0) - (bignum_size (z) < 0);
     }
 }
 
@@ -592,6 +648,10 @@ scm_integer_floor_quotient_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_floor_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_floor_quotient_zz (inum_to_bignum (x), y);
+#endif
   if (x == 0 || ((x < 0) == bignum_is_negative (y)))
     return SCM_INUM0;
   return SCM_I_MAKINUM (-1);
@@ -600,6 +660,10 @@ scm_integer_floor_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_floor_quotient_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_floor_quotient_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("floor-quotient");
   else if (y == 1)
@@ -646,6 +710,10 @@ scm_integer_floor_remainder_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_floor_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_floor_remainder_zz (inum_to_bignum (x), y);
+#endif
   if (bignum_is_positive (y))
     {
       if (x < 0)
@@ -676,6 +744,10 @@ scm_integer_floor_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_floor_remainder_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_floor_remainder_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("floor-remainder");
   else
@@ -727,6 +799,13 @@ scm_integer_floor_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
 void
 scm_integer_floor_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    {
+      scm_integer_floor_divide_zz (inum_to_bignum (x), y, qp, rp);
+      return;
+    }
+#endif
   if (bignum_is_positive (y))
     {
       if (x < 0)
@@ -765,6 +844,13 @@ scm_integer_floor_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *r
 void
 scm_integer_floor_divide_zi (struct scm_bignum *x, scm_t_inum y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    {
+      scm_integer_floor_divide_zz (x, inum_to_bignum (y), qp, rp);
+      return;
+    }
+#endif
   if (y == 0)
     scm_num_overflow ("floor-divide");
 
@@ -819,12 +905,16 @@ scm_integer_ceiling_quotient_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_ceiling_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_ceiling_quotient_zz (inum_to_bignum (x), y);
+#endif
   if (bignum_is_positive (y))
     {
       if (x > 0)
         return SCM_INUM1;
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -842,6 +932,10 @@ scm_integer_ceiling_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_ceiling_quotient_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_ceiling_quotient_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("ceiling-quotient");
   else if (y == 1)
@@ -892,6 +986,10 @@ scm_integer_ceiling_remainder_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_ceiling_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_ceiling_remainder_zz (inum_to_bignum (x), y);
+#endif
   if (bignum_is_positive (y))
     {
       if (x > 0)
@@ -905,7 +1003,7 @@ scm_integer_ceiling_remainder_iz (scm_t_inum x, struct scm_bignum *y)
           return take_mpz (r);
         }
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -931,6 +1029,10 @@ scm_integer_ceiling_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_ceiling_remainder_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_ceiling_remainder_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("ceiling-remainder");
   else
@@ -988,6 +1090,13 @@ scm_integer_ceiling_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
 void
 scm_integer_ceiling_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    {
+      scm_integer_ceiling_divide_zz (inum_to_bignum (x), y, qp, rp);
+      return;
+    }
+#endif
   if (bignum_is_positive (y))
     {
       if (x > 0)
@@ -1002,7 +1111,7 @@ scm_integer_ceiling_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM 
           *rp = take_mpz (r);
         }
       else if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-               bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+               bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
         {
           /* Special case: x == fixnum-min && y == abs (fixnum-min) */
           scm_remember_upto_here_1 (y);
@@ -1036,6 +1145,13 @@ scm_integer_ceiling_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM 
 void
 scm_integer_ceiling_divide_zi (struct scm_bignum *x, scm_t_inum y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    {
+      scm_integer_ceiling_divide_zz (x, inum_to_bignum (y), qp, rp);
+      return;
+    }
+#endif
   if (y == 0)
     scm_num_overflow ("ceiling-divide");
   else
@@ -1086,8 +1202,12 @@ scm_integer_truncate_quotient_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_truncate_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_truncate_quotient_zz (inum_to_bignum (x), y);
+#endif
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1100,6 +1220,10 @@ scm_integer_truncate_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_truncate_quotient_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_truncate_quotient_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("truncate-quotient");
   else if (y == 1)
@@ -1148,8 +1272,12 @@ scm_integer_truncate_remainder_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_truncate_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_truncate_remainder_zz (inum_to_bignum (x), y);
+#endif
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1162,6 +1290,10 @@ scm_integer_truncate_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_truncate_remainder_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_truncate_remainder_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("truncate-remainder");
   else
@@ -1203,8 +1335,15 @@ scm_integer_truncate_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
 void
 scm_integer_truncate_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    {
+      scm_integer_truncate_divide_zz (inum_to_bignum (x), y, qp, rp);
+      return;
+    }
+#endif
   if (x == SCM_MOST_NEGATIVE_FIXNUM &&
-      bignum_cmp_long (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
+      bignum_cmp_inum (y, -SCM_MOST_NEGATIVE_FIXNUM) == 0)
     {
       /* Special case: x == fixnum-min && y == abs (fixnum-min) */
       scm_remember_upto_here_1 (y);
@@ -1221,6 +1360,13 @@ scm_integer_truncate_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM
 void
 scm_integer_truncate_divide_zi (struct scm_bignum *x, scm_t_inum y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    {
+      scm_integer_truncate_divide_zz (x, inum_to_bignum (y), qp, rp);
+      return;
+    }
+#endif
   if (y == 0)
     scm_num_overflow ("truncate-divide");
   else
@@ -1335,6 +1481,10 @@ scm_integer_centered_quotient_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_centered_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_centered_quotient_zz (inum_to_bignum (x), y);
+#endif
   return integer_centered_quotient_zz (inum_to_bignum (x),
                                        y);
 }
@@ -1342,6 +1492,10 @@ scm_integer_centered_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_centered_quotient_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_centered_quotient_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("centered-quotient");
   else if (y == 1)
@@ -1454,6 +1608,10 @@ scm_integer_centered_remainder_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_centered_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_centered_remainder_zz (inum_to_bignum (x), y);
+#endif
   return integer_centered_remainder_zz (inum_to_bignum (x),
                                         y);
 }
@@ -1461,6 +1619,10 @@ scm_integer_centered_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 SCM
 scm_integer_centered_remainder_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_centered_remainder_zz (x, inum_to_bignum (y));
+#endif
   mpz_t zx;
   alias_bignum_to_mpz (x, zx);
 
@@ -1577,12 +1739,20 @@ scm_integer_centered_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
 void
 scm_integer_centered_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    { scm_integer_centered_divide_zz (inum_to_bignum (x), y, qp, rp); return; }
+#endif
   integer_centered_divide_zz (inum_to_bignum (x), y, qp, rp);
 }
 
 void
 scm_integer_centered_divide_zi (struct scm_bignum *x, scm_t_inum y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    { scm_integer_centered_divide_zz (x, inum_to_bignum (y), qp, rp); return; }
+#endif
   if (y == 0)
     scm_num_overflow ("centered-divide");
 
@@ -1694,12 +1864,20 @@ scm_integer_round_quotient_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_round_quotient_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_round_quotient_zz (inum_to_bignum (x), y);
+#endif
   return integer_round_quotient_zz (inum_to_bignum (x), y);
 }
 
 SCM
 scm_integer_round_quotient_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_round_quotient_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("round-quotient");
   if (y == 1)
@@ -1834,12 +2012,20 @@ scm_integer_round_remainder_ii (scm_t_inum x, scm_t_inum y)
 SCM
 scm_integer_round_remainder_iz (scm_t_inum x, struct scm_bignum *y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    return scm_integer_round_remainder_zz (inum_to_bignum (x), y);
+#endif
   return integer_round_remainder_zz (inum_to_bignum (x), y);
 }
 
 SCM
 scm_integer_round_remainder_zi (struct scm_bignum *x, scm_t_inum y)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    return scm_integer_round_remainder_zz (x, inum_to_bignum (y));
+#endif
   if (y == 0)
     scm_num_overflow ("round-remainder");
 
@@ -1954,12 +2140,26 @@ scm_integer_round_divide_ii (scm_t_inum x, scm_t_inum y, SCM *qp, SCM *rp)
 void
 scm_integer_round_divide_iz (scm_t_inum x, struct scm_bignum *y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (x > LONG_MAX || x < LONG_MIN)
+    {
+      scm_integer_round_divide_zz (inum_to_bignum (x), y, qp, rp);
+      return;
+    }
+#endif
   integer_round_divide_zz (inum_to_bignum (x), y, qp, rp);
 }
 
 void
 scm_integer_round_divide_zi (struct scm_bignum *x, scm_t_inum y, SCM *qp, SCM *rp)
 {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX || y < LONG_MIN)
+    {
+      scm_integer_round_divide_zz (x, inum_to_bignum (y), qp, rp);
+      return;
+    }
+#endif
   if (y == 0)
     scm_num_overflow ("round-divide");
 
@@ -2103,6 +2303,10 @@ scm_integer_lcm_zi (struct scm_bignum *x, scm_t_inum y)
 {
   if (y == 0) return SCM_INUM0;
   if (y < 0) y = - y;
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (y > LONG_MAX)
+    return scm_integer_lcm_zz (x, inum_to_bignum (y));
+#endif
   mpz_t result, zx;
   mpz_init (result);
   alias_bignum_to_mpz (x, zx);
@@ -2187,7 +2391,7 @@ scm_integer_logand_zi (struct scm_bignum *x, scm_t_inum y)
   mpz_t result, zx, zy;
   mpz_init (result);
   alias_bignum_to_mpz (x, zx);
-  mpz_init_set_si (zy, y);
+  mpz_init_set_inum (zy, y);
   mpz_and (result, zy, zx);
   scm_remember_upto_here_1 (x);
   mpz_clear (zy);
@@ -2221,7 +2425,7 @@ scm_integer_logior_zi (struct scm_bignum *x, scm_t_inum y)
   mpz_t result, zx, zy;
   mpz_init (result);
   alias_bignum_to_mpz (x, zx);
-  mpz_init_set_si (zy, y);
+  mpz_init_set_inum (zy, y);
   mpz_ior (result, zy, zx);
   scm_remember_upto_here_1 (x);
   mpz_clear (zy);
@@ -2252,7 +2456,7 @@ scm_integer_logxor_zi (struct scm_bignum *x, scm_t_inum y)
   mpz_t result, zx, zy;
   mpz_init (result);
   alias_bignum_to_mpz (x, zx);
-  mpz_init_set_si (zy, y);
+  mpz_init_set_inum (zy, y);
   mpz_xor (result, zy, zx);
   scm_remember_upto_here_1 (x);
   mpz_clear (zy);
@@ -2292,7 +2496,7 @@ scm_integer_logtest_zz (struct scm_bignum *x, struct scm_bignum *y)
 int
 scm_integer_logbit_ui (unsigned long index, scm_t_inum n)
 {
-  if (index < SCM_LONG_BIT)
+  if (index < SCM_I_FIXNUM_BIT)
     /* Assume two's complement representation.  */
     return (n >> index) & 1;
   else
@@ -2339,7 +2543,7 @@ scm_integer_expt_ii (scm_t_inum n, scm_t_inum k)
   if (n == 2)
     {
       if (k < SCM_I_FIXNUM_BIT - 1)
-        return SCM_I_MAKINUM (1L << k);
+        return SCM_I_MAKINUM ((scm_t_inum) 1 << k);
       if (k < 64)
         return scm_integer_from_uint64 (((uint64_t) 1) << k);
       size_t nlimbs = k / (sizeof (mp_limb_t)*8) + 1;
@@ -2353,7 +2557,20 @@ scm_integer_expt_ii (scm_t_inum n, scm_t_inum k)
 
   mpz_t res;
   mpz_init (res);
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (k > ULONG_MAX)
+    scm_num_overflow ("expt");
+  else
+    {
+      /* inum_magnitude(n) may exceed unsigned long; use mpz_pow. */
+      mpz_t base;
+      mpz_init_set_inum (base, n < 0 ? -n : n);
+      mpz_pow_ui (res, base, (unsigned long) k);
+      mpz_clear (base);
+    }
+#else
   mpz_ui_pow_ui (res, inum_magnitude (n), k);
+#endif
   if (n < 0 && (k & 1))
     mpz_neg (res, res);
   return take_mpz (res);
@@ -2363,10 +2580,14 @@ SCM
 scm_integer_expt_zi (struct scm_bignum *n, scm_t_inum k)
 {
   ASSERT (k >= 0);
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (k > ULONG_MAX)
+    scm_num_overflow ("expt");
+#endif
   mpz_t res, zn;
   mpz_init (res);
   alias_bignum_to_mpz (n, zn);
-  mpz_pow_ui (res, zn, k);
+  mpz_pow_ui (res, zn, (unsigned long) k);
   scm_remember_upto_here_1 (n);
   return take_mpz (res);
 }
@@ -2444,7 +2665,7 @@ scm_integer_lsh_iu (scm_t_inum n, unsigned long count)
   else
     {
       mpz_t result;
-      mpz_init_set_si (result, n);
+      mpz_init_set_inum (result, n);
       mpz_mul_2exp (result, result, count);
       return take_mpz (result);
     }
@@ -2498,12 +2719,12 @@ scm_integer_round_rsh_iu (scm_t_inum n, unsigned long count)
     {
       scm_t_inum q = SCM_SRS (n, count);
 
-      if (0 == (n & (1L << (count-1))))
+      if (0 == (n & ((scm_t_inum) 1 << (count-1))))
         return SCM_I_MAKINUM (q);                /* round down */
-      else if (n & ((1L << (count-1)) - 1))
+      else if (n & (((scm_t_inum) 1 << (count-1)) - 1))
         return SCM_I_MAKINUM (q + 1);            /* round up */
       else
-        return SCM_I_MAKINUM ((~1L) & (q + 1));  /* round to even */
+        return SCM_I_MAKINUM ((~(scm_t_inum) 1) & (q + 1));  /* round to even */
     }
 }
 
@@ -2538,14 +2759,14 @@ scm_integer_bit_extract_i (scm_t_inum n, unsigned long start,
          case requires us to produce a result that has more bits than
          can be stored in a fixnum.  */
       mpz_t result;
-      mpz_init_set_si (result, n);
+      mpz_init_set_inum (result, n);
       mpz_fdiv_r_2exp (result, result, bits);
       return take_mpz (result);
     }
 
   /* mask down to requisite bits */
   bits = MIN (bits, SCM_I_FIXNUM_BIT);
-  return SCM_I_MAKINUM (n & ((1L << bits) - 1));
+  return SCM_I_MAKINUM (n & (((scm_t_inum) 1 << bits) - 1));
 }
 
 SCM
@@ -3111,9 +3332,9 @@ scm_integer_mul_ii (scm_t_inum x, scm_t_inum y)
       if (negative)
         {
           if (lo <= inum_magnitude (SCM_MOST_NEGATIVE_FIXNUM))
-            return SCM_I_MAKINUM (negative_long (lo));
+            return SCM_I_MAKINUM (negative_inum (lo));
         }
-      else if (lo <= SCM_MOST_POSITIVE_FIXNUM)
+      else if (lo <= (scm_t_bits) SCM_MOST_POSITIVE_FIXNUM)
         return SCM_I_MAKINUM (lo);
       return scm_from_bignum (make_bignum_1 (negative, lo));
     }
@@ -3196,6 +3417,10 @@ scm_is_integer_divisible_zi (struct scm_bignum *x, scm_t_inum y)
       return 1;
     default:
       {
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+        if (y > LONG_MAX || y < LONG_MIN)
+          return scm_is_integer_divisible_zz (x, inum_to_bignum (y));
+#endif
         scm_t_inum abs_y = y < 0 ? -y : y;
         mpz_t zx;
         alias_bignum_to_mpz (x, zx);
@@ -3233,7 +3458,7 @@ scm_integer_exact_quotient_iz (scm_t_inum n, struct scm_bignum *d)
   if (n == 0)
     return SCM_INUM0;
   ASSERT (n == SCM_MOST_NEGATIVE_FIXNUM);
-  ASSERT (bignum_cmp_long (d, SCM_MOST_POSITIVE_FIXNUM + 1) == 0);
+  ASSERT (bignum_cmp_inum (d, SCM_MOST_POSITIVE_FIXNUM + 1) == 0);
   return SCM_I_MAKINUM (-1);
 }
 
@@ -3248,6 +3473,11 @@ scm_integer_exact_quotient_zi (struct scm_bignum *n, scm_t_inum d)
     scm_num_overflow ("quotient");
   else if (SCM_UNLIKELY (d == 1))
     return scm_from_bignum (n);
+
+#if SCM_I_FIXNUM_BIT > SCM_LONG_BIT
+  if (d > LONG_MAX || d < LONG_MIN)
+    return scm_integer_exact_quotient_zz (n, inum_to_bignum (d));
+#endif
 
   mpz_t q, zn;
   mpz_init (q);
