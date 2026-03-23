@@ -48,6 +48,7 @@
 #include <stdio.h>
 #include <strftime.h>
 #include <string.h>
+#include <sys/time.h>
 #include <sys/times.h>
 #include <sys/types.h>
 #include <time.h>				  /* Gnulib-provided */
@@ -84,6 +85,10 @@ extern char *strptime ();
 # define timet long
 #endif
 
+#ifdef __MINGW32__
+/* Disabled until we add Gnulib's gettimeofday module. */
+#  undef HAVE_GETTIMEOFDAY
+#endif
 
 #if SCM_SIZEOF_LONG >= 8 && defined HAVE_CLOCK_GETTIME
 /* Nanoseconds on 64-bit systems with POSIX timers.  */
@@ -296,7 +301,12 @@ SCM_DEFINE (scm_gettimeofday, "gettimeofday", 0, 0, 0,
     SCM_SYSERROR;
   
   return scm_cons (scm_from_long (time.tv_sec),
-		   scm_from_long (time.tv_usec));
+                   scm_from_long (time.tv_usec));
+#elif defined(HAVE_CLOCK_GETTIME)
+  struct timespec ts;
+  clock_gettime(CLOCK_REALTIME, &ts);
+  /* Convert nanoseconds to microseconds */
+  return scm_cons(scm_from_long(ts.tv_sec), scm_from_long(ts.tv_nsec / 1000));
 #else
   timet t = time (NULL);
   if (errno)
