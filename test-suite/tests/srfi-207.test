@@ -1,7 +1,7 @@
 ;;;; srfi-207.test --- SRFI 207 test suite    -*- scheme -*-
 
 ;;; Copyright (C) 2020 Wolfgang Corcoran-Mathe
-;;; Copyright (C) 2025 Free Software Foundation, Inc.
+;;; Copyright (C) 2025,2026 Free Software Foundation, Inc.
 ;;;
 ;;; Permission is hereby granted, free of charge, to any person obtaining a
 ;;; copy of this software and associated documentation files (the
@@ -25,6 +25,7 @@
 (define-module (srfi-207-test)
   #:use-module ((rnrs bytevectors) #:select (string->utf8 u8-list->bytevector))
   #:use-module ((srfi srfi-1) #:select (every list-tabulate))
+  #:use-module (ice-9 format)
   #:use-module ((srfi srfi-207)
                 #:select (base64->bytevector
                           bytestring
