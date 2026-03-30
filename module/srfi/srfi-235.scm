@@ -18,7 +18,6 @@
 
 (define-module (srfi srfi-235)
   #:use-module (srfi srfi-1)
-  #:use-module (srfi srfi-26)
   #:export (constantly
             complement
             swap
@@ -85,21 +84,21 @@
   (lambda (obj1 obj2)
     (proc obj2)))
 
-(define (disjoin . predicates)
-  "Like OR but for predicates:
-  (filter (disjoin zero? odd?) '(0 1 2 3))
- => '(0 1 3)
-"
-  (lambda arguments
-    (any (cut apply <> arguments) predicates)))
+;; see LISP versions of conjoin and disjoin:
+;; https://www.lisppad.app/libraries/lispkit/lispkit-combinator,
+;; https://common-lisp-libraries.readthedocs.io/alexandria
 
-(define (conjoin . predicates)
-  "Like AND but for predicates:
-  (find (conjoin even? (negate zero?)) '(0 1 2 3))
- => '2
-"
-  (lambda arguments
-    (every (cut apply <> arguments) predicates)))
+(define (conjoin . procs)
+  "Like AND with procedures, i.e. ((conjoin p1 p2 ...) x ...) is equivalent
+to (and (p1 x ...) (p2 x ...) ...)."
+  (lambda args
+    (every (lambda (proc) (apply proc args)) procs)))
+
+(define (disjoin . procs)
+  "Like OR with procedures, i.e. ((disjoin p1 p2 ...) x ...) is equivalent
+to (or (p1 x ...) (p2 x ...) ...)."
+  (lambda args
+    (any (lambda (proc) (apply proc args)) procs)))
 
 (define (each-of . procs)
   (lambda args

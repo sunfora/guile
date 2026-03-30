@@ -83,52 +83,84 @@
 (test-group
  "conjoin"
 
- (test-assert
-     ((conjoin number? exact?)))
+ (test-equal (and)
+     ((conjoin)))
 
- (test-assert
+ (test-equal (and)
+     ((conjoin  number? exact?)))
+
+ (test-equal (and)
+     ((conjoin) 1 2))
+
+ (test-error #t
      ((conjoin number? exact?) 1 2))
 
  (test-assert
-     (not ((conjoin number? exact?) 1 2.)))
+     (any (conjoin number? exact?) '(1 2)))
 
  (test-assert
-     ((conjoin) 1 2))
+     (not (any (conjoin number? exact?) '(1 2.))))
 
  (test-equal 1
-   ((conjoin integer? values) 1)))
+   ((conjoin integer? identity) 1))
+
+
+ (test-equal (filter-map (lambda args
+                            (and (apply > args)
+                                 (apply gcd args)))
+                          '(1 2 2 4)
+                          '(2 1 2 2))
+    (filter-map (conjoin > gcd)
+                '(1 2 3 4)
+                '(4 3 2 1))))
 
 
 (test-group
  "disjoin"
 
- (test-assert
+ (test-equal (or)
+     ((disjoin)))
+
+ (test-equal (or)
      ((disjoin number? string?)))
 
- (test-assert
+ (test-equal (or)
+     ((disjoin) 1 2))
+
+ (test-error #t
      ((disjoin number? string?) 1 "a"))
 
  (test-assert
-     (not ((disjoin number? string?) 'a 'b)))
+     (any (disjoin number? string?) '(1 "a")))
 
  (test-assert
-     (not ((disjoin) 1 2)))
+     (not (any (disjoin number? string?) '(a b))))
 
  (test-equal 1
-   ((disjoin even? values) 1)))
+   ((disjoin even? identity) 1))
+
+ (test-equal (filter-map (lambda args
+                            (or (and (apply < args)
+                                     (apply + args))
+                                (apply - args)))
+                          '(1 2 3 4)
+                          '(4 3 2 1))
+    (filter-map (disjoin (conjoin < +) -)
+                '(1 2 3 4)
+                '(4 3 2 1))))
 
 
 (test-group
- "each-of"
+    "each-of"
 
- (let ((r1 #f)
-       (r2 #f))
-   ((each-of
-     (lambda args (set! r1 args))
-     (lambda args (set! r2 args)))
-    1 2)
-   (test-equal r1 '(1 2))
-   (test-equal r2 '(1 2))))
+  (let ((r1 #f)
+        (r2 #f))
+    ((each-of
+      (lambda args (set! r1 args))
+      (lambda args (set! r2 args)))
+     1 2)
+    (test-equal r1 '(1 2))
+    (test-equal r2 '(1 2))))
 
 
 (test-group
