@@ -31,6 +31,7 @@
        (#:resolve-free-vars? 2)
        (#:resolve-primitives? 1)
        (#:expand-primitives? 1)
+       (#:canonicalize? 1)
        (#:letrectify? 2)
        (#:demux-lambda? 2)
        (#:seal-private-bindings? 3)

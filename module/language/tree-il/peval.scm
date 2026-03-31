@@ -593,7 +593,6 @@ top-level bindings from ENV and return the resulting expression."
 
   (define (fold-constants src name args ctx)
     (define (apply-primitive name args)
-      ;; todo: further optimize commutative primitives
       (catch #t
              (lambda ()
                (define mod (resolve-interface (primitive-module name)))

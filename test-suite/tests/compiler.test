@@ -29,6 +29,12 @@
 (define read-and-compile
   (@@ (system base compile) read-and-compile))
 
+(define (optimize-expr expr)
+  (decompile
+   (optimize (compile expr #:from 'scheme #:to 'tree-il)
+             (current-module)
+             (tree-il-optimizations))
+   #:from 'tree-il #:to 'scheme))
 
 
 (with-test-prefix "basic"
@@ -475,13 +481,6 @@
 ;; at compile time.
 (with-test-prefix "constant folding"
 
-  (define (optimize-expr expr)
-    (decompile
-     (optimize (compile expr #:from 'scheme #:to 'tree-il)
-               (current-module)
-               (tree-il-optimizations))
-     #:from 'tree-il #:to 'scheme))
-
   (define-syntax-rule (pass-if-optimized expr)
     (pass-if-equal (object->string 'expr)
         (call-with-values
@@ -569,3 +568,54 @@
     (pass-if-optimized (asinh 13))
     (pass-if-optimized (acosh 14))
     (pass-if-optimized (atanh 15))))
+
+;; Test partial constant folding for commutative primitives.
+(with-test-prefix "partial constant folding"
+
+  (define-syntax-rule (pass-if-optimized expr expected)
+    (pass-if-equal (object->string 'expr)
+        'expected
+      (optimize-expr 'expr)))
+
+  (with-test-prefix "addition"
+    (pass-if-optimized (+ 1 x 2) (+ 3 x))
+    (pass-if-optimized (+ 1 x 2 y 3) (+ (+ 6 x) y))
+    (pass-if-optimized (+ 1 2 3) 6))
+
+  (with-test-prefix "multiplication"
+    (pass-if-optimized (* 2 x 3) (* 6 x))
+    (pass-if-optimized (* 2 x 3 y 4) (* (* 24 x) y))
+    (pass-if-optimized (* 2 3 4) 24))
+
+  (with-test-prefix "bitwise operations"
+    (pass-if-optimized (logand #xff x #xf0) (logand 240 x))
+    (pass-if-optimized (logior #x0f x #xf0) (logior 255 x))
+    (pass-if-optimized (logxor #xaa x #x55) (logxor 255 x)))
+
+  (with-test-prefix "min/max"
+    (pass-if-optimized (min 5 x 3) (min 3 x))
+    (pass-if-optimized (max 5 x 3) (max 5 x)))
+
+  (with-test-prefix "gcd/lcm"
+    (pass-if-optimized (gcd 12 x 18) (gcd 6 x))
+    (pass-if-optimized (lcm 4 x 6) (lcm 12 x)))
+
+  (with-test-prefix "nested expressions"
+    ;; Deeply nested same-operator expressions should be fully flattened
+    ;; and all constants folded together.
+    (pass-if-optimized (+ (+ 1 x) 2) (+ 3 x))
+    (pass-if-optimized (+ 1 (+ 2 x)) (+ 3 x))
+    (pass-if-optimized (+ (+ 1 x) (+ 2 y)) (+ (+ 3 x) y))
+    (pass-if-optimized (+ (+ 1 (+ x 2)) (+ 3 (+ y 4)))
+                       (+ (+ 10 x) y))
+    (pass-if-optimized (* (* 2 x) (* 3 y)) (* (* 6 x) y))
+    (pass-if-optimized (* 2 (* 3 (* 4 x))) (* 24 x)))
+
+  (with-test-prefix "mixed operators"
+    ;; Each operator folds its own constants, but not across operators.
+    (pass-if-optimized (+ 1 (* 2 x 3) 4)
+                       (+ 5 (* 6 x)))
+    (pass-if-optimized (* 2 (+ 1 x 3) 4)
+                       (* 8 (+ 4 x)))
+    (pass-if-optimized (* (+ 1 (* 2 x 3) 4) (+ y 5 (* 6 z 7)))
+                       (* (+ 5 (* 6 x)) (+ (+ 5 y) (* 42 z))))))

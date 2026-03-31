@@ -31,6 +31,7 @@
             expand-primcall expand-primitives
             effect-free-primitive? effect+exception-free-primitive?
             constructor-primitive?
+            associative+commutative-primitive?
             singly-valued-primitive? equality-primitive?
             bailout-primitive?
             negate-primitive
@@ -306,6 +307,16 @@
   (hashq-ref *bailout-primitive-table* prim))
 (define (negate-primitive prim)
   (hashq-ref *negatable-primitive-table* prim))
+
+;; Primitives that are both associative and commutative.  Used by the
+;; canonicalize pass to flatten and reorder arguments for better
+;; constant folding.
+(define (associative+commutative-primitive? prim)
+  (case prim
+    ((* + gcd lcm logand logior logxor max min)
+     #t)
+    (else
+     #f)))
 
 (define (resolve-primitives x mod)
   (define local-definitions
