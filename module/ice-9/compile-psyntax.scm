@@ -176,7 +176,7 @@
                                  #:use-derived-syntax?
                                  (and (pair? x)
                                       (eq? 'let (car x)))))
-                          out #:width 120 #:max-expr-width 70)
+                          out #:width 120)
             (newline out)
             (loop (read in))))))
   (system (format #f "mv -f ~s.tmp ~s" target target)))

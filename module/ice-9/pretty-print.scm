@@ -64,7 +64,6 @@
                        #:key
                        (port (or port* (current-output-port)))
                        (width 79)
-                       (max-expr-width 50)
                        (display? #f)
                        (per-line-prefix ""))
   "Pretty-print OBJ on PORT, which is a keyword argument defaulting to
