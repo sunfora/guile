@@ -2594,7 +2594,11 @@ name extensions listed in %load-extensions."
      filename
      next-unique-id
      (replacements #:no-setter)
-     inlinable-exports)))
+     inlinable-exports
+     ;; Lampson Monitor (slots 19, 20, 21)
+     loading-owner
+     loading-mutex
+     loading-cv)))
 
 
 ;; make-module &opt size uses binder
@@ -2620,8 +2624,10 @@ initial uses list, or binding procedure."
                       '()
                       (make-weak-key-hash-table) #f
                       (make-hash-table) #f #f #f 0
-                      (make-hash-table) #f))
-
+                      (make-hash-table) #f
+                      #f   ; loading-owner
+                      #f   ; loading-mutex
+                      #f)) ; loading-cv
 
 
 
@@ -3462,6 +3468,41 @@ error if selected binding does not exist in the used module."
 ;; This function is called from "modules.c".  If you change it, be
 ;; sure to update "modules.c" as well.
 
+;; To prevent race conditions when 2 threads attempt to auto-load the
+;; same module, we follow the "monitor" model described by Butler
+;; Lampson for Mesa, with three variables: owner, mutex, and condition
+;; variable.
+;;
+;; 1.  The thread uses CAS to acquire ownership.  That either succeeds
+;;     or fails.
+
+;;     On success, the thread does its thing per normal, guarded by
+;;     dynamic-wind. At termination, the out_guard disclaims ownership
+;;     and signals the condition variable to let any blocked potential
+;;     loader proceed.
+
+;;     On failure the "loser" may discover itself as the owner, in the
+;;     case of a circular dependency.  In that case it proceeds as with
+;;     success because cirularity is allowed.
+
+;; 2.  If the loser is not the current owner, it acquires the mutex and
+;;     pends against the condition variable.
+
+;; 3.  One of two things happens: the variable is signaled, indicating
+;;     the thread should proceed, or the 100 ms timeout expires.  In the
+;;     event of a timeout, we assume a deadlock, and throw an exception
+;;     for the top-level logic to catch and re-try.
+
+(define (get-thread-primitive sym)
+  "Look for a symbol in the root module without triggering a load."
+  (if (and (provided? 'threads)
+           (module-bound? the-root-module sym))
+      (module-ref the-root-module sym)
+      #f))
+(define (current-thread-or-id)
+  (let ((proc (get-thread-primitive 'current-thread)))
+    (if proc (proc) #t)))
+
 (define* (define-module* name
            #:key filename pure version (imports '()) (exports '())
            (replacements '()) (re-exports '()) (re-export-replacements '())
@@ -3477,69 +3518,157 @@ error if selected binding does not exist in the used module."
   (define (valid-autoload? x)
     (and (pair? x) (list-of symbol? (car x)) (list-of symbol? (cdr x))))
 
+  (define (prepare-module-mutex! m)
+    "Return #t if the module is (or has been) prepared for threaded loading.
+     Return #f if we are in Stage 0 (single-threaded)."
+    (cond
+     ((module-loading-mutex m) #t) ; Already initialized
+     ((not (provided? 'threads)) #f) ; Stage 0: No threads in C core
+     (else
+      ;; We have thread support, try to get the constructors
+      (let* ((threads-mod (resolve-module '(ice-9 threads) #f))
+             (make-mtx (and threads-mod (module-ref threads-mod 'make-mutex #f)))
+             (make-cv (and threads-mod (module-ref threads-mod 'make-condition-variable #f))))
+        (if (and make-mtx make-cv)
+            (begin
+              (set-module-loading-mutex! m (make-mtx))
+              (set-module-loading-cv! m (make-cv))
+              #t)
+            #f))))) ; Primitives not yet loaded in Scheme
+
+  (define (disclaim-ownership module)
+    "Release ownership of the module and notify any waiting threads."
+    ;; Reuse our readiness check. If it's #f, we are in Stage 0.
+    (if (prepare-module-mutex! module)
+        (let* ((threads (resolve-module '(ice-9 threads) #f))
+               (lock    (module-ref threads 'lock-mutex))
+               (unlock  (module-ref threads 'unlock-mutex))
+               (bcast   (module-ref threads 'condition-variable-broadcast #f)))
+          (let ((mtx (module-loading-mutex module))
+                (cv  (module-loading-cv    module)))
+            (lock mtx)
+            (unless (eq? (module-loading-owner module) 'ready)
+              (set-module-loading-owner! module #f))
+            (when bcast (bcast cv))
+            (unlock mtx)))
+        ;; Stage 0: Simple reset.
+        (unless (eq? (module-loading-owner module) 'ready)
+          (set-module-loading-owner! module #f))))
+
+  (define (acquire-ownership module)
+    "Be the thread loading the module, or bust."
+    ;; Check if we have the infrastructure to actually lock
+    (if (not (prepare-module-mutex! module))
+        #t ; stage 0, proceed as single-threaded owner
+        ;; stage1+: Use mutexes and condition variables.
+        (let loop ()
+          (let ((owner (module-loading-owner module))
+                (self (current-thread-or-id))) 
+            (cond
+             ((eq? owner 'ready) 
+              #f) ; The module has been initialized, caller need do nothing.
+             ((eq? owner self) 
+              #t) ; Re-entrancy/Cycles: proceed
+             ((not owner)
+              (if (module-cas-loading-owner! module #f self)
+                  #t       ;; We won the race.
+                  (loop))) ;; Lost the CAS race, retry.
+             (else ; module currently under construction
+              (with-mutex (module-loading-mutex module)
+                (if (not (eq? (module-loading-owner module) owner))
+                    (loop) ;; putative owner disappeared
+                    ;; Wait 100ms for a heartbeat/completion
+                    (let* ((now (gettimeofday))
+                           (seconds (car now))
+                           (useconds (cdr now))
+                           ;; Add 100,000 microseconds (100ms)
+                           (target-useconds (+ useconds 100000))
+                           (deadline (if (>= target-useconds 1000000)
+                                         (cons (+ seconds 1) (- target-useconds 1000000))
+                                         (cons seconds target-useconds))))
+                      (if (wait-condition-variable (module-loading-cv module)
+                                                   (module-loading-mutex module)
+                                                   deadline)
+                          (loop) ;; signaled: try again for ownership
+                          (if (not (module-loading-owner module))
+                              (loop)
+                              ;; else timeout: top-level loader must retry
+                              (throw 'module-load-retry module))))))))))))
+
   ;; We could add a #:no-check arg, set by the define-module macro, if
   ;; these checks are taking too much time.
   ;;
   (let ((module (resolve-module name #f)))
-    (beautify-user-module! module)
-    (set-module-declarative?! module declarative?)
-    (when filename
-      (set-module-filename! module filename))
-    (when pure
-      (purify-module! module))
-    (when version
-      (unless (list-of integer? version)
-        (error "expected list of integers for version"))
-      (set-module-version! module version)
-      (set-module-version! (module-public-interface module) version))
-    (call-with-deferred-observers
-     (lambda ()
-       (unless (list-of valid-import? imports)
-         (error "expected imports to be a list of import specifications"))
-       (unless (list-of valid-export? exports)
-         (error "expected exports to be a list of symbols or symbol pairs"))
-       (unless (list-of valid-export? replacements)
-         (error "expected replacements to be a list of symbols or symbol pairs"))
-       (unless (list-of valid-export? re-exports)
-         (error "expected re-exports to be a list of symbols or symbol pairs"))
-       (module-export! module exports)
-       (module-replace! module replacements)
-       (unless (null? imports)
-         (let ((imports (map (lambda (import-spec)
-                               (apply resolve-interface import-spec))
-                             imports)))
-           (module-use-interfaces! module imports)))
-       (module-re-export! module re-exports)
-       (module-re-export! module re-export-replacements #:replace? #t)
-       ;; FIXME: Avoid use of `apply'.
-       (apply module-autoload! module autoloads)
-       (let ((duplicates (or duplicates
-                             ;; Avoid stomping a previously installed
-                             ;; duplicates handlers if possible.
-                             (and (not (module-duplicates-handlers module))
-                                  ;; Note: If you change this default,
-                                  ;; change it also in
-                                  ;; `default-duplicate-binding-procedures'.
-                                  '(replace warn-override-core warn last)))))
-         (when duplicates
-           (let ((handlers (lookup-duplicates-handlers duplicates)))
-             (set-module-duplicates-handlers! module handlers))))))
+    (if (acquire-ownership module)
+      (dynamic-wind
+        (lambda () #f) ; in-guard
+        (lambda ()     ; define the module, yeah
+          (beautify-user-module! module)
+          (set-module-declarative?! module declarative?)
+          (when filename
+            (set-module-filename! module filename))
+          (when pure
+            (purify-module! module))
+          (when version
+            (unless (list-of integer? version)
+              (error "expected list of integers for version"))
+            (set-module-version! module version)
+            (set-module-version! (module-public-interface module) version))
+          (call-with-deferred-observers
+           (lambda ()
+             (unless (list-of valid-import? imports)
+               (error "expected imports to be a list of import specifications"))
+             (unless (list-of valid-export? exports)
+               (error "expected exports to be a list of symbols or symbol pairs"))
+             (unless (list-of valid-export? replacements)
+               (error "expected replacements to be a list of symbols or symbol pairs"))
+             (unless (list-of valid-export? re-exports)
+               (error "expected re-exports to be a list of symbols or symbol pairs"))
+             (module-export! module exports)
+             (module-replace! module replacements)
+             (unless (null? imports)
+               (let ((imports (map (lambda (import-spec)
+                                     (apply resolve-interface import-spec))
+                                   imports)))
+                 (module-use-interfaces! module imports)))
+             (module-re-export! module re-exports)
+             (module-re-export! module re-export-replacements #:replace? #t)
+             ;; FIXME: Avoid use of `apply'.
+             (apply module-autoload! module autoloads)
+             (let ((duplicates (or duplicates
+                                   ;; Avoid stomping a previously installed
+                                   ;; duplicates handlers if possible.
+                                   (and (not (module-duplicates-handlers module))
+                                        ;; Note: If you change this default,
+                                        ;; change it also in
+                                        ;; `default-duplicate-binding-procedures'.
+                                        '(replace warn-override-core warn last)))))
+               (when duplicates
+                 (let ((handlers (lookup-duplicates-handlers duplicates)))
+                   (set-module-duplicates-handlers! module handlers))))))
 
-    (when transformer
-      (unless (and (pair? transformer) (list-of symbol? transformer))
-        (error "expected transformer to be a module name" transformer))
-      (let ((iface (resolve-interface transformer))
-            (sym (car (last-pair transformer))))
-        (set-module-transformer! module (module-ref iface sym))))
+          (when transformer
+            (unless (and (pair? transformer) (list-of symbol? transformer))
+              (error "expected transformer to be a module name" transformer))
+            (let ((iface (resolve-interface transformer))
+                  (sym (car (last-pair transformer))))
+              (set-module-transformer! module (module-ref iface sym))))
 
-    (when inlinable-exports
-      (unless (procedure? inlinable-exports)
-        (error "expected inlinable-exports to be a procedure" inlinable-exports))
-      (set-module-inlinable-exports! (module-public-interface module)
-                                     inlinable-exports))
+          (when inlinable-exports
+            (unless (procedure? inlinable-exports)
+              (error "expected inlinable-exports to be a procedure"
+                     inlinable-exports))
+            (set-module-inlinable-exports! (module-public-interface module)
+                                           inlinable-exports))
 
-    (run-hook module-defined-hook module)
-    module))
+          (run-hook module-defined-hook module)
+          (set-module-loading-owner! module 'ready)
+          module)
+        ;; out-guard
+        (lambda ()
+          (disclaim-ownership module)))
+    module)))
+
 
 ;; `module-defined-hook' is a hook that is run whenever a new module
 ;; is defined.  Its members are called with one argument, the new
@@ -3573,7 +3702,8 @@ error if selected binding does not exist in the used module."
               #:warning "Failed to autoload ~a in ~a:\n" sym name))))
     (module-constructor (make-hash-table 0) '() b #f #f name 'autoload #f
                         (make-hash-table 0) '() (make-weak-value-hash-table) #f
-                        (make-hash-table 0) #f #f #f 0 (make-hash-table 0) #f)))
+                        (make-hash-table 0) #f #f #f 0 (make-hash-table 0) #f
+                        #f #f #f))) ; <= owner, mutex, and cv
 
 (define (module-autoload! module . args)
   "Have @var{module} automatically load the module named @var{name} when one
@@ -3600,6 +3730,13 @@ module '(ice-9 q) '(make-q q-length))}."
 
 (define autoloads-in-progress '())
 
+(define-syntax-rule (with-module-load-retry body ...)
+  (let retry-loop ()
+    (catch 'module-load-retry
+      (lambda () body ...)
+      (lambda (key . args)
+        (retry-loop)))))
+
 ;; This function is called from scm_load_scheme_module in
 ;; "deprecated.c".  Please do not change its interface.
 ;;
@@ -3607,50 +3744,52 @@ module '(ice-9 q) '(make-q q-length))}."
   "Try to load a module of the given name.  If it is not found, return
 #f.  Otherwise return #t.  May raise an exception if a file is found,
 but it fails to load."
-  (let* ((reverse-name (reverse module-name))
-         (name (symbol->string (car reverse-name)))
-         (dir-hint-module-name (reverse (cdr reverse-name)))
-         (dir-hint (apply string-append
-                          (map (lambda (elt)
-                                 (string-append (symbol->string elt)
-                                                file-name-separator-string))
-                               dir-hint-module-name))))
-    (resolve-module dir-hint-module-name #f)
+  ;; 2. Use it to wrap the existing function in-place
+  (with-module-load-retry
+   (let* ((reverse-name (reverse module-name))
+          (name (symbol->string (car reverse-name)))
+          (dir-hint-module-name (reverse (cdr reverse-name)))
+          (dir-hint (apply string-append
+                           (map (lambda (elt)
+                                  (string-append (symbol->string elt)
+                                                 file-name-separator-string))
+                                dir-hint-module-name))))
+     (resolve-module dir-hint-module-name #f)
 
-    (call-with-module-autoload-lock
-     (lambda ()
-       (and (not (autoload-done-or-in-progress? dir-hint name))
-            (let ((didit #f))
-              (dynamic-wind
-                (lambda () (autoload-in-progress! dir-hint name))
-                (lambda ()
-                  (with-fluids ((current-reader #f))
-                    (save-module-excursion
-                     (lambda ()
-                       (define (call/ec proc)
-                         (let ((tag (make-prompt-tag)))
-                           (call-with-prompt
-                               tag
-                             (lambda ()
-                               (proc (lambda () (abort-to-prompt tag))))
-                             (lambda (k) (values)))))
-                       ;; The initial environment when loading a module is a fresh
-                       ;; user module.
-                       (set-current-module (make-fresh-user-module))
-                       ;; Here we could allow some other search strategy (other than
-                       ;; primitive-load-path), for example using versions encoded
-                       ;; into the file system -- but then we would have to figure
-                       ;; out how to locate the compiled file, do auto-compilation,
-                       ;; etc. Punt for now, and don't use versions when locating
-                       ;; the file.
-                       (call/ec
-                        (lambda (abort)
-                          (primitive-load-path (in-vicinity dir-hint name)
-                                               abort
-                                               (%current-module-load-depth))
-                          (set! didit #t)))))))
-                (lambda () (set-autoloaded! dir-hint name didit)))
-              didit))))))
+     (call-with-module-autoload-lock
+      (lambda ()
+        (and (not (autoload-done-or-in-progress? dir-hint name))
+             (let ((didit #f))
+               (dynamic-wind
+                 (lambda () (autoload-in-progress! dir-hint name))
+                 (lambda ()
+                   (with-fluids ((current-reader #f))
+                     (save-module-excursion
+                      (lambda ()
+                        (define (call/ec proc)
+                          (let ((tag (make-prompt-tag)))
+                            (call-with-prompt
+                                tag
+                              (lambda ()
+                                (proc (lambda () (abort-to-prompt tag))))
+                              (lambda (k) (values)))))
+                        ;; The initial environment when loading a module is a fresh
+                        ;; user module.
+                        (set-current-module (make-fresh-user-module))
+                        ;; Here we could allow some other search strategy (other than
+                        ;; primitive-load-path), for example using versions encoded
+                        ;; into the file system -- but then we would have to figure
+                        ;; out how to locate the compiled file, do auto-compilation,
+                        ;; etc. Punt for now, and don't use versions when locating
+                        ;; the file.
+                        (call/ec
+                         (lambda (abort)
+                           (primitive-load-path (in-vicinity dir-hint name)
+                                                abort
+                                                (%current-module-load-depth))
+                           (set! didit #t)))))))
+                 (lambda () (set-autoloaded! dir-hint name didit)))
+               didit)))))))
 
 
 

@@ -44,6 +44,8 @@
 
 #include "modules.h"
 
+/* for scm_atomic_compare_and_swap_scm */
+#include "atomics-internal.h"
 
 int scm_module_system_booted_p = 0;
 
@@ -888,6 +890,20 @@ SCM_DEFINE (scm_get_pre_modules_obarray, "%get-pre-modules-obarray", 0, 0, 0,
   return scm_pre_modules_obarray;
 }
 #undef FUNC_NAME
+
+SCM_DEFINE (scm_module_cas_loading_owner_x, "module-cas-loading-owner!", 3, 0, 0,
+            (SCM module, SCM old_owner, SCM new_owner),
+            "Atomically set the loading owner of MODULE if it matches OLD_OWNER.")
+#define FUNC_NAME s_scm_module_cas_loading_owner_x
+{
+  int res =
+    scm_atomic_compare_and_swap_scm (&SCM_STRUCT_DATA
+                                     (module)[scm_module_index_loading_owner],
+                                     old_owner, new_owner);
+  return scm_from_bool (res);
+}
+#undef FUNC_NAME
+
 
 SCM_SYMBOL (scm_sym_system_module, "system-module");
 

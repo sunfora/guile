@@ -39,13 +39,17 @@ SCM_API scm_t_bits scm_module_tag;
  *       module-type in boot-9.scm.
  */
 
-#define scm_module_index_obarray	0
-#define scm_module_index_uses		1
-#define scm_module_index_binder		2
-#define scm_module_index_eval_closure	3
-#define scm_module_index_transformer	4
+#define scm_module_index_obarray	    0
+#define scm_module_index_uses		    1
+#define scm_module_index_binder		    2
+#define scm_module_index_eval_closure	    3
+#define scm_module_index_transformer	    4
 #define scm_module_index_duplicate_handlers 7
-#define scm_module_index_import_obarray 8
+#define scm_module_index_import_obarray     8   
+#define scm_module_index_loading_owner     19
+#define scm_module_index_loading_mutex     20
+#define scm_module_index_loading_cv        21
+#define scm_module_n_fields                22
 
 #define SCM_MODULE_OBARRAY(module) \
   SCM_PACK (SCM_STRUCT_DATA (module) [scm_module_index_obarray])
@@ -61,7 +65,12 @@ SCM_API scm_t_bits scm_module_tag;
   SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_duplicate_handlers])
 #define SCM_MODULE_IMPORT_OBARRAY(module) \
   SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_import_obarray])
-
+#define SCM_MODULE_LOADING_OWNER(module) \
+  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_loading_owner])
+#define SCM_MODULE_LOADING_MUTEX(module) \
+  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_loading_mutex])
+#define SCM_MODULE_LOADING_CV(module) \
+  SCM_PACK (SCM_STRUCT_DATA (module)[scm_module_index_loading_cv])
 
 
 SCM_API SCM scm_current_module (void);
