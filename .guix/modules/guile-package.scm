@@ -133,7 +133,34 @@
                          ;; "bash" in PATH.  This happens when cross-building to
                          ;; MinGW for which we do not have Bash yet.
                          (("/bin/sh")
-                          (or bash "/bin/sh")))))))))
+                          (or bash "/bin/sh"))))))
+                 #$@(if (target-mingw?)
+                   #~((add-after 'install 'symlink-dlls
+                      (lambda* (#:key inputs #:allow-other-keys)
+                        (let* ((bindir (string-append #$output "/bin"))
+                               (input-dlls-sources
+                                 (list
+                                   '("libffi" "libffi-.+\\.dll$")
+                                   '("libgc" "libgc-.+\\.dll$")
+                                   '("libiconv" "libiconv-.+\\.dll")
+                                   '("libunistring" "libunistring-.+\\.dll")
+                                   '("cross-libc" "libwinpthread-.+\\.dll")))
+                               (dll-paths
+                                   (map (lambda (dll-source)
+                                          (let* ((package (car dll-source))
+                                                 (dll-name (cadr dll-source))
+                                                 (path (string-append
+                                                         (assoc-ref inputs package)
+                                                         "/bin")))
+                                            (car (find-files path dll-name))))
+                                        input-dlls-sources)))
+                          (for-each
+                              (lambda (dll-path)
+                                (symlink dll-path
+                                         (string-append bindir "/"
+                                                          (basename dll-path))))
+                              dll-paths)))))
+                   #~()))))
 
       (native-inputs
        (append (list autoconf
