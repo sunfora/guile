@@ -142,6 +142,7 @@
                                  (list
                                    '("libffi" "libffi-.+\\.dll$")
                                    '("libgc" "libgc-.+\\.dll$")
+                                   '("gmp" "libgmp-.+\\.dll$")
                                    '("libiconv" "libiconv-.+\\.dll")
                                    '("libunistring" "libunistring-.+\\.dll")
                                    '("cross-libc" "libwinpthread-.+\\.dll")))
