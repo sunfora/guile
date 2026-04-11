@@ -1180,6 +1180,9 @@ See also: @code{array-dimensions}, @code{array-rank}."
           (error "UID for prefab record type should be a symbol" uid))
         (hashq-set! prefab-record-types uid rtd))
 
+      (when printer
+        (set-object-property! rtd 'custom-printer? #t))
+
       rtd))))
 
 (define record-constructor

@@ -18,6 +18,8 @@
 
 (define-module (test-suite test-print)
   #:use-module (ice-9 pretty-print)
+  #:use-module ((srfi srfi-9) #:prefix srfi-9:)
+  #:use-module ((rnrs records syntactic) #:prefix rrs:)
   #:use-module (test-suite lib))
 
 (define-syntax prints?
@@ -27,22 +29,35 @@
      (string=? result
                (with-output-to-string
                  (lambda ()
-                   (pretty-print 'exp arg ...)))))))
+                   (pretty-print exp arg ...)))))))
 
 (define (with-print-options opts thunk)
   (let ((saved-options (print-options)))
     (dynamic-wind
-        (lambda ()
-          (print-options opts))
-        thunk
-        (lambda ()
-          (print-options saved-options)))))
+      (lambda ()
+        (print-options opts))
+      thunk
+      (lambda ()
+        (print-options saved-options)))))
 
 (define-syntax-rule (write-with-options opts x)
   (with-print-options opts (lambda ()
                              (with-output-to-string
                                (lambda ()
                                  (write x))))))
+
+(srfi-9:define-record-type <srfi9-foo> (make-srfi9-foo field0 field1)
+                           srfi9-foo?
+                           (field0 srfi9-foo-field0)
+                           (field1 srfi9-foo-field1))
+
+(rrs:define-record-type (<rnrs-foo> make-rnrs-foo rnrs-foo?)
+                        (fields field0 field1))
+
+(rrs:define-record-type
+ (<rnrs-opaque-foo> make-rnrs-opaque-foo rnrs-opaque-foo?)
+ (fields field0 field1)
+ (opaque #t))
 
 
 (with-test-prefix "write"
@@ -92,29 +107,29 @@
 (with-test-prefix "pretty-print"
 
   (pass-if "pair"
-    (prints? (a . b) "(a . b)\n"))
+    (prints? '(a . b) "(a . b)\n"))
 
   (pass-if "list"
-    (prints? (a b c) "(a b c)\n"))
+    (prints? '(a b c) "(a b c)\n"))
 
   (pass-if "dotted list"
-    (prints? (a b . c) "(a b . c)\n"))
+    (prints? '(a b . c) "(a b . c)\n"))
 
   (pass-if "quote"
-    (prints? 'foo "'foo\n"))
+    (prints? ''foo "'foo\n"))
 
   (pass-if "non-starting quote"
-    (prints? (foo 'bar) "(foo 'bar)\n"))
+    (prints? '(foo 'bar) "(foo 'bar)\n"))
 
   (pass-if "nested quote"
-    (prints? (''foo) "(''foo)\n"))
+    (prints? '(''foo) "(''foo)\n"))
 
   (pass-if "quasiquote & co."
-    (prints?  (define foo `(bar ,(+ 2 3)))
+    (prints?  '(define foo `(bar ,(+ 2 3)))
               "(define foo `(bar ,(+ 2 3)))\n"))
 
   (pass-if "indent"
-    (prints? (9 (8 (7 (6 (5 (4 (3 (2 (1 (0 0))))))))))
+    (prints? '(9 (8 (7 (6 (5 (4 (3 (2 (1 (0 0))))))))))
              (string-append
               "(9\n"
               " (8\n"
@@ -130,7 +145,7 @@
              #:width 10))
 
   (pass-if "prefix"
-    (prints? (9 (8 (7 (6 (5 (4 (3 (2 (1 (0 0))))))))))
+    (prints? '(9 (8 (7 (6 (5 (4 (3 (2 (1 (0 0))))))))))
              (string-append
               "> (9\n"
               ">  (8\n"
@@ -144,7 +159,82 @@
               ">          (0\n"
               ">           0))))))))))\n")
              #:width 10
-             #:per-line-prefix "> ")))
+             #:per-line-prefix "> "))
+
+  (pass-if "record"
+    (let* ((rtd-foo (make-record-type '<foo> '(field0 field1)))
+           (foo ((record-constructor rtd-foo) "IAMFOO" '(1 2 3))))
+      (prints? foo
+               (string-append
+                "#<<foo>\n"
+                "  field0: \"IAMFOO\"\n"
+                "  field1: (1\n"
+                "           2\n"
+                "           3)>\n")
+               #:width 10)))
+
+  (pass-if "record custom printer"
+    (let* ((rtd-foo (make-record-type '<foo> '(field0 field1)
+                                      (lambda (r p)
+                                        (format p "FOO"))))
+           (foo ((record-constructor rtd-foo) "IAMFOO" '(1 2 3))))
+      (prints? foo "FOO\n")))
+
+  ;; Waiting for https://codeberg.org/guile/guile/pulls/167 to pass
+  (pass-if "opaque record"
+    (let* ((rtd-foo (make-record-type '<foo> '(field0 field1) #:opaque? #t))
+           (foo ((record-constructor rtd-foo) "IAMFOO" '(1 2 3))))
+      (prints? foo "#<<foo>>\n")))
+
+  (pass-if "opaque record custom printer"
+    (let* ((rtd-foo (make-record-type '<foo> '(field0 field1)
+                                      (lambda (r p)
+                                        (format p "FOO"))
+                                      #:opaque? #t))
+           (foo ((record-constructor rtd-foo) "IAMFOO" '(1 2 3))))
+      (prints? foo "FOO\n")))
+
+  (pass-if "record uid custom printer"
+    (let* ((rtd-foo (make-record-type '<foo> '(field0 field1)
+                                      (lambda (r p)
+                                        (format p "FOO"))
+                                      #:uid 'FOOUID))
+           (rtd-bar (make-record-type '<foo> '(field0 field1)
+                                      #:uid 'FOOUID))
+           (foo ((record-constructor rtd-bar) "IAMFOO" '(1 2 3))))
+      (prints? foo "FOO\n")))
+
+  (let ((foo (make-srfi9-foo "IAMFOO" '(1 2 3))))
+    (pass-if "srfi-9 record"
+      (prints? foo
+               (string-append
+                "#<<srfi9-foo>\n"
+                "  field0: \"IAMFOO\"\n"
+                "  field1: (1\n"
+                "           2\n"
+                "           3)>\n")
+               #:width 10))
+
+    ((@ (srfi srfi-9 gnu) set-record-type-printer!) <srfi9-foo> (lambda (r p)
+                                                                  (format p "FOO")))
+    (pass-if "srfi-9 record gnu custom printer"
+      (prints? foo "FOO\n")))
+
+  (pass-if "rnrs record"
+    (let ((foo (make-rnrs-foo "IAMFOO" '(1 2 3))))
+      (prints? foo
+               (string-append
+                "#<<rnrs-foo>\n"
+                "  field0: \"IAMFOO\"\n"
+                "  field1: (1\n"
+                "           2\n"
+                "           3)>\n")
+               #:width 10)))
+
+  ;; Waiting for https://codeberg.org/guile/guile/pulls/167 to pass
+  (pass-if "rnrs opaque record"
+    (let ((foo (make-rnrs-opaque-foo "IAMFOO" '(1 2 3))))
+      (prints? foo "#<<rnrs-opaque-foo>>\n"))))
 
 
 (with-test-prefix "truncated-print"

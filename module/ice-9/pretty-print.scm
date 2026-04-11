@@ -118,12 +118,17 @@ port directly after OBJ, like (pretty-print OBJ PORT)."
        (else
         (spaces (- to col))))))
 
-  (define (pr obj pp-pair)
+    (define (pr obj pp-pair)
     (match obj
       ((? vector?)
        (put-string port "#")
        (pr (vector->list obj) pp-pair))
-      ((not (? pair?))
+      ((not (or (? pair?)
+                (and (? record?)
+                     (? (lambda (r)
+                          (let ((rtd (record-type-descriptor r)))
+                            (not (or (record-type-opaque? rtd)
+                                     (object-property rtd 'custom-printer?)))))))))
        (wr obj port))
       (('quote x)            (put-string port "'") (pr x pp-pair))
       (('quasiquote x)       (put-string port "`") (pr x pp-pair))
@@ -168,6 +173,10 @@ port directly after OBJ, like (pretty-print OBJ PORT)."
        (if (< max-call-head-width (string-length (symbol->string head)))
            (pp-list expr pp-expr)
            (pp-call expr pp-expr)))
+      ((? record?)
+       (if (object-property (record-type-descriptor expr) 'custom-printer?)
+           (wr expr port)
+           (pp-record expr)))
       (_ (pp-list expr pp-expr))))
 
   (define (pp0 head body)
@@ -274,6 +283,22 @@ port directly after OBJ, like (pretty-print OBJ PORT)."
        (put-string port "(")
        (wr head port)
        (pp-down tail (+ (port-column port) 1) pp-item))))
+
+   (define (pp-record expr)
+    (put-string port "#<")
+    (let ((rtd (record-type-descriptor expr))
+          (item-indent (port-column port)))
+      (put-string port (symbol->string (record-type-name rtd)))
+      (let loop ((fields (record-type-fields rtd))
+                 (off 0))
+        (cond
+         ((not (null? fields))
+          (indent item-indent)
+          (put-string port (symbol->string (car fields)))
+          (put-string port ": ")
+          (pr (struct-ref expr off) pp-expr)
+          (loop (cdr fields) (+ 1 off))))))
+    (put-string port ">"))
 
                                         ; (item1
                                         ;  item2

@@ -32,7 +32,8 @@
 
 (define (set-record-type-printer! type proc)
   "Set PROC as the custom printer for TYPE."
-  (struct-set! type vtable-index-printer proc))
+  (struct-set! type vtable-index-printer proc)
+  (set-object-property! type 'custom-printer? #t))
 
 (define-syntax-rule (define-immutable-record-type name ctor pred fields ...)
   ((@@ (srfi srfi-9) %define-record-type)
