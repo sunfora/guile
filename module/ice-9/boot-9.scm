@@ -1051,15 +1051,16 @@ See also: @code{array-dimensions}, @code{array-rank}."
   (define (default-record-printer s p)
     (display "#<" p)
     (display (record-type-name (record-type-descriptor s)) p)
-    (let loop ((fields (record-type-fields (record-type-descriptor s)))
-               (off 0))
-      (cond
-       ((not (null? fields))
-        (display " " p)
-        (display (car fields) p)
-        (display ": " p)
-        (write (struct-ref s off) p)
-        (loop (cdr fields) (+ 1 off)))))
+    (unless (record-type-opaque? (record-type-descriptor s))
+      (let loop ((fields (record-type-fields (record-type-descriptor s)))
+                 (off 0))
+        (cond
+         ((not (null? fields))
+          (display " " p)
+          (display (car fields) p)
+          (display ": " p)
+          (write (struct-ref s off) p)
+          (loop (cdr fields) (+ 1 off))))))
     (display ">" p))
 
   (define parents
