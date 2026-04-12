@@ -8738,7 +8738,7 @@ promise that records are disjoint with other Scheme types.
        [#:allow-duplicate-field-names?=@code{#t}]
 Create and return a new @dfn{record-type descriptor}.
 
-@var{type-name} is a string naming the type.  Currently it's only used
+@var{type-name} is a symbol naming the type.  Currently it's only used
 in the printed representation of records, and in diagnostics.
 @var{field-names} is a list of elements of the form @code{(immutable
 @var{name})}, @code{(mutable @var{name})}, or @var{name}, where
