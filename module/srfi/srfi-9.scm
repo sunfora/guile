@@ -130,20 +130,6 @@
                     (identifier? x)
                     #'proc-name))))))))))
 
-(define (default-record-printer s p)
-  (display "#<" p)
-  (display (record-type-name (record-type-descriptor s)) p)
-  (let loop ((fields (record-type-fields (record-type-descriptor s)))
-             (off 0))
-    (cond
-     ((not (null? fields))
-      (display " " p)
-      (display (car fields) p)
-      (display ": " p)
-      (write (struct-ref s off) p)
-      (loop (cdr fields) (+ 1 off)))))
-  (display ">" p))
-
 (define-syntax-rule (throw-bad-struct s who)
   (let ((s* s))
     (throw 'wrong-type-arg who
@@ -311,8 +297,7 @@
 
              (define type-name
                (let ((rtd (make-record-type 'type-name
-                                            '#,field-ids
-                                            default-record-printer)))
+                                            '#,field-ids)))
                  ;; Allow record-type-constructor to return our
                  ;; constructor.
                  (struct-set! rtd (+ 2 vtable-offset-user) #,ctor-name)
