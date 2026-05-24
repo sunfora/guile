@@ -1989,7 +1989,14 @@ closed it will also close PORT, unless the KEEP-ALIVE? is true."
 
   (define (read! bv idx to-read)
     (define (loop to-read num-read)
-      (cond ((or finished? (zero? to-read))
+      (cond ((or finished?
+                 (zero? to-read)
+                 ;; If we have already have some data, return it now
+                 ;; rather than blocking waiting for the next chunk's
+                 ;; header.  Otherwise readers of a slow stream (such as
+                 ;; a server-sent-events feed) stall even though there's
+                 ;; data to be read.
+                 (and (zero? remaining) (> num-read 0)))
              num-read)
             ((zero? remaining)                    ;get a new chunk
              (let ((size (read-chunk-header port)))

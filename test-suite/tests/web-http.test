@@ -24,6 +24,8 @@
   #:use-module (rnrs io ports)
   #:use-module (ice-9 regex)
   #:use-module (ice-9 control)
+  #:use-module (ice-9 rdelim)
+  #:use-module (ice-9 threads)
   #:use-module (srfi srfi-19)
   #:use-module (test-suite lib))
 
@@ -499,6 +501,44 @@
     (let* ((str  "b\r\nFirst chunk\r\nc\r\nSecond chun")
            (port (make-chunked-input-port (open-input-string str))))
       (get-string-all port)))
+
+  (when (and (provided? 'threads) (defined? 'pipe))
+    (pass-if "read! returns without waiting for next chunk header"
+      (let* ((pipe-ends     (pipe))
+             (reader-port   (car pipe-ends))
+             (writer-port   (cdr pipe-ends))
+             (lock          (make-mutex))
+             (line-1-read   (make-condition-variable))
+             (line-1-read?  #f)
+             (writer-timed-out? #f)
+             (writer-thread
+              (call-with-new-thread
+               (lambda ()
+                 (display "C\r\ndata: first\n\r\n" writer-port)
+                 (force-output writer-port)
+                 (with-mutex lock
+                   (let ((deadline (+ (time-second (current-time)) 2)))
+                     (let wait ()
+                       (unless line-1-read?
+                         (if (wait-condition-variable line-1-read
+                                                      lock deadline)
+                             (wait)
+                             (set! writer-timed-out? #t))))))
+                 (display "D\r\ndata: second\n\r\n0\r\n\r\n" writer-port)
+                 (force-output writer-port)
+                 (close-port writer-port)))))
+        (let* ((chunked-port (make-chunked-input-port reader-port))
+               (line-1       (read-line chunked-port)))
+          (with-mutex lock
+            (set! line-1-read? #t)
+            (signal-condition-variable line-1-read))
+          (let ((line-2 (read-line chunked-port))
+                (after-line-2 (read-line chunked-port)))
+            (join-thread writer-thread)
+            (and (string=? line-1 "data: first")
+                 (not writer-timed-out?)
+                 (string=? line-2 "data: second")
+                 (eof-object? after-line-2)))))))
 
   (pass-if-equal
       (call-with-output-string
