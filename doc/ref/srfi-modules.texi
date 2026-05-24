@@ -8363,6 +8363,11 @@ This module provides all the operations documented in
 including optional @code{case-lambda-checked} and
 @code{define-record-type-checked}.
 
+Return type checking in @code{lambda-checked},
+@code{case-lambda-checked}, and @code{define-checked} from
+@uref{http://srfi.schemers.org/srfi-273/srfi-273.html, SRFI-273} are
+provided too.
+
 @deffn {Scheme Procedure} check-arg predicate arg [caller]
 Guarantees that the @var{arg} (evaluated) conforms to the
 @var{predicate} (evaluated).  It is an error if @var{predicate} returns
@@ -8392,7 +8397,7 @@ The return value is that of the satisfied clause @var{body}, or @var{else-body}
 when @var{else} clause is provided and no other clause matches.
 @end deffn
 
-@deffn {Scheme Syntax} lambda-checked (args @dots{}) body @dots{}
+@deffn {Scheme Syntax} lambda-checked (args @dots{}) [=> (returns @dots{})] body @dots{}
 A regular lambda, but with any argument (except the rest argument)
 optionally having the form @code{(name predicate)} (as compared to
 default single-symbol form).  Arguments of this extended form are
@@ -8400,13 +8405,13 @@ guaranteed to satisfy the respective (evaluated) @var{predicate}.  It is
 an error if either of the arguments does not satisfy the predicate.
 @end deffn
 
-@deffn {Scheme Syntax} case-lambda-checked ((args @dots{}) body @dots{}) @dots{}
+@deffn {Scheme Syntax} case-lambda-checked ((args @dots{}) [=> (returns @dots{})] body @dots{}) @dots{}
 Same as @code{case-lambda} from SRFI-16, but with any argument taking a
 form of @code{(name predicate)} to be checked.  See
 @code{lambda-checked} for other details.
 @end deffn
 
-@deffn {Scheme Syntax} define-checked (name args @dots{}) body @dots{}
+@deffn {Scheme Syntax} define-checked (name args @dots{}) [=> (returns @dots{})] body @dots{}
 @deffnx {Scheme Syntax} define-checked name predicate value
 Defines a procedure or variable satisfying the given @var{predicate}-s.
 For procedures, effectively equal to @code{define} +
