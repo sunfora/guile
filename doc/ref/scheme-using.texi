@@ -460,6 +460,9 @@ prompt.
 A procedure of two arguments used to print the result of evaluating each
 expression.  The arguments are the current REPL and the value to print.
 By default, @code{#f}, to use the default procedure.
+@item print-time-limit
+The time limit, in seconds, for printing a value.  @code{#f} by default,
+indicating no time limit.
 @item value-history
 Whether value history is on or not.  @xref{Value History}.
 @item on-error

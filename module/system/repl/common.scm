@@ -19,6 +19,10 @@
 ;;; Code:
 
 (define-module (system repl common)
+  #:autoload (ice-9 sandbox)
+  (
+   call-with-time-limit
+   )
   #:use-module (system base syntax)
   #:use-module (system base compile)
   #:use-module (system base language)
@@ -131,6 +135,18 @@ See <http://www.gnu.org/licenses/lgpl.html>, for more details.")
                    ((not print) #f)
                    ((procedure? print) print)
                    (else (error "Invalid print procedure" print)))))
+     (print-time-limit
+      #f
+      ,(lambda (time-limit)
+         (cond
+          ((not time-limit)
+           #f)
+          ((positive? time-limit)
+           time-limit)
+          (else
+           (error
+            "Invalid print time limit (expected positive number): "
+            time-limit)))))
      (value-history
       ,(value-history-enabled?)
       ,(lambda (x)
@@ -248,19 +264,31 @@ See <http://www.gnu.org/licenses/lgpl.html>, for more details.")
     (% (thunk))))
 
 (define (repl-print repl val)
-  (if (not (eq? val *unspecified*))
-      (begin
-        (run-hook before-print-hook val)
-        (cond
-         ((repl-option-ref repl 'print)
-          => (lambda (print) (print repl val)))
-         (else
-          ;; The result of an evaluation is representable in scheme, and
-          ;; should be printed with the generic printer, `write'. The
-          ;; language-printer is something else: it prints expressions of
-          ;; a given language, not the result of evaluation.
-          (write val)
-          (newline))))))
+
+  (define (print)
+    (run-hook before-print-hook val)
+    (cond
+     ((repl-option-ref repl 'print)
+      => (lambda (print) (print repl val)))
+     (else
+      ;; The result of an evaluation is representable in scheme, and
+      ;; should be printed with the generic printer, `write'. The
+      ;; language-printer is something else: it prints expressions of
+      ;; a given language, not the result of evaluation.
+      (write val)
+      (newline))))
+
+  (unless (unspecified? val)
+    (let ((time-limit (repl-option-ref repl 'print-time-limit)))
+      (if time-limit
+          (call-with-time-limit
+           time-limit
+           print
+           (lambda ()
+             (newline)
+             (display "Timeout while printing value.")
+             (newline)))
+          (print)))))
 
 (define (repl-option-ref repl key)
   (cadr (or (assq key (repl-options repl))

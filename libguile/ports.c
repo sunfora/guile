@@ -2933,6 +2933,10 @@ scm_c_write_bytes (SCM port, SCM src, size_t start, size_t count)
   if (pt->rw_random)
     scm_end_input (port);
 
+  /* Check for asyncs in case this is called from the printer.  That
+     makes the REPL more responsive.  */
+  scm_async_tick ();
+
   if (count < scm_port_buffer_size (write_buf))
     {
       size_t cur, end;

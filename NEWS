@@ -31,6 +31,13 @@ be removed in any release.
 
 * New interfaces and functionality
 
+** Add REPL printer time limit option
+
+The REPL now has a time limit option that can be set using `,option
+print-time-limit'.  This can be used to limit the time the REPL has to
+print a value after evaluating an expression.  By default, the time
+limit is not set and thus the REPL has unlimited time.
+
 ** New syntax `with-modules' for lexically-scoped imports
 
 `with-modules' imports module bindings into a lexical scope for its
