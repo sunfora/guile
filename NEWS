@@ -9,6 +9,8 @@ Changes in 3.0.12 (since 3.0.11)
 
 * Notable changes
 
+** File I/O are now more responsive to ayncs
+
 ** Better reader errors reporting
 
 - read-error of improper lists in literal vectors.
