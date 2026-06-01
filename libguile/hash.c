@@ -119,6 +119,16 @@ extern double floor();
 
 
 static scm_t_hash
+combine_hash (scm_t_hash lhs, scm_t_hash rhs)
+{
+#if SCM_SIZEOF_UINTPTR_T >= 8
+  return lhs ^ (rhs + 0x517cc1b727220a95 + (lhs << 6) + (lhs >> 2));
+#else
+  return lhs ^ (rhs + 0x9e3779b9 + (lhs << 6) + (lhs >> 2));
+#endif
+}
+
+static scm_t_hash
 narrow_string_hash (const uint8_t *str, size_t len)
 {
   scm_t_hash ret;
@@ -251,10 +261,14 @@ scm_i_struct_hash (SCM obj, size_t depth)
     {
       for (field_num = 0; field_num < struct_size; field_num++)
         if (SCM_STRUCT_FIELD_IS_UNBOXED (obj, field_num))
-          hash ^= scm_raw_ihashq (SCM_STRUCT_DATA_REF (obj, field_num));
+          hash = combine_hash (hash,
+                               scm_raw_ihashq
+                               (SCM_STRUCT_DATA_REF (obj, field_num)));
         else
-          hash ^= scm_raw_ihash (SCM_STRUCT_SLOT_REF (obj, field_num),
-                                 depth / 2);
+          hash = combine_hash (hash,
+                               scm_raw_ihash
+                               (SCM_STRUCT_SLOT_REF (obj, field_num),
+                                depth / 2));
     }
 
   return hash;
@@ -326,15 +340,17 @@ scm_raw_ihash (SCM obj, size_t depth)
         scm_t_hash h = scm_raw_ihashq (SCM_CELL_WORD_0 (obj));
         if (len)
           while (i--)
-            h ^= scm_raw_ihash (scm_c_vector_ref (obj, h % len), i);
+            h = combine_hash (h,
+                              scm_raw_ihash
+                              (scm_c_vector_ref (obj, h % len), i));
         return h;
       }
     case scm_tc7_syntax:
       {
         scm_t_hash h;
         h = scm_raw_ihash (scm_syntax_expression (obj), depth);
-        h ^= scm_raw_ihash (scm_syntax_wrap (obj), depth);
-        h ^= scm_raw_ihash (scm_syntax_module (obj), depth);
+        h = combine_hash (h, scm_raw_ihash (scm_syntax_wrap (obj), depth));
+        h = combine_hash (h, scm_raw_ihash (scm_syntax_module (obj), depth));
         return h;
       }
 
@@ -356,8 +372,8 @@ scm_raw_ihash (SCM obj, size_t depth)
     case scm_tcs_cons_imcar: 
     case scm_tcs_cons_nimcar:
       if (depth)
-        return (scm_raw_ihash (SCM_CAR (obj), depth / 2)
-                ^ scm_raw_ihash (SCM_CDR (obj), depth / 2));
+        return combine_hash (scm_raw_ihash (SCM_CAR (obj), depth / 2),
+                             scm_raw_ihash (SCM_CDR (obj), depth / 2));
       else
         return scm_raw_ihashq (scm_tc3_cons);
     case scm_tcs_struct:
