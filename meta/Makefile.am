@@ -21,7 +21,8 @@
 ##   write to the Free Software Foundation, Inc., 51 Franklin Street,
 ##   Fifth Floor, Boston, MA 02110-1301 USA
 
-bin_SCRIPTS = guile-config guild
+noinst_SCRIPTS = guile-config guild
+bin_SCRIPTS = install/guile-config install/guild
 EXTRA_DIST=						\
   guile.m4 ChangeLog-2008				\
   guile-$(GUILE_EFFECTIVE_VERSION).pc.in		\
@@ -59,7 +60,7 @@ aclocal_DATA = guile.m4
 substitute =									\
   guile="`echo guile | $(SED) -e '$(program_transform_name)'`" ;		\
   guild="`echo guild | $(SED) -e '$(program_transform_name)'`" ;		\
-  installed_guile="@bindir@/$$guile" ;						\
+  installed_guile="$${installed_guile:-@bindir@/$$guile}" ; 			\
   $(SED) -e "s|[@]PACKAGE_NAME[@]|$(PACKAGE_NAME)|g"				\
 	 -e "s|[@]PACKAGE_BUGREPORT[@]|$(PACKAGE_BUGREPORT)|g"			\
 	 -e "s|[@]GUILE_EFFECTIVE_VERSION[@]|$(GUILE_EFFECTIVE_VERSION)|g"	\
@@ -111,15 +112,28 @@ guile-$(GUILE_EFFECTIVE_VERSION)-uninstalled.pc: guile-$(GUILE_EFFECTIVE_VERSION
 	mv "$@.out" "$@"
 
 guile-config: $(srcdir)/guile-config.in $(top_builddir)/config.status
-	$(substitute) < "$<" > "$@.out"
+	installed_guile=$(CURDIR)/guile $(substitute) < "$<" > "$@.out"
 	chmod +x "$@.out"
 	mv "$@.out" "$@"
 
 guild: $(srcdir)/guild.in $(top_builddir)/config.status
+	installed_guile=$(CURDIR)/guile $(substitute) < "$<" > "$@.out"
+	chmod +x "$@.out"
+	mv "$@.out" "$@"
+
+install/guile-config: $(srcdir)/guile-config.in $(top_builddir)/config.status
+	$(MKDIR_P) install
+	$(substitute) < "$<" > "$@.out"
+	chmod +x "$@.out"
+	mv "$@.out" "$@"
+
+install/guild: $(srcdir)/guild.in $(top_builddir)/config.status
+	$(MKDIR_P) install
 	$(substitute) < "$<" > "$@.out"
 	chmod +x "$@.out"
 	mv "$@.out" "$@"
 
 CLEANFILES =					\
   guile-config guild				\
+  install/guile-config install/guild		\
   guile-$(GUILE_EFFECTIVE_VERSION).pc guile-$(GUILE_EFFECTIVE_VERSION)-uninstalled.pc
