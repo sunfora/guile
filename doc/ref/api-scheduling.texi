@@ -838,7 +838,7 @@ for the main thread.  The number of available CPU cores is determined
 using @code{current-processor-count} (@pxref{Processes}).
 
 When a thread touches a future that has not completed yet, it processes
-any pending future while waiting for it to complete, or just waits if
+any pending futures while waiting for it to complete, or just waits if
 there are no pending futures.  When @code{touch} is called from within a
 future, the execution of the calling future is suspended, allowing its
 host thread to process other futures, and resumed when the touched
