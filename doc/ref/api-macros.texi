@@ -119,7 +119,7 @@ same @var{letrec-syntax}.
 (letrec-syntax ((my-or
                  (syntax-rules ()
                    ((my-or)
-                    #t)
+                    #f)
                    ((my-or exp)
                     exp)
                    ((my-or exp rest ...)
@@ -341,7 +341,7 @@ Consider the definition of @code{my-or} from the previous section:
 (define-syntax my-or
   (syntax-rules ()
     ((my-or)
-     #t)
+     #f)
     ((my-or exp)
      exp)
     ((my-or exp rest ...)
