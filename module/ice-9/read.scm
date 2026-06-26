@@ -226,17 +226,35 @@
   ;; We are only ever interested in whether an object is a char or not.
   (define (eof-object? x) (not (char? x)))
 
-  (define* (input-error msg args
-                        #:optional
-                        (linum (1+ (port-line port)))
-                        (column (1+ (port-column port))))
-    (scm-error 'read-error #f
-               (format #f "~A:~S:~S: ~A"
-                       (or filename "#<unknown port>")
-                       linum
-                       column
-                       msg)
-               args #f))
+  ;; The current read location keeps track of the location when an
+  ;; expression started being read.  It is stored as a pair:
+  ;;
+  ;;  (linum . column)
+  ;;
+  ;; with some ports, it is possible that the pair contains false
+  ;; values:
+  ;;
+  ;;  (#f . #f)
+  ;;
+  ;; Note that the location is not user normalized.  In other words,
+  ;; linum and column both start at 0.
+  (define current-read-location (make-parameter #f))
+
+  ;; We always capture the column after one char of lookahead; subtract
+  ;; off that lookahead value.
+  (define (current-input-location)
+    (cons (port-line port)
+          (and=> (port-column port) 1-)))
+
+  (define (input-error msg args)
+    (let ((location (current-read-location)))
+      (scm-error 'read-error #f
+                 (format #f "~A:~S:~S: ~A"
+                         (or filename "#<unknown port>")
+                         (and (pair? location) (and=> (car location) 1+))
+                         (and (pair? location) (cdr location))
+                         msg)
+                 args #f)))
 
   (define-syntax-rule (error msg arg ...)
     (let ((args (list arg ...)))
@@ -505,55 +523,24 @@
             (error "unknown character name ~a" tok))))))))
 
   (define (read-vector)
-
-    ;; Save linum before reading parenthesized expression.
-    (define linum-then (1+ (port-line port)))
-
-    ;; Save column before reading parenthesized expression.  Subtract 2
-    ;; for the '#(' characters that must precede reading vector
-    ;; literals.
-    (define column-then (- (port-column port) 2))
-
-    (define maybe-list (read-parenthesized #\)))
-
-    (define (%read-vector l elements count)
-      (cond
-       ((null? l)
-        (let ((v (make-vector count)))
-          (let loop ((k 0)
-                     (elements elements))
-            (cond
-             ((= k count)
-              v)
-             (else
-              (vector-set! v (- count k 1) (car elements))
-              (loop (1+ k) (cdr elements)))))))
-       ((pair? l)
-        (%read-vector (cdr l)
-                      (cons (strip-annotation (car l)) elements)
-                      (1+ count)))
-       (else
-        ;; Here we need to handle a edge case.
-        ;;
-        ;; Indeed, read-parenthesized of the following:
-        ;;
-        ;;  (1 2 . (3 4))
-        ;;
-        ;; yield an improper list at the syntax level, as expected.  But
-        ;; the actual underlying datum is a proper list.  This is not a
-        ;; problem when the reader is `read', but only when the reader
-        ;; is `read-syntax'.
-        (let ((rest (strip-annotation l)))
-          (if (or (null? rest) (pair? rest))
-              (%read-vector rest elements count)
-              (input-error "bad literal vector `#(~{~a ~}. ~a)'.  Did you mean `#~a'?"
-                           (list (reverse elements)
-                                 rest
-                                 (reverse (cons rest elements)))
-                           linum-then
-                           column-then))))))
-
-    (%read-vector maybe-list '() 0))
+    (parse-proper-list
+     (read-parenthesized #\))
+     (lambda (elements count)
+       (let ((v (make-vector count)))
+         (let loop ((k 0)
+                    (elements elements))
+           (cond
+            ((= k count)
+             v)
+            (else
+             (vector-set! v (- count k 1) (car elements))
+             (loop (1+ k) (cdr elements)))))))
+     (lambda (elements rest)
+       (error "bad literal vector `#(~{~a ~}. ~a)'.  Did you mean `#~a'?"
+              (syntax->datum (reverse elements))
+              (syntax->datum rest)
+              (syntax->datum (reverse (cons rest elements)))))
+     identity))
 
   (define (read-srfi-4-vector ch)
     (read-array ch))
@@ -593,15 +580,65 @@
             (maybe-read-boolean-tail "alse")
             #f))))
 
+  (define (parse-proper-list l success failure strip-annotation)
+
+    (define (%parse-proper-list l elements count)
+      (cond
+       ((null? l)
+        (success elements count))
+       ((pair? l)
+        (%parse-proper-list (cdr l)
+                            (cons (strip-annotation (car l)) elements)
+                            (1+ count)))
+       ((syntax? l)
+        ;; Here we need to handle a edge case.
+        ;;
+        ;; Indeed, read-parenthesized of the following:
+        ;;
+        ;;  (1 2 . (3 4))
+        ;;
+        ;; yield an improper list at the syntax level, as expected.  But
+        ;; the actual underlying datum is a proper list.  This is not a
+        ;; problem when the reader is `read', but only when the reader
+        ;; is `read-syntax'.
+        (let ((rest (syntax->datum l)))
+          (if (or (null? rest) (pair? rest))
+              (%parse-proper-list rest elements count)
+              (failure elements rest))))
+       (else
+        (failure elements l))))
+
+    (%parse-proper-list l '() 0))
+
   (define (read-bytevector)
-    (define (expect ch)
-      (unless (eqv? (next) ch)
-        (error "invalid bytevector prefix" ch)))
-    (expect #\u)
-    (expect #\8)
-    (expect #\()
-    (list->typed-array 'vu8 1
-                       (map strip-annotation (read-parenthesized #\)))))
+
+    (define saw-parens?
+      (let ((saw? #f))
+        (lambda (ch)
+          (cond
+           (saw? #t)
+           (else
+            (when (char=? ch #\()
+              (set! saw? #t))
+            #f)))))
+
+    (define prefix
+      (take-until #\v saw-parens?))
+
+    (cond
+     ((string=? prefix "vu8(")
+      (parse-proper-list
+       (read-parenthesized #\))
+       (lambda (elements count)
+         (list->typed-array 'vu8 1 (reverse elements)))
+       (lambda (elements rest)
+         (error "bad literal bytevector `#vu8(~{~a ~}. ~a)'.  Did you mean `#vu8~a'?"
+                (reverse elements)
+                rest
+                (reverse (cons rest elements))))
+       strip-annotation))
+     (else
+      (error "invalid bytevector syntax `#~a'.  Did you mean `#vu8('?" prefix))))
 
   ;; FIXME: We should require a terminating delimiter.
   (define (read-bitvector)
@@ -628,7 +665,7 @@
   (define (read-keyword)
     (let ((expr (strip-annotation (read-subexpression "keyword"))))
       (unless (symbol? expr)
-        (error "keyword prefix #: not followed by a symbol: ~a" expr))
+        (error "bad keyword `#:~a' form.  Prefix `#:' must be followed by a symbol" expr))
       (symbol->keyword expr)))
 
   (define (read-array ch)
@@ -712,7 +749,7 @@
   (define (read-number-and-radix ch)
     (let ((tok (string-append "#" (read-token ch))))
       (or (string->number tok)
-          (error "unknown # object: ~S" tok))))
+          (error "invalid number syntax `~a'" tok))))
 
   (define (read-extended-symbol)
     (define (next-not-eof)
@@ -894,13 +931,13 @@
          expr))))
 
   (define (read-expr ch)
-    (let ((line (port-line port))
-          (column (port-column port)))
-      (annotate line
-                column
-                (if (zero? neoteric)
-                    (read-expr* ch)
-                    (read-neoteric ch)))))
+    (let ((location (current-input-location)))
+      (parameterize ((current-read-location location))
+        (annotate (car location)
+                  (cdr location)
+                  (if (zero? neoteric)
+                      (read-expr* ch)
+                      (read-neoteric ch))))))
 
   (define (read-directive)
     (define (directive-char? ch)
@@ -998,22 +1035,23 @@
         ((#\;)
          (lp (skip-eol-comment)))
         ((#\#)
-         (case (peek)
-           ((#\!)
-            (next)
-            (lp (process-shebang)))
-           ((#\;)
-            (next)
-            (read-subexpression "#; comment")
-            (next-non-whitespace))
-           ((#\|)
-            (if (read-hash-procedure #\|)
-                ch
-                (begin
-                  (next)
-                  (skip-r6rs-block-comment)
-                  (next-non-whitespace))))
-           (else ch)))
+         (parameterize ((current-read-location (current-input-location)))
+           (case (peek)
+             ((#\!)
+              (next)
+              (lp (process-shebang)))
+             ((#\;)
+              (next)
+              (read-subexpression "#; comment")
+              (next-non-whitespace))
+             ((#\|)
+              (if (read-hash-procedure #\|)
+                  ch
+                  (begin
+                    (next)
+                    (skip-r6rs-block-comment)
+                    (next-non-whitespace))))
+             (else ch))))
         ((#\space #\return #\ff #\newline #\tab)
          (next-non-whitespace))
         (else ch))))
@@ -1033,13 +1071,11 @@
                      ;; set-port-column! or ungetting chars beyond start
                      ;; of line.
                      (<= 0 line)
-                     (<= 1 column))
-            ;; We always capture the column after one char of lookahead;
-            ;; subtract off that lookahead value.
+                     (<= 0 column))
             (set-source-properties! datum
                                     `((filename . ,filename)
                                       (line . ,line)
-                                      (column . ,(1- column)))))
+                                      (column . ,column))))
           datum)
         (lambda (line column datum)
           datum)))
@@ -1060,5 +1096,5 @@
         datum
         (datum->syntax #f ; No lexical context.
                        datum
-                       #:source (vector filename line (1- column)))))
+                       #:source (vector filename line column))))
   (%read port annotate syntax->datum))

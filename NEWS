@@ -11,7 +11,12 @@ Changes in 3.0.12 (since 3.0.11)
 
 ** Better reader errors reporting
 
-- read-error of improper lists in literal vectors.
+- read-error of improper lists in literal vectors/bytevectors.
+
+- error location is now reported from the beginning of the expression
+  instead of the end.
+
+- error location column now start at 0 instead of 1.
 
 ** More aggressive constant folding for numeric primitives
    (<https://codeberg.org/guile/guile/issues/137>)
