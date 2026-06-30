@@ -124,9 +124,13 @@ SCM_API void scm_gc_unregister_collectable_memory (void *mem, size_t size,
 						   const char *what);
 SCM_API void *scm_gc_malloc_pointerless (size_t size, const char *what)
   SCM_MALLOC;
+SCM_API void *scm_gc_malloc_pointerless_anom (size_t size)
+  SCM_MALLOC;
 SCM_API void *scm_gc_calloc (size_t size, const char *what)
   SCM_MALLOC;
 SCM_API void *scm_gc_malloc (size_t size, const char *what)
+  SCM_MALLOC;
+SCM_API void *scm_gc_malloc_anom (size_t size)
   SCM_MALLOC;
 SCM_API void *scm_gc_realloc (void *mem, size_t old_size, 
 			      size_t new_size, const char *what);
@@ -140,12 +144,10 @@ SCM_API char *scm_gc_strndup (const char *str, size_t n, const char *what)
 
 #ifdef BUILDING_LIBGUILE
 #include "libguile/bdw-gc.h"
-#define SCM_GC_MALLOC(size) GC_MALLOC (size)
-#define SCM_GC_MALLOC_POINTERLESS(size) GC_MALLOC_ATOMIC (size)
-#else
+#endif
+
 #define SCM_GC_MALLOC(size) scm_gc_malloc (size, NULL)
 #define SCM_GC_MALLOC_POINTERLESS(size) scm_gc_malloc_pointerless (size, NULL)
-#endif
 
 
 SCM_INLINE SCM scm_cell (scm_t_bits car, scm_t_bits cdr);
@@ -286,5 +288,10 @@ SCM_INTERNAL void scm_gc_after_nonlocal_exit (void);
 SCM_INTERNAL void scm_storage_prehistory (void);
 SCM_INTERNAL void scm_init_gc_protect_object (void);
 SCM_INTERNAL void scm_init_gc (void);
+
+SCM_INTERNAL SCM scm_gc_make_allocation_limit (SCM bytes_limit);
+SCM_INTERNAL void scm_gc_thread_push_allocation_limit (SCM limit);
+SCM_INTERNAL SCM scm_gc_thread_pop_allocation_limit (void);
+SCM_INTERNAL void scm_gc_thread_ensure_allocation_limit (uint64_t bytes);
 
 #endif  /* SCM_GC_H */
