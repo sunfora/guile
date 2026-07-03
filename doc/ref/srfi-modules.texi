@@ -6608,7 +6608,7 @@ Guile provides immutable deques (ideques) based on two lists shifting
 2/3rds of the elements between back and front when empty.
 
 This subsection is based on
-@uref{http://srfi.schemers.org/srfi-38/srfi-134.html, the specification
+@uref{http://srfi.schemers.org/srfi-134/srfi-134.html, the specification
 of SRFI-134} written by Kevin Wortman, John Cowan, and Wolfgang
 Corcoran-Mathe.
 
